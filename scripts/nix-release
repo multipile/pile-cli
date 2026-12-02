@@ -1,0 +1,94 @@
+#!/bin/sh
+# Point the flake's release package at a released version: write the
+# version and the sha256 of each platform's archive into nix/release.json,
+# from the release's SHA256SUMS, then build the package for this machine,
+# so that Nix fetches its archive and checks it against what was written.
+# Run it from the root, with the release's tag, after scripts/release
+# published it, with nix and jq on PATH.
+#
+# With --pull-request, it also lands the change on main: it commits it on
+# the branch nix-release, pushed with --force, and squash-merges a pull
+# request from it, with gh and GH_TOKEN set to a token that can push here
+# and open and merge pull requests. CI runs it so after every release, with
+# the token GitHub hands the run. A push made with that token starts no run,
+# so the merge tags no release of its own.
+#
+# A release cannot hold its own hashes: they are known only once it is
+# built. So nix/release.json at a tag names the release before it, and
+# github:multipile/pile-cli#release, which follows main, installs the
+# newest. A version that is not newer than the one the file names changes
+# nothing.
+set -eu
+server=${GITHUB_SERVER_URL:-https://github.com}
+repo=${GITHUB_REPOSITORY:-multipile/pile-cli}
+platforms="darwin-arm64 darwin-amd64 linux-arm64 linux-amd64"
+file=nix/release.json
+branch=nix-release
+bot="github-actions[bot]"
+bot_email="41898282+github-actions[bot]@users.noreply.github.com"
+
+pr=
+if [ "${1:-}" = --pull-request ]; then
+  pr=1
+  shift
+fi
+tag=${1:?usage: scripts/nix-release [--pull-request] <tag>}
+version=${tag#v}
+if [ "$tag" = "$version" ] || ! printf '%s\n' "$version" |
+  grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then
+  echo "$tag is not v followed by three numbers, which is how a release is named" >&2
+  exit 1
+fi
+if [ -n "$pr" ]; then
+  : "${GH_TOKEN:?GH_TOKEN must be a token that can push here and merge pull requests}"
+fi
+
+current=$(jq -r .version "$file")
+newest=$(printf '%s\n%s\n' "$current" "$version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
+if [ "$current" = "$version" ] || [ "$newest" != "$version" ]; then
+  echo "$file already names pile $current; $tag changes nothing there"
+  exit 0
+fi
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/pile-nix-XXXXXX")
+trap 'rm -rf "$work"' EXIT
+curl -fsSL -o "$work/SHA256SUMS" "$server/$repo/releases/download/$tag/SHA256SUMS"
+
+sed -n "s/^\([0-9a-f]\{64\}\)  pile-$version-\([a-z0-9]*-[a-z0-9]*\)\.tar\.gz\$/\2 \1/p" \
+  "$work/SHA256SUMS" |
+  jq -Rn --arg version "$version" \
+    '{version: $version, sha256: ([inputs | split(" ") | {(.[0]): .[1]}] | add)}' \
+    >"$work/release.json"
+for platform in $platforms; do
+  if [ "$(jq -r --arg p "$platform" '.sha256[$p] // empty' "$work/release.json")" = "" ]; then
+    echo "the SHA256SUMS of $tag lists no archive for $platform; $file is unchanged" >&2
+    exit 1
+  fi
+done
+cp "$work/release.json" "$file"
+
+# The flake reads the file from git's view of the tree, so it is added
+# before the build.
+git add "$file"
+nix build --no-link --print-out-paths .#release
+echo "$file names pile $version"
+
+if [ -z "$pr" ]; then
+  exit 0
+fi
+
+git switch -q -C "$branch"
+git -c user.name="$bot" -c user.email="$bot_email" commit -q -m "Nix installs pile $version"
+git push -q --force origin "$branch"
+
+title="Nix installs pile $version"
+body="Points the flake's release package at [$tag]($server/$repo/releases/tag/$tag)."
+number=$(gh pr list -R "$repo" --head "$branch" --state open --json number --jq '.[0].number // empty')
+if [ -n "$number" ]; then
+  gh pr edit "$number" -R "$repo" --title "$title" --body "$body" >/dev/null
+else
+  gh pr create -R "$repo" --base main --head "$branch" --title "$title" --body "$body" >/dev/null
+  number=$(gh pr list -R "$repo" --head "$branch" --state open --json number --jq '.[0].number')
+fi
+gh pr merge "$number" -R "$repo" --squash --delete-branch
+echo "$repo#$number points the flake's release package at $tag"

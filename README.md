@@ -32,6 +32,12 @@ With [mise](https://mise.jdx.dev):
 mise use -g github:multipile/pile-cli
 ```
 
+With [Nix](https://nixos.org), which installs the release's own binary, checked against the sha256 that `nix/release.json` gives for it:
+
+```sh
+nix profile install github:multipile/pile-cli#release
+```
+
 Or download the archive for your platform from the [releases page](https://github.com/multipile/pile-cli/releases). Each one holds a single `pile` binary.
 
 ## Build

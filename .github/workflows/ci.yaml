@@ -11,13 +11,20 @@
 # release; check only reads.
 #
 # Once a release is published, the tap job moves the formula in
-# multipile/homebrew-tap to it, with scripts/tap.
+# multipile/homebrew-tap to it, with scripts/tap; the attest job attests
+# where each of its archives was built; and the nix job points the flake's
+# release package at it, with scripts/nix-release.
+#
+# A push to main that changes only nix/release.json starts no run, so that
+# pointing the flake at a release tags no release of its own. GitHub reads
+# paths-ignore for a push to a branch, never for a tag.
 name: ci
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore: ['nix/release.json']
   pull_request:
 
 # Every job that builds runs its script in the flake's shell, so it builds
@@ -111,3 +118,52 @@ jobs:
         env:
           TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
           TAP_TOKEN: ${{ steps.token.outputs.token }}
+
+  # Attests where each archive of the release this run published was built:
+  # this workflow, at this commit. Anyone can check an archive with
+  # `gh attestation verify <archive> -R multipile/pile-cli`.
+  attest:
+    needs: [tag, release-main, release]
+    if: >-
+      !cancelled() &&
+      (needs.release-main.result == 'success' || needs.release.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D dist -p '*.tar.gz'
+        env:
+          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.tar.gz
+
+  # Points the flake's release package at the release this run published,
+  # by a pull request it merges with the token GitHub hands the run. A push
+  # made with that token starts no run. It works from main, whichever ref
+  # started the run, and one nix job runs at a time, so releases reach
+  # nix/release.json in order.
+  nix:
+    needs: [tag, release-main, release]
+    if: >-
+      !cancelled() &&
+      (needs.release-main.result == 'success' || needs.release.result == 'success')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: nix
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: cachix/install-nix-action@v31
+      - run: scripts/nix-release --pull-request "$TAG"
+        env:
+          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
