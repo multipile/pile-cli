@@ -1,0 +1,9 @@
+{
+  "version": "0.1.20",
+  "sha256": {
+    "darwin-amd64": "d6f952994f577b831bf4f3dbea0333d8f82f2994b0f9824309fee89f3ae8dcb2",
+    "darwin-arm64": "adcfe64843a4be4e6761703d1bc0b64d4a7706bb02277cfd68a82afe8274bc67",
+    "linux-amd64": "4ab61c868beb1ec5ebcd2dd3fa0217800c5226de05a0203eac8cfc5cfb040557",
+    "linux-arm64": "1d08ba511a9ecee77096ab05f3728cfbf2fd924190161c36f1385da8f6c08c40"
+  }
+}
