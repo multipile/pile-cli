@@ -27,6 +27,8 @@ fn home(path: &str, files: &[(&str, FileKind, String)]) -> Home {
             .collect(),
         dir,
         path: path.to_string(),
+        name: String::new(),
+        excludes: Vec::new(),
     }
 }
 

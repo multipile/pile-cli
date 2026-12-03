@@ -17,7 +17,7 @@ pub(super) fn command() -> Command {
         .about("List the diagrams the piles keep, and draw one")
         .long_about(
             "List the diagrams the piles keep, and draw one. A pile keeps its diagrams\n\
-             in its .pile/diagrams/, a file <name>.diagram each, which says what the\n\
+             in its home's diagrams/, a file <name>.diagram each, which says what the\n\
              diagram shows and never where (pile guide diagrams).\n\n\
              pile diagram list says which diagrams there are, and with --since which\n\
              of them a change touches. pile diagram render draws one, and with\n\

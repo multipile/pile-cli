@@ -29,6 +29,9 @@ pub(super) fn command() -> Command {
              - parent: the pile it sits in, unless it is at the top\n  \
              - children: the piles it holds directly, each with its path relative\n    \
              to this pile\n  \
+             - home: the folder that holds its declarations, and its layout:\n    \
+             in-tree, a .pile/ in its directory, or central, a folder of\n    \
+             .pile/piles/ at the top (pile guide gitpile-layouts)\n  \
              - written: the commit that last changed the intent, its date, and how\n    \
              many commits have changed the pile since. The count is not a verdict on\n    \
              the intent, but an intent many commits behind its pile is one to read\n    \
@@ -52,7 +55,7 @@ pub(super) fn command() -> Command {
              the path of a pile with no name. A link written in another pile says\n    \
              so. pile guide links says how a link is written. The answer's next\n    \
              names the aux pile that creates each type the links are of\n  \
-             - unread: the files in its .pile/ directory that pile does not read,\n    \
+             - unread: the files in its home that pile does not read,\n    \
              besides the config, the intent and the .toml files. pile refuses\n    \
              nothing for them. Another program may keep a file there.\n\
              Then it prints the intent whole, under its path, or says it is not there.\n\
@@ -99,7 +102,8 @@ pub(super) fn command() -> Command {
 /// (its path relative to that pile), or `null` at a top of the mount tree;
 /// `parent`, `name`, `path` and `id`, or `null` at the top; `children`, the
 /// same for each, with its `mount`, its path relative to this pile, in path
-/// order; `written`, as `commit` (the whole id, or
+/// order; `layout`, `in-tree` or `central`, and `home`, the folder of its
+/// declarations; `written`, as `commit` (the whole id, or
 /// `null` when no commit holds the intent), `date` and `since`, or `null`
 /// for a pile with no intent; `values`, each property the pile gives in
 /// `[pile]`, with a list of its values; `types`, each type the pile creates,
@@ -213,6 +217,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             .collect();
         say_all(out, "children", &lines);
     }
+    say(
+        out,
+        "home",
+        &format!("{}, {}", piles::shown(&pile.home), pile.layout.word()),
+    );
+    result.insert("layout".into(), json!(pile.layout.word()));
+    result.insert("home".into(), json!(piles::shown(&pile.home)));
     result.insert(
         "children".into(),
         children
@@ -500,7 +511,7 @@ fn at_home(rows: &Relations, pile: &Node) -> Vec<AtHome> {
 
 /// The written line, and the same as data: the commit that last changed the
 /// intent, at the path it has now, and how many commits have changed the
-/// pile's own files since.
+/// pile's own files or its declarations since.
 fn written_line(r: &Repository, s: &Structure, pile: &Pile) -> Result<(String, Value)> {
     let storage = r.storage();
     let last = storage.history(&Subtree::new(pile.intent_path()), None, Some(1))?;
@@ -512,7 +523,7 @@ fn written_line(r: &Repository, s: &Structure, pile: &Pile) -> Result<(String, V
     };
     let info = &t.info;
     let since = storage
-        .history(&s.own(&pile.path), Some(&info.revision), Some(0))?
+        .history(&s.history_of(pile), Some(&info.revision), Some(0))?
         .total;
     let tail = if since > 0 {
         format!("{} to this pile since", plural(since, "commit"))

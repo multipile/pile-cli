@@ -206,16 +206,20 @@ pub struct Content {
     pub bytes: Vec<u8>,
 }
 
-/// A part of the repository: everything under one path, less everything
-/// under each path in `except`.
+/// A part of the repository: everything under one path, and under each
+/// path in `also`, less everything under each path in `except`.
 ///
 /// A pile is a subtree like this: its directory, less the piles under it.
+/// A pile whose declarations are kept outside its directory has their
+/// folder in `also`, so its history holds them too.
 /// A path is under another when it is the same path, or when it continues it
 /// past a `/`. So `/crates/storage` is under `/crates`, and `/crates-old` is
 /// not. `/` is the whole repository.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Subtree {
     pub path: String,
+    /// More paths the subtree holds everything under, besides `path`.
+    pub also: Vec<String>,
     pub except: Vec<String>,
 }
 
@@ -224,6 +228,7 @@ impl Subtree {
     pub fn new(path: impl Into<String>) -> Subtree {
         Subtree {
             path: path.into(),
+            also: Vec::new(),
             except: Vec::new(),
         }
     }
@@ -239,9 +244,16 @@ impl Subtree {
         self
     }
 
+    /// The same subtree, and everything under path too.
+    pub fn and(mut self, path: impl Into<String>) -> Subtree {
+        self.also.push(path.into());
+        self
+    }
+
     /// Whether the subtree holds the path.
     pub fn holds(&self, path: &str) -> bool {
-        under(path, &self.path) && !self.except.iter().any(|e| under(path, e))
+        (under(path, &self.path) || self.also.iter().any(|a| under(path, a)))
+            && !self.except.iter().any(|e| under(path, e))
     }
 }
 
@@ -554,6 +566,13 @@ mod tests {
         assert!(s.holds("/crates/piles/x"));
         assert!(Subtree::whole().holds("/anything"));
         assert!(!Subtree::whole().except("/").holds("/anything"));
+        let both = Subtree::new("/services/billing")
+            .and("/.pile/piles/billing")
+            .except("/services/billing/x");
+        assert!(both.holds("/services/billing/a.rs"));
+        assert!(both.holds("/.pile/piles/billing/config"));
+        assert!(!both.holds("/.pile/piles/other/config"));
+        assert!(!both.holds("/services/billing/x/b.rs"));
     }
 
     #[test]

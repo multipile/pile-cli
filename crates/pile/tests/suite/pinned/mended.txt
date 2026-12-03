@@ -4,6 +4,7 @@ exit 0
    mounted   lib in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/lib/.pile, in-tree
    written   72c9630a 2026-01-02, nothing to this pile since
 
 :/lib/.pile/intent.md
@@ -31,6 +32,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/lib/.pile",
     "children": [],
     "written": {
       "commit": "72c9630a0f92c9d51725dba7b06971ebc24bc206",
@@ -55,7 +58,7 @@ exit 0
 $ pile show --at HEAD @top
 exit 1
 --- stderr
-pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
 
 $ pile show --at HEAD @top --format json
 exit 1
@@ -64,7 +67,7 @@ exit 1
   "command": "pile show --at HEAD @top --format json",
   "error": {
     "code": "unreadable-config",
-    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
     "usage": false
   },
   "next": []
@@ -73,7 +76,7 @@ exit 1
 $ pile show --at HEAD :/lib
 exit 1
 --- stderr
-pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
 
 $ pile show --at HEAD :/lib --format json
 exit 1
@@ -82,7 +85,7 @@ exit 1
   "command": "pile show --at HEAD :/lib --format json",
   "error": {
     "code": "unreadable-config",
-    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
     "usage": false
   },
   "next": []

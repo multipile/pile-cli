@@ -37,7 +37,8 @@ pub(super) const REFUSALS: &str =
   unknown-name             1  no pile claims the name: the message lists those that do
   name-claimed-twice       1  two piles claim the name, so it names neither
   invalid-name             2  the name could never be one
-  unreadable-config        1  a pile's config is wrong: the message names the line";
+  unreadable-config        1  a pile's config is wrong: the message names the line
+  path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one";
 
 /// The piles of a reading of the repository, refused when it declares
 /// none.

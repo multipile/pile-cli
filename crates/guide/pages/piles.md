@@ -1,16 +1,22 @@
 +++
 role = reference
-summary = what a pile is: its .pile directory, config, id and name, and nesting
-see = paths intent boundaries declarations links aux diagrams
+summary = what a pile is: its home, config, id and name, and nesting
+see = gitpile-layouts paths intent boundaries declarations links aux diagrams
 +++
-A pile is a subtree of a git repository that has a `.pile/` directory, and
-says why it is one thing. Piles are the parts a repository is talked about
-in. Whoever arrives next, a person or an agent, reads a pile before they
-change it.
+A pile is a subtree of a git repository that a home declares, a `.pile/`
+in its directory or a folder of `.pile/piles/` at the top
+(`pile guide gitpile-layouts`), and it says why it is one thing. Piles are
+the parts a repository is talked about in. Whoever arrives next, a person
+or an agent, reads a pile before they change it.
 
 ## A `.pile/` directory declares a pile
 
-A pile's `.pile/` directory holds two files:
+A `.pile/` in a directory is one of two ways to declare a pile. The other
+keeps it in `.pile/piles/<name>/` at the top of the repository, so the
+directory has no `.pile/` (`pile guide gitpile-layouts`). Either way, the
+folder that holds a pile's declarations is its home, and holds the same
+files. This page says how it is in the tree. A pile's `.pile/` directory
+holds two files:
 
 - `config`, the pile's config. Its being there declares the pile, and
   nothing else lists the piles.
@@ -46,17 +52,20 @@ comment. A `#` after a value is part of the value.
   `pile doctor` warns of it. A link refers to a pile by its name alone, so
   it cannot refer to one without. `pile set --help` says what a name may be.
 
-A config holds these four keys and no other. A line with any other key is
-refused, and `pile doctor` names the line. Anything else a pile says about
-itself, such as its labels, is given in `[pile]`
+In the tree, a config holds these four keys and no other. A central
+pile's config holds `in-repo-path` in place of `name`, since its home's
+folder is its name (`pile guide gitpile-layouts`). A line with any other
+key is refused, and `pile doctor` names the line. Anything else a pile
+says about itself, such as its labels, is given in `[pile]`
 (`pile guide declarations`).
 
 A config that says `kind = auxiliary-gitpile` declares an aux pile, the
 one kind of pile that may create types (`pile guide aux`).
 
-`pile set` changes a pile's name, and no other key. A link that refers to
-the old name then names nothing, and `pile doctor` names each such link.
-Commit a new or changed config: git is what carries it to a clone.
+`pile set` changes a pile's name, or a central pile's `in-repo-path`. A
+link that refers to the old name then names nothing, and `pile doctor`
+names each such link. Commit a new or changed config: git is what
+carries it to a clone.
 
 ## A path is in the nearest pile at or above it
 
@@ -84,5 +93,5 @@ history, and `pile` arranges git's answers by pile. A pile inside another
 is in the same repository, with the same commits and branches. So a
 boundary between piles is in what `pile` reports, never in storage.
 
-The only files `pile` writes are the `.pile/` files that `pile init` and
-`pile set` write.
+The only files `pile` writes are the config and intent that `pile init`
+writes in a pile's home, and the config `pile set` rewrites.

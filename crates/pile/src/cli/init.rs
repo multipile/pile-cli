@@ -1,7 +1,7 @@
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
-use piles::config::{self, AUX, KEY_KIND, KIND};
+use piles::config::{self, AUX, KEY_IN_REPO_PATH, KEY_KIND, KIND};
 use piles::{CONFIG_FILE, INTENT_FILE, intent};
 use storage::State;
 
@@ -36,27 +36,42 @@ pub(super) fn command() -> Command {
              no pile has.\n\n\
              --set kind=auxiliary-gitpile declares an aux pile: the one kind of pile\n\
              that may create types (pile guide aux). Without it, the kind is gitpile,\n\
-             an ordinary pile.",
+             an ordinary pile.\n\n\
+             --central declares the directory centrally instead: its declarations are\n\
+             kept in .pile/piles/<name>/ at the top of the repository, and the\n\
+             directory gets no .pile/ of its own. The folder's name is the pile's\n\
+             name, so --central needs --set name=<name>, and its config says the\n\
+             directory in its in-repo-path, from the top. It is the same pile either\n\
+             way. A central pile does not move with its directory: pile guide\n\
+             gitpile-layouts says when to choose which, and how a pile moves from one\n\
+             to the other. A directory declared in either layout is a pile already.",
         )
-        .override_usage("pile init [--set name=<name>] [--set kind=auxiliary-gitpile]")
+        .override_usage(
+            "pile init [--set name=<name>] [--set kind=auxiliary-gitpile]\n       \
+             pile init --central --set name=<name> [--set kind=auxiliary-gitpile]",
+        )
         .after_help(
             "Examples:\n  \
              pile init                            the directory you are in\n  \
              cd packages/lib && pile init         a directory inside it, the same act\n  \
              pile init --set name=lib             with the name it is typed by\n  \
              pile init --set name=words --set kind=auxiliary-gitpile\n                                       \
-             an aux pile, which may create types\n\n\
+             an aux pile, which may create types\n  \
+             cd services/billing && pile init --central --set name=billing\n                                       \
+             declared from .pile/piles/billing/\n\n\
              Refusals:\n  \
              usage                    2  init was given a path: cd to the directory instead\n  \
              malformed-set            2  --set key=value\n  \
              key-given-twice          2  one value for each key\n  \
              unknown-key              2  the keys init sets are name and kind\n  \
-             not-settable             2  init writes version and id itself\n  \
+             not-settable             2  init writes version, id and in-repo-path itself\n  \
              invalid-value            2  the message says what a name or a kind may be\n  \
+             name-required            2  --central needs --set name=<name>: it names the home\n  \
              already-a-pile           1  pile set changes what its config says\n  \
              name-taken               1  another pile claims the name: choose another\n  \
              write-failed             1  the message says what the system said\n  \
-             unreadable-config        1  a pile's config is wrong: the message names the line",
+             unreadable-config        1  a pile's config is wrong: the message names the line\n  \
+             path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one",
         )
         .arg(super::no_positional())
         .arg(
@@ -66,16 +81,21 @@ pub(super) fn command() -> Command {
                 .action(ArgAction::Append)
                 .help("a key of the new config, written key=value: name=lib, kind=auxiliary-gitpile"),
         )
+        .arg(super::switch(
+            "central",
+            "keep its declarations in .pile/piles/<name>/ at the top, not in a .pile/ here",
+        ))
 }
 
 /// What the text says committing the new `.pile/` is for.
 const WHY_COMMIT: &str =
     "it is what says this subtree is a pile, and git is what carries it to a clone";
 
-/// The result is the new pile, `name` (or `null`), `path`, `id` and `kind`; `inside`,
-/// the path of the pile it was in before, or `null`; and `to_commit`, each
-/// path to commit, as git spells it, with `why`. `next` offers
-/// `pile set name` when no name was given.
+/// The result is the new pile, `name` (or `null`), `path`, `id` and `kind`;
+/// `layout`, `in-tree` or `central`, and `home`, the folder its
+/// declarations were written in; `inside`, the path of the pile it was in
+/// before, or `null`; and `to_commit`, each path to commit, as git spells
+/// it, with `why`. `next` offers `pile set name` when no name was given.
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     if let Some(first) = m.get_many::<String>("args").and_then(|mut v| v.next()) {
         return Err(Refusal::new(
@@ -97,6 +117,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             ));
         };
         let (key, value) = (key.trim(), value.trim());
+        if key == KEY_IN_REPO_PATH {
+            return Err(Refusal::new(
+                Code::NotSettable,
+                format!(
+                    "{key} is written by pile init --central, as the directory it runs in. cd to \
+                     the directory first"
+                ),
+            ));
+        }
         if key != KEY_KIND {
             check_key(key)?;
         }
@@ -126,11 +155,42 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         name = value.to_string();
     }
 
+    let central = m.get_flag("central");
+    if central && name.is_empty() {
+        return Err(Refusal::new(
+            Code::NameRequired,
+            "a central pile's name is the name of the folder its declarations are kept in, so \
+             pile init --central needs one: --set name=<name>",
+        )
+        .next(
+            "pile init --central --set name=<name>",
+            "declares this directory centrally, by the name you choose",
+        ));
+    }
+
     let r = open()?;
     let reading = r.read(&State::Working)?;
     let s = reading.structure()?;
     let top = r.top()?;
     let path = r.here().to_string();
+    if central {
+        // Its in-repo-path is where it runs, which has to be a path one
+        // can be.
+        let rel = path.trim_start_matches('/');
+        if let Err(why) = config::in_repo_path(rel) {
+            let why = if rel.is_empty() {
+                "the top of the repository has no in-repo-path, so it is declared in the tree: \
+                 pile init without --central"
+                    .to_string()
+            } else {
+                format!(
+                    "{} cannot be declared centrally: {why}",
+                    piles::shown(&path)
+                )
+            };
+            return Err(Refusal::new(Code::Usage, why));
+        }
+    }
     let dir = top.join(path.trim_start_matches('/'));
     let at = piles::shown(&path);
     let already = || {
@@ -151,10 +211,19 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             format!("could not read random bytes for an id: {e}"),
         )
     })?;
-    // A pile declared here is kept in its own folder, in the tree.
-    let home = layout::gitpile::home(&path);
+    // A pile declared here is kept in its own folder, in the tree, or
+    // centrally in a folder named as it is.
+    let home = if central {
+        layout::gitpile::central_home(&name, &path)
+    } else {
+        layout::gitpile::home(&path)
+    };
     let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
-    let rendered = config::render_kind(kind, &id, &name);
+    let rendered = if central {
+        config::render_central(kind, &id, &path)
+    } else {
+        config::render_kind(kind, &id, &name)
+    };
     if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
         return Err(already());
     }
@@ -167,6 +236,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     putln!(out, "id        {id}");
     if !name.is_empty() {
         putln!(out, "name      {}", piles::typed(&name));
+    }
+    if central {
+        putln!(
+            out,
+            "home      {}, central: the directory has no .pile/ of its own",
+            piles::shown(&home.dir)
+        );
     }
     if let Some(p) = inside {
         putln!(
@@ -217,6 +293,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "path": at,
         "id": id,
         "kind": kind,
+        "layout": home.layout.word(),
+        "home": piles::shown(&home.dir),
         "inside": inside.map(|p| piles::shown(&p.path)),
         "to_commit": [{"path": git_dir, "why": WHY_COMMIT}],
     }));

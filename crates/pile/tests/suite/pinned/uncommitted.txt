@@ -141,6 +141,8 @@ exit 1
         "id": "<minted>",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/src/.pile",
         "is": "pile",
         "parent": null,
         "clone": false,
@@ -217,6 +219,8 @@ exit 0
         "name": null,
         "path": ":/src",
         "id": "<minted>",
+        "layout": "in-tree",
+        "home": ":/src/.pile",
         "mount": null,
         "mounted_in": null,
         "links": []

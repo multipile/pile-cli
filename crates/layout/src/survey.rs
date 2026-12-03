@@ -11,9 +11,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use piles::config::{self, KEY_IN_REPO_PATH, KEY_NAME};
 use piles::doctor::{Finding, Severity};
-use piles::{CONFIG_FILE, Home, Homes, INTENT_FILE, PILE_DIR, is_toml, shown};
-use storage::{Content, FileKind, State, Storage, Subtree};
+use piles::{CONFIG_FILE, Home, Homes, INTENT_FILE, Layout, PILE_DIR, is_toml, shown, under};
+use storage::{Content, File, FileKind, State, Storage, Subtree};
+
+use crate::gitpile;
 
 /// What the layout finds of a repository's homes, for doctor.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -25,6 +28,9 @@ pub struct Sites {
     /// repository, and a `.pile` that is a file. Each belongs to the pile
     /// whose path holds it, or to none, which only the piles can say.
     pub loose: Vec<Finding>,
+    /// What is wrong among the declaration files no home holds: each is
+    /// read by nothing. No pile's home holds it, so it is in no pile.
+    pub unhomed: Vec<Finding>,
 }
 
 /// One home, and what the layout finds of it.
@@ -94,6 +100,15 @@ pub fn survey(storage: &dyn Storage, working: &Homes) -> Result<Sites, storage::
         homes.insert(home.dir.clone(), home);
     }
     let committed: BTreeSet<String> = head.into_iter().map(|c| c.path).collect();
+    let seen = storage.files(&State::Working, &Subtree::whole())?;
+
+    // Each path a home with a config covers, with the homes that cover it.
+    let mut claims: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for home in &working.homes {
+        if let Some(path) = covered(home) {
+            claims.entry(path).or_default().push(home.dir.clone());
+        }
+    }
 
     // In the order of the paths they cover, as a survey is.
     let mut homes: Vec<&Home> = homes.into_values().collect();
@@ -106,21 +121,229 @@ pub fn survey(storage: &dyn Storage, working: &Homes) -> Result<Sites, storage::
                 .iter()
                 .filter(|c| home.holds(&c.path))
                 .collect();
-            let committed = committed.contains(&home.file(CONFIG_FILE));
+            let is_committed = committed.contains(&home.file(CONFIG_FILE));
             let mut findings = examine(home, &nested);
-            findings.extend(unconfigured(home, committed));
+            findings.extend(placed(home, &claims, &seen, &committed));
+            findings.extend(unconfigured(home, is_committed));
             Site {
                 home: home.clone(),
-                committed,
-                unmade: committed && home.get(CONFIG_FILE).is_none(),
+                committed: is_committed,
+                unmade: is_committed && home.get(CONFIG_FILE).is_none(),
                 findings,
             }
         })
         .collect();
+    let unhomed = working
+        .unhomed
+        .iter()
+        .map(|file| {
+            finding(
+                "unread-file",
+                Severity::Note,
+                file,
+                "pile does not read this file, and refuses nothing for it: it is in the folder \
+                 that keeps central piles' homes, and in none of them",
+                "nothing, unless nothing uses it: each folder beside it is a central pile's \
+                 home, and a file here is no pile's",
+            )
+        })
+        .collect();
     Ok(Sites {
         homes,
-        loose: other_repositories(storage)?,
+        loose: other_repositories(&seen),
+        unhomed,
     })
+}
+
+/// The path a home with a config covers, when its layout can say: always
+/// in the tree, and centrally when its config says a path.
+fn covered(home: &Home) -> Option<String> {
+    home.get(CONFIG_FILE)?;
+    match home.layout {
+        Layout::InTree => Some(home.path.clone()),
+        Layout::Central => gitpile::covers(home),
+    }
+}
+
+/// What is wrong with how a home's layout says which pile it declares: a
+/// key of its config its layout does not allow, and, centrally, a folder
+/// whose name is not a name, and a path that is not one or that has no file
+/// under it. In either layout, a path another home declares too.
+fn placed(
+    home: &Home,
+    claims: &BTreeMap<String, Vec<String>>,
+    seen: &[File],
+    committed: &BTreeSet<String>,
+) -> Vec<Finding> {
+    let Some(config) = home.get(CONFIG_FILE) else {
+        return Vec::new();
+    };
+    let file = home.file(CONFIG_FILE);
+    let parsed = (config.kind != FileKind::Symlink)
+        .then(|| config::parse(&config.bytes).ok())
+        .flatten();
+    let guide = "pile guide gitpile-layouts says how a pile moves from one layout to the other";
+    let mut findings = Vec::new();
+
+    if let Some(cfg) = &parsed {
+        let line = |key| cfg.at.get(key).map(|p| p.line);
+        match home.layout {
+            Layout::InTree if cfg.in_repo_path.is_some() => findings.push(at_line(
+                "key-not-in-layout",
+                &file,
+                line(KEY_IN_REPO_PATH),
+                format!(
+                    "{KEY_IN_REPO_PATH} is a key of a central pile's config, and this pile is in \
+                     the tree, where its path is the folder its .pile/ is in"
+                ),
+                format!("remove the {KEY_IN_REPO_PATH} line. {guide}"),
+            )),
+            Layout::Central if cfg.at.contains_key(KEY_NAME) => findings.push(at_line(
+                "key-not-in-layout",
+                &file,
+                line(KEY_NAME),
+                format!(
+                    "{KEY_NAME} is a key of an in-tree pile's config, and this pile is central, \
+                     where its name is its home's folder, {}",
+                    home.name
+                ),
+                format!(
+                    "remove the {KEY_NAME} line. To rename the pile, git mv {} {}",
+                    git(&home.dir),
+                    git(&gitpile::central_home("<name>", "").dir)
+                ),
+            )),
+            _ => {}
+        }
+    }
+
+    if home.layout == Layout::Central {
+        if let Err(why) = config::check_name(&home.name) {
+            findings.push(at_line(
+                "invalid-name",
+                &file,
+                None,
+                format!(
+                    "the pile's name is its home's folder, and {why}. Every command but doctor \
+                     refuses until the folder is renamed"
+                ),
+                format!(
+                    "rename the folder: git mv {} {}",
+                    git(&home.dir),
+                    git(&gitpile::central_home("<name>", "").dir)
+                ),
+            ));
+        }
+        match parsed.as_ref().map(|cfg| cfg.central_path()) {
+            Some(Err(why)) => findings.push(at_line(
+                "path-invalid",
+                &file,
+                why.line,
+                format!(
+                    "the config does not say which path the pile covers: {}. Every command \
+                     but doctor refuses until it does",
+                    // The finding names the line already, so the reason
+                    // is said without it.
+                    parsed
+                        .as_ref()
+                        .and_then(|cfg| cfg.in_repo_path.as_deref())
+                        .and_then(|value| config::in_repo_path(value).err())
+                        .unwrap_or(why.why)
+                ),
+                format!(
+                    "write the {KEY_IN_REPO_PATH} line as a path from the top of the \
+                     repository, without :/, such as {KEY_IN_REPO_PATH} = services/billing"
+                ),
+            )),
+            Some(Ok(path)) if !seen.iter().any(|f| under(&path, &f.path)) => {
+                findings.push(at_line(
+                    "path-gone",
+                    &file,
+                    cfg_line(parsed.as_ref()),
+                    format!(
+                        "git sees no file under {}, the path its {KEY_IN_REPO_PATH} names, so \
+                         the pile covers nothing: the folder was moved or removed, or git \
+                         ignores it",
+                        shown(&path)
+                    ),
+                    format!(
+                        "point it at the folder where it is now, with pile set {KEY_IN_REPO_PATH} \
+                         <path> {}, or move the pile into the tree, or remove {}. {guide}",
+                        piles::typed(&home.name),
+                        shown(&home.dir)
+                    ),
+                ));
+            }
+            _ => {}
+        }
+    }
+
+    if let Some(path) = covered(home) {
+        let others: Vec<&String> = claims
+            .get(&path)
+            .into_iter()
+            .flatten()
+            .filter(|dir| **dir != home.dir)
+            .collect();
+        if !others.is_empty() {
+            // A home whose config is committed is removed from git too, and
+            // one that is not is only on disk, where git rm would refuse it.
+            let removals: Vec<String> = others
+                .iter()
+                .map(|dir| {
+                    let rm = if committed.contains(&piles::join(dir, &[CONFIG_FILE])) {
+                        "git rm -r"
+                    } else {
+                        "rm -r"
+                    };
+                    format!("{rm} {}", git(dir))
+                })
+                .collect();
+            let shown_others: Vec<String> = others.iter().map(|dir| shown(dir)).collect();
+            findings.push(at_line(
+                "path-claimed-twice",
+                &file,
+                None,
+                format!(
+                    "{} is declared by {} too, and a path is one pile's. Every command but \
+                     doctor refuses until one declaration is removed",
+                    shown(&path),
+                    shown_others.join(", ")
+                ),
+                format!(
+                    "keep one declaration. To keep this one, {}. {guide}",
+                    removals.join(", then ")
+                ),
+            ));
+        }
+    }
+    findings
+}
+
+/// The line of a config's `in-repo-path`, where it has one.
+fn cfg_line(cfg: Option<&piles::Config>) -> Option<usize> {
+    cfg.and_then(|c| c.at.get(KEY_IN_REPO_PATH)).map(|p| p.line)
+}
+
+/// A problem with where a home is, at a line of its config where it has
+/// one.
+fn at_line(
+    code: &'static str,
+    file: &str,
+    line: Option<usize>,
+    message: impl Into<String>,
+    fix: impl Into<String>,
+) -> Finding {
+    Finding {
+        line,
+        ..finding(code, Severity::Problem, file, message, fix)
+    }
+}
+
+/// A folder as git spells it in a command: from the top, with no `/`
+/// before it.
+fn git(dir: &str) -> &str {
+    dir.trim_start_matches('/')
 }
 
 /// A finding about a whole file, which is what every finding here is.
@@ -162,25 +385,45 @@ fn examine(home: &Home, nested: &[&Content]) -> Vec<Finding> {
                 Severity::Problem,
                 &c.path,
                 format!(
-                    "this config is inside {}, a pile's own directory, and declares nothing: a \
-                     pile is a directory of the repository",
-                    shown(&home.dir)
+                    "this config is inside {}, a pile's {}, and declares nothing: a pile is a \
+                     directory of the repository",
+                    shown(&home.dir),
+                    match home.layout {
+                        Layout::InTree => "own directory",
+                        Layout::Central => "home",
+                    }
                 ),
-                "move the directory out of the .pile/ directory, then run pile init in it",
+                match home.layout {
+                    Layout::InTree => {
+                        "move the directory out of the .pile/ directory, then run pile init in it"
+                    }
+                    Layout::Central => {
+                        "move the directory out of the pile's home, then run pile init in it"
+                    }
+                },
             ));
         } else if c.path != config_file
             && c.path != intent_file
             && !is_toml(&c.path)
             && home.diagram(&c.path).is_none()
         {
+            let fix = match home.layout {
+                Layout::InTree => {
+                    "nothing, unless nothing uses it: deleting the .pile/ directory to unmake \
+                     the pile would delete it too"
+                }
+                Layout::Central => {
+                    "nothing, unless nothing uses it: deleting the pile's home to unmake the \
+                     pile would delete it too"
+                }
+            };
             findings.push(finding(
                 "unread-file",
                 Severity::Note,
                 &c.path,
                 "pile does not read this file, and refuses nothing for it. Another program may \
                  keep it here",
-                "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the \
-                 pile would delete it too",
+                fix,
             ));
         }
     }
@@ -204,6 +447,19 @@ fn unconfigured(home: &Home, committed: bool) -> Option<Finding> {
              being unmade",
             "commit the removal to finish unmaking it, or restore the config to keep the pile",
         )
+    } else if home.layout == Layout::Central {
+        finding(
+            "not-a-pile",
+            Severity::Note,
+            &config_file,
+            "this pile's home has no config, so nothing declares a pile",
+            format!(
+                "run pile init --central --set name={} in the directory it is to cover, or \
+                 remove {}",
+                home.name,
+                shown(&home.dir)
+            ),
+        )
     } else {
         finding(
             "not-a-pile",
@@ -217,9 +473,9 @@ fn unconfigured(home: &Home, committed: bool) -> Option<Finding> {
 
 /// A repository inside the working copy, and a `.pile` that is a file: both
 /// read off the files git can see, since neither is a declaration file.
-fn other_repositories(storage: &dyn Storage) -> Result<Vec<Finding>, storage::Error> {
+fn other_repositories(seen: &[File]) -> Vec<Finding> {
     let mut loose = Vec::new();
-    for f in storage.files(&State::Working, &Subtree::whole())? {
+    for f in seen {
         if f.kind == FileKind::Submodule {
             loose.push(finding(
                 "holds-repository",
@@ -240,7 +496,7 @@ fn other_repositories(storage: &dyn Storage) -> Result<Vec<Finding>, storage::Er
             ));
         }
     }
-    Ok(loose)
+    loose
 }
 
 #[cfg(test)]

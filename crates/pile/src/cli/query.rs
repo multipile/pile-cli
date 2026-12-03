@@ -58,7 +58,7 @@ pub(super) fn command() -> Command {
             target::REFUSALS
                 .lines()
                 .filter(|l| {
-                    ["no-piles", "unreadable-config"]
+                    ["no-piles", "unreadable-config", "path-claimed-twice"]
                         .iter()
                         .any(|code| l.trim_start().starts_with(code))
                 })

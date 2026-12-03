@@ -37,6 +37,8 @@ exit 1
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -51,6 +53,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/broken/.pile",
         "is": "config refused",
         "parent": {
           "name": "top",
@@ -78,6 +82,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/linked/.pile",
         "is": "config refused",
         "parent": {
           "name": "top",
@@ -105,6 +111,8 @@ exit 1
         "id": "7265616c7265616c7265616c7265616c",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/real/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -189,6 +197,8 @@ exit 1
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -203,6 +213,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/broken/.pile",
         "is": "config refused",
         "parent": {
           "name": "top",
@@ -230,6 +242,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/linked/.pile",
         "is": "config refused",
         "parent": {
           "name": "top",
@@ -257,6 +271,8 @@ exit 1
         "id": "7265616c7265616c7265616c7265616c",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/real/.pile",
         "is": "pile",
         "parent": {
           "name": "top",

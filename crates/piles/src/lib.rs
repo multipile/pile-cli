@@ -77,12 +77,26 @@ pub enum Error {
     /// A pile's config could not be read. `file` is where it is, from the
     /// top of the repository, and `why` says which line is wrong and how.
     Config { file: String, why: config::Refused },
+    /// Two homes declare a pile of one path: an in-tree one and a central
+    /// one, or two central ones. `homes` are their folders, from the top,
+    /// in the order of their configs. Read as either, the other pile's
+    /// paths would go to it without a word.
+    DeclaredTwice { path: String, homes: Vec<String> },
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::Config { file, why } => write!(f, "{}: {why}", shown(file)),
+            Error::DeclaredTwice { path, homes } => {
+                let homes: Vec<String> = homes.iter().map(|h| shown(h)).collect();
+                write!(
+                    f,
+                    "{} is declared twice, by {}, and a path is one pile's",
+                    shown(path),
+                    homes.join(" and ")
+                )
+            }
         }
     }
 }
@@ -98,6 +112,9 @@ pub struct Pile {
     pub home: String,
     /// How the repository keeps its home.
     pub layout: Layout,
+    /// The folders inside its home that the home does not hold, as its
+    /// layout said ([`Home::excludes`]).
+    pub excludes: Vec<String>,
     pub config: Config,
     /// What the intent in its home holds. None when it has none.
     pub intent: Option<String>,
@@ -154,7 +171,7 @@ impl Pile {
     /// A file's name in its home, when its home holds the file:
     /// `/lib/.pile/links.toml` is `links.toml` for `/lib`.
     pub fn in_home<'a>(&self, file: &'a str) -> Option<&'a str> {
-        home::name_in(&self.home, file)
+        home::name_in(&self.home, &self.excludes, file)
     }
 }
 
@@ -340,6 +357,27 @@ impl Structure {
             .fold(Subtree::new(path), |s, c| s.except(&c.path))
     }
 
+    /// What a pile's history is read from: its own files and its
+    /// declarations. A central pile's home is outside its directory, so it
+    /// is added, and each central home under a pile's directory is another
+    /// pile's, so it is taken away: a change to `/.pile/piles/billing/`
+    /// is billing's, and not the root's.
+    pub fn history_of(&self, pile: &Pile) -> Subtree {
+        let mut s = self.own(&pile.path);
+        if !under(&pile.path, &pile.home) {
+            s = s.and(&pile.home);
+        }
+        for other in &self.piles {
+            if other.home != pile.home
+                && !under(&other.path, &other.home)
+                && under(&pile.path, &other.home)
+            {
+                s = s.except(&other.home);
+            }
+        }
+        s
+    }
+
     /// The piles that claim a name, in path order.
     pub fn by_name(&self, name: &str) -> Vec<&Pile> {
         self.ordered()
@@ -383,6 +421,14 @@ impl Structure {
             .filter(|f| pile.in_home(f).is_some())
             .cloned()
             .collect()
+    }
+
+    /// The pile a change to a path is a change to: the pile whose home
+    /// holds it, for one of a pile's declarations, and otherwise the pile
+    /// it is in. They differ only for a central pile's declarations, which
+    /// are in the root's directory and are the central pile's.
+    pub fn changed(&self, path: &str) -> Option<&Pile> {
+        self.home_of(path).or_else(|| self.owner(path))
     }
 
     /// The pile whose home holds a declaration file, from the top:
@@ -444,13 +490,45 @@ pub fn structure(homes: &Homes) -> Result<Structure, Error> {
                 },
             });
         }
-        let config = config::parse(&c.bytes).map_err(|why| Error::Config { file, why })?;
+        let mut config = config::parse(&c.bytes).map_err(|why| Error::Config {
+            file: file.clone(),
+            why,
+        })?;
+        if home.layout == Layout::Central {
+            // Its name is its folder's, and its path what its config says:
+            // a pile with neither read would be a pile of no path.
+            config::check_name(&home.name).map_err(|why| Error::Config {
+                file: file.clone(),
+                why: config::Refused {
+                    line: None,
+                    why: format!("its home's folder is not a name: {why}"),
+                },
+            })?;
+            config
+                .central_path()
+                .map_err(|why| Error::Config { file, why })?;
+            config.name = home.name.clone();
+        }
         piles.push(Pile {
             path: home.path.clone(),
             home: home.dir.clone(),
             layout: home.layout,
+            excludes: home.excludes.clone(),
             config,
             intent: intent_in(home).map(|c| String::from_utf8_lossy(&c.bytes).into_owned()),
+        });
+    }
+
+    // A path is one pile's. Two homes that declare one, in either layout,
+    // are refused whole, naming the first such path.
+    let mut by_path: BTreeMap<&str, Vec<&Pile>> = BTreeMap::new();
+    for p in &piles {
+        by_path.entry(p.path.as_str()).or_default().push(p);
+    }
+    if let Some((path, twice)) = by_path.into_iter().find(|(_, v)| v.len() > 1) {
+        return Err(Error::DeclaredTwice {
+            path: path.to_string(),
+            homes: twice.iter().map(|p| p.home.clone()).collect(),
         });
     }
 

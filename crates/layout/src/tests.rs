@@ -294,3 +294,123 @@ fn of_two_configs_that_cannot_be_read_the_first_found_is_named() {
     let err = locate(&[broken("/z/.pile/config"), broken("/a/.pile/config")]).unwrap_err();
     assert!(err.to_string().starts_with(":/z/.pile/config"), "{err}");
 }
+
+/// A central config for the pile covering path.
+fn central(m: &mut Memory, name: &str, id: &str, path: &str) {
+    m.write(
+        &format!("/.pile/piles/{name}/config"),
+        config::render_central(config::KIND, id, path),
+    );
+}
+
+#[test]
+fn a_central_home_is_named_by_its_folder_and_covers_its_in_repo_path() {
+    let mut m = repository();
+    central(
+        &mut m,
+        "billing",
+        "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "/services/billing",
+    );
+    m.write("/.pile/piles/billing/intent.md", "Billing.\n");
+    m.write("/.pile/piles/billing/links.toml", "");
+    m.write("/.pile/piles/billing/notes.md", "");
+    m.write("/.pile/piles/README.md", "");
+    let found = located(&m, &State::Working).unwrap();
+    let home = found
+        .homes
+        .homes
+        .iter()
+        .find(|h| h.layout == Layout::Central)
+        .unwrap();
+    assert_eq!(
+        (home.dir.as_str(), home.path.as_str(), home.name.as_str()),
+        ("/.pile/piles/billing", "/services/billing", "billing")
+    );
+    assert_eq!(home.files.len(), 4);
+    let s = found.structure;
+    let billing = s.find("/services/billing").unwrap();
+    assert_eq!(billing.name, "billing");
+    assert_eq!(billing.layout, Layout::Central);
+    assert_eq!(billing.intent.as_deref(), Some("Billing.\n"));
+    // Its files are its own, and none of them the root's: the root's
+    // .pile/ holds nothing under .pile/piles/.
+    assert_eq!(s.unread_in(billing), ["/.pile/piles/billing/notes.md"]);
+    assert_eq!(s.unread_in(s.find(ROOT).unwrap()), ["/.pile/tasks.json"]);
+    assert_eq!(
+        s.home_of("/.pile/piles/billing/links.toml")
+            .map(|p| p.path.as_str()),
+        Some("/services/billing")
+    );
+    // It is a pile of the one tree, by its path.
+    assert_eq!(
+        s.parent("/services/billing").map(|p| p.path.as_str()),
+        Some(ROOT)
+    );
+    assert_eq!(
+        s.owner("/services/billing/src/a.rs").unwrap().name,
+        "billing"
+    );
+}
+
+#[test]
+fn a_root_pile_directory_that_holds_only_central_homes_is_no_home() {
+    let mut m = Memory::new();
+    central(&mut m, "billing", A, "/billing");
+    let homes = crate::homes(&m.declarations(&State::Working).unwrap());
+    let dirs: Vec<&str> = homes.homes.iter().map(|h| h.dir.as_str()).collect();
+    assert_eq!(dirs, ["/.pile/piles/billing"]);
+}
+
+#[test]
+fn a_central_pile_with_no_path_or_no_name_is_refused_and_one_path_declared_twice_too() {
+    let mut m = Memory::new();
+    m.write(
+        "/.pile/piles/billing/config",
+        format!("kind = gitpile\nversion = 1\nid = {A}\nin-repo-path = /billing\n"),
+    );
+    let err = located(&m, &State::Working).unwrap_err();
+    assert!(err.to_string().contains("begins with /"), "{err}");
+
+    let mut m = Memory::new();
+    central(&mut m, "Billing", A, "/billing");
+    let err = located(&m, &State::Working).unwrap_err();
+    assert!(
+        err.to_string().contains("its home's folder is not a name"),
+        "{err}"
+    );
+
+    let mut m = Memory::new();
+    central(&mut m, "billing", A, "/billing");
+    declare(&mut m, "/billing", B, "");
+    assert_eq!(
+        located(&m, &State::Working).unwrap_err(),
+        piles::Error::DeclaredTwice {
+            path: "/billing".into(),
+            homes: vec!["/.pile/piles/billing".into(), "/billing/.pile".into()],
+        }
+    );
+}
+
+#[test]
+fn a_central_pile_s_history_holds_its_home_and_the_root_s_does_not() {
+    let mut m = repository();
+    central(
+        &mut m,
+        "billing",
+        "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "/services/billing",
+    );
+    let s = located(&m, &State::Working).unwrap().structure;
+    let billing = s.history_of(s.find("/services/billing").unwrap());
+    assert!(billing.holds("/.pile/piles/billing/intent.md"));
+    assert!(billing.holds("/services/billing/a.rs"));
+    let root = s.history_of(s.find(ROOT).unwrap());
+    assert!(!root.holds("/.pile/piles/billing/intent.md"));
+    assert!(root.holds("/.pile/intent.md"));
+    assert_eq!(
+        s.changed("/.pile/piles/billing/intent.md")
+            .map(|p| p.path.as_str()),
+        Some("/services/billing")
+    );
+}

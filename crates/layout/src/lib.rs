@@ -2,9 +2,11 @@
 //! every reading, and the only one that asks the storage anything.
 //!
 //! A layout says where a repository keeps its homes, the folders that hold
-//! its piles' declarations, and which path each home covers. There is one
-//! so far, the in-tree layout of a git repository ([`gitpile`]). [`homes`]
-//! finds the homes among the declaration files. Everything after this
+//! its piles' declarations, and which path each home covers. A git
+//! repository has two ([`gitpile`]): in the tree, a `.pile/` in each folder
+//! a pile covers, and centrally, a folder of `/.pile/piles/` for each pile.
+//! A repository may mix them. [`homes`] finds the homes of both among the
+//! declaration files. Everything after this
 //! stage reads only the homes and their files, never the storage, and
 //! never a `.pile/` path of its own making.
 //!
@@ -59,9 +61,30 @@ pub fn read(storage: &dyn Storage, at: &State) -> Result<Declarations, storage::
     Ok(Declarations { files, homes })
 }
 
-/// The homes of these declaration files, in every layout there is.
+/// The homes of these declaration files, in every layout there is, in the
+/// order of the paths they cover, two homes of one path by their folders.
 pub fn homes(found: &[Content]) -> Homes {
-    gitpile::in_tree(found)
+    let in_tree = gitpile::in_tree(found);
+    let central = gitpile::central(found);
+    let mut homes = in_tree.homes;
+    homes.extend(central.homes);
+    homes.sort_by(|a, b| a.path.cmp(&b.path).then_with(|| a.dir.cmp(&b.dir)));
+    // The configs in the order they were found, whichever layout keeps
+    // them, so the first that cannot be read is the one named.
+    let mut configs = Vec::new();
+    for c in found {
+        if in_tree.configs.contains(&c.path) || central.configs.contains(&c.path) {
+            configs.push(c.path.clone());
+        }
+    }
+    let mut nested = in_tree.nested;
+    nested.extend(central.nested);
+    Homes {
+        homes,
+        configs,
+        nested,
+        unhomed: central.unhomed,
+    }
 }
 
 /// The homes of these declaration files, and the piles they declare. It

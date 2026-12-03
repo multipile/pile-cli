@@ -384,7 +384,9 @@ impl Storage for Git {
         let files = match at {
             State::Working => self.working_files(&pathspecs(of))?,
             State::At(r) => {
-                let under = (to_git(&of.path) != ".").then(|| to_git(&of.path));
+                // One path to list under, when the subtree has only one.
+                let under =
+                    (to_git(&of.path) != "." && of.also.is_empty()).then(|| to_git(&of.path));
                 self.tree(r, under)?
                     .into_iter()
                     .map(|l| File {
@@ -566,6 +568,9 @@ fn pathspecs(of: &Subtree) -> Vec<String> {
     } else {
         format!(":(literal){top}")
     }];
+    for a in &of.also {
+        out.push(format!(":(literal){}", to_git(a)));
+    }
     for e in &of.except {
         out.push(format!(":(exclude,literal){}", to_git(e)));
     }
@@ -769,6 +774,8 @@ mod tests {
             pathspecs(&s),
             [":(literal)crates", ":(exclude,literal)crates/pile"]
         );
+        let both = Subtree::new("/b").and("/.pile/piles/b");
+        assert_eq!(pathspecs(&both), [":(literal)b", ":(literal).pile/piles/b"]);
         assert_eq!(to_git("/"), ".");
         assert_eq!(from_git("a/b"), "/a/b");
     }

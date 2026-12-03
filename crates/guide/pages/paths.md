@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = the three forms a pile or a path is typed in, and how pile prints one
-see = piles reading leaves
+see = piles reading leaves gitpile-layouts
 +++
 A command that takes a pile or a path reads each word as exactly one of
 three forms. It never reads a word as another form because of what the
@@ -36,6 +36,14 @@ A path that starts with `/` is absolute on disk. So `/packages/lib` is the
 disk's `/packages/lib`, even when a pile sits at `:/packages/lib`, and no
 refusal offers that pile instead. From the top of the repository, write
 `:/packages/lib`.
+
+## An `in-repo-path` is written without `:/`
+
+A central pile's config says the directory it covers in its
+`in-repo-path`, from the top of the repository: `services/billing`, where
+a command prints `:/services/billing`. It is a path inside the repository
+and nothing else, so it never begins with `/` or `:/`, and never climbs
+with `..`. It names a directory, never a file (`pile guide gitpile-layouts`).
 
 ## With no pile given, a command is about the pile you are in
 

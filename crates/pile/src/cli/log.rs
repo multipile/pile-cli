@@ -21,7 +21,9 @@ pub(super) fn command() -> Command {
              changed too, and whether it rewrote the pile's intent.\n\n\
              git log of a directory is the history of the directory: this pile's,\n\
              and every pile's under it. log is the pile's own history: its files,\n\
-             less the piles declared inside it.\n\n\
+             less the piles declared inside it, and its declarations, wherever they\n\
+             are kept. A central pile's are in .pile/piles/<name>/ at the top, and\n\
+             count as its own and not the top pile's.\n\n\
              The piles are today's:\n  \
              - A commit is the pile's when it changed a path that is in the pile now.\n  \
              - A file moved from one pile to another changed both.\n  \
@@ -88,7 +90,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let s = target::declared(&r, &reading)?;
     let pile = target::chosen(&r, s, arg.as_deref())?;
     let limit = (count > 0).then_some(count);
-    let history = r.storage().history(&s.own(&pile.path), None, limit)?;
+    let history = r.storage().history(&s.history_of(pile), None, limit)?;
 
     let mut result = Map::new();
     result.insert("name".into(), name_of(&pile.name));
@@ -149,9 +151,9 @@ fn commits(
         let mut others: BTreeSet<&str> = BTreeSet::new();
         let mut unowned = false;
         for p in &t.paths {
-            match s.owner(p) {
+            match s.changed(p) {
                 None => unowned = true,
-                Some(owner) if owner.path == pile.path => {}
+                Some(owner) if owner.home == pile.home => {}
                 Some(owner) => {
                     others.insert(owner.path.as_str());
                 }

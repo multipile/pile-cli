@@ -24,9 +24,9 @@ pub(super) fn command() -> Command {
              cannot read, because reporting a broken pile is what it is for. So when\n\
              another command refuses, run doctor to find out why. doctor writes\n\
              nothing. It reads what piles are (their configs, their intents and where\n\
-             they sit) and what the .toml files in each .pile/ declare: types, nodes,\n\
+             they sit) and what the .toml files in each home declare: types, nodes,\n\
              links and a pile's own values, each checked against the format\n\
-             (pile guide declarations), and the diagrams in each .pile/diagrams/,\n\
+             (pile guide declarations), and the diagrams in each home's diagrams/,\n\
              each held to its format and to what it says of the graph: the node a\n\
              box stands for, the link a line does, and what the diagram should show\n\
              (pile guide diagrams, pile guide diagram-includes). It never reads a\n\
@@ -38,9 +38,12 @@ pub(super) fn command() -> Command {
              A diagram is held to the graph only when every pile's config reads. While\n\
              one does not, doctor reports that, and of a diagram only what its file\n\
              alone shows.\n\n\
-             The report has a block for each .pile/ directory, in path order. A block\n\
-             is headed by the pile as every report heads it, then:\n  \
+             The report has a block for each pile's home, in path order: a .pile/\n\
+             directory, or a folder of .pile/piles/ for a pile declared centrally\n\
+             (pile guide gitpile-layouts). A block is headed by the pile as every\n\
+             report heads it, then:\n  \
              - parent: the pile it sits in\n  \
+             - home: where a central pile's declarations are\n  \
              - clone: whether a clone would have the pile, which is whether its\n    \
              config is in the last commit\n  \
              - intent: the headline, cut to fit unless --full is given\n  \
@@ -61,7 +64,12 @@ pub(super) fn command() -> Command {
              intent-not-a-file        the intent is a symbolic link: replace it\n  \
              intent-not-text          the intent is not UTF-8 text: write it again\n  \
              pile-in-pile-directory   a config inside a .pile/ declares nothing: move it\n  \
-             pile-directory-is-a-file a .pile that is a file declares nothing: remove it\n\
+             pile-directory-is-a-file a .pile that is a file declares nothing: remove it\n  \
+             path-claimed-twice       two homes declare one path: keep one\n  \
+             key-not-in-layout        a key the pile's layout does not take: remove it\n  \
+             path-invalid             a central pile's in-repo-path is no path: write one\n  \
+             path-gone                git sees no file under a central pile's in-repo-path\n  \
+             invalid-name             a central pile's folder is not a name: git mv it\n\
              In a .toml file in a .pile/, each at its line and column where it has\n\
              them, and at the file where it does not:\n  \
              unreadable-declaration   not TOML that reads, so nothing in it is read\n  \
@@ -95,7 +103,7 @@ pub(super) fn command() -> Command {
              no-name                  typed by its path: pile set name gives it one\n  \
              intent-heading           a heading goes stale when the pile moves: remove it\n\
              A note is something to know, and breaks nothing:\n  \
-             unread-file              a file in .pile/ that pile does not read\n  \
+             unread-file              a file in a home, or beside them, that pile does not read\n  \
              diagram-ignore-unneeded  an ignore of what a diagram draws, or need not show\n  \
              diagram-hint             a diagram's order makes lines meet: it says a better one\n  \
              not-committed            a clone would not have the pile yet: commit it\n  \
@@ -120,7 +128,8 @@ pub(super) fn command() -> Command {
 /// The result is `piles`, a row for each .pile/ directory in path order, and
 /// `in_no_pile`, the findings no pile is above, and `total`. A row is
 /// `name`, `path`, `id`, `kind`, `version` (`null` where there is no config
-/// that reads); `is`, which is `pile`, `config refused`, `not a pile` or
+/// that reads); `layout`, `in-tree` or `central`, and `home`, the folder of
+/// its declarations; `is`, which is `pile`, `config refused`, `not a pile` or
 /// `unmade`; `parent`, `name`, `path` and `id`, or `null`; `clone`; `intent`,
 /// the headline whole, or `null`; and `problems`, `warnings` and `notes`, each
 /// a list of findings. A finding is `code`, `file`, `line` and `column`
@@ -191,7 +200,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
 /// config reads. A home the layout says is being unmade is unmade. The
 /// rows are gathered, which finds an id or a name
 /// claimed twice, and what the layout found among the files in no home
-/// joins the pile whose path holds it. What every later stage finds is
+/// joins the pile whose path holds it. A declaration file no home holds
+/// is in no pile. What every later stage finds is
 /// added after, each to the row of the home that holds its file.
 fn assemble(sites: layout::Sites) -> Survey {
     let rows = sites
@@ -212,6 +222,8 @@ fn assemble(sites: layout::Sites) -> Survey {
         .collect();
     let mut s = doctor::gather(rows);
     s.add_in_subtree(sites.loose);
+    // A declaration file no home holds is in no pile: no row holds it.
+    s.add(sites.unhomed);
     s
 }
 
@@ -234,10 +246,11 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
             putln!(out);
         }
         match &row.config {
+            // The row's own config: two homes may declare one path.
             Some(cfg) => putln!(
                 out,
                 "{}  {}/{}",
-                heading_of(&row.path),
+                piles::heading(&cfg.name, &row.path, &id(&cfg.id)),
                 cfg.kind,
                 cfg.version
             ),
@@ -245,6 +258,14 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
         }
         if let Some(parent) = &row.parent {
             say(out, "parent", &heading_of(parent));
+        }
+        // An in-tree home is the .pile/ of the path the block is headed by.
+        if row.layout == piles::Layout::Central {
+            say(
+                out,
+                "home",
+                &format!("{}, {}", shown(&row.home), row.layout.word()),
+            );
         }
         if row.is == Is::Pile {
             let clone = if row.committed {
@@ -425,12 +446,22 @@ fn total(s: &Survey) -> String {
     let mut out = plural(s.piles(), "pile");
     let none = s.declaring_none();
     if none > 0 {
-        let dirs = if none == 1 {
-            "directory"
-        } else {
-            "directories"
+        // Named as its layout keeps it: a .pile/ directory in the tree, and
+        // a home of .pile/piles/ centrally.
+        let central = s
+            .rows
+            .iter()
+            .filter(|r| !matches!(r.is, Is::Pile | Is::Refused))
+            .filter(|r| r.layout == piles::Layout::Central)
+            .count();
+        let what = match (central, none == 1) {
+            (0, true) => ".pile/ directory",
+            (0, false) => ".pile/ directories",
+            (c, true) if c == none => "central home",
+            (c, false) if c == none => "central homes",
+            _ => "homes",
         };
-        out += &format!(", {none} .pile/ {dirs} declaring none");
+        out += &format!(", {none} {what} declaring none");
     }
     let (p, w, n) = (
         s.count(Severity::Problem),
@@ -485,6 +516,8 @@ fn row(s: &Survey, r: &Row) -> Value {
     out.insert("id".into(), json!(cfg.map(|c| c.id.clone())));
     out.insert("kind".into(), json!(cfg.map(|c| c.kind.clone())));
     out.insert("version".into(), json!(cfg.map(|c| c.version)));
+    out.insert("layout".into(), json!(r.layout.word()));
+    out.insert("home".into(), json!(shown(&r.home)));
     out.insert("is".into(), json!(r.is.word()));
     let parent = r.parent.as_ref().map(|p| {
         let c = s.find(p).and_then(|row| row.config.as_ref());

@@ -210,3 +210,101 @@ fn a_finding_added_joins_the_row_whose_home_holds_its_file() {
     assert_eq!(loose, ["/lib/.pile-old/d.toml"]);
     assert!(s.by_home("/lib/.pile-old").is_none());
 }
+
+/// What the layout finds of the home at dir, in the order found.
+fn codes_at(s: &Sites, dir: &str) -> Vec<&'static str> {
+    let site = s.homes.iter().find(|h| h.home.dir == dir).unwrap();
+    site.findings.iter().map(|f| f.code).collect()
+}
+
+fn central(m: &mut Memory, name: &str, body: &str) {
+    m.write(&format!("/.pile/piles/{name}/config"), body);
+    m.write(&format!("/.pile/piles/{name}/{INTENT_FILE}"), "Why.\n");
+}
+
+#[test]
+fn a_central_home_is_held_to_its_layout() {
+    let mut m = well();
+    let head = format!("kind = gitpile\nversion = 1\nid = {A}\n");
+    central(
+        &mut m,
+        "billing",
+        &format!("{head}in-repo-path = billing\n"),
+    );
+    m.write("/billing/a.rs", "");
+    central(&mut m, "gone", &format!("{head}in-repo-path = gone\n"));
+    central(&mut m, "bad", &format!("{head}in-repo-path = ../x\n"));
+    central(&mut m, "none", &head);
+    central(
+        &mut m,
+        "Upper",
+        &format!("{head}in-repo-path = billing/up\n"),
+    );
+    m.write("/billing/up/b.rs", "");
+    central(
+        &mut m,
+        "named",
+        &format!("{head}name = named\nin-repo-path = billing/n\n"),
+    );
+    m.write("/billing/n/c.rs", "");
+    central(&mut m, "twice", &format!("{head}in-repo-path = lib\n"));
+    m.write(
+        "/lib/.pile/config",
+        format!("kind = gitpile\nversion = 1\nid = {B}\nname = lib\nin-repo-path = lib\n"),
+    );
+    m.write("/.pile/piles/loose.md", "");
+    m.commit("central");
+    let s = surveyed(&m).unwrap();
+
+    assert!(codes_at(&s, "/.pile/piles/billing").is_empty());
+    assert_eq!(codes_at(&s, "/.pile/piles/gone"), ["path-gone"]);
+    assert_eq!(codes_at(&s, "/.pile/piles/bad"), ["path-invalid"]);
+    assert_eq!(codes_at(&s, "/.pile/piles/none"), ["path-invalid"]);
+    assert_eq!(codes_at(&s, "/.pile/piles/Upper"), ["invalid-name"]);
+    assert_eq!(codes_at(&s, "/.pile/piles/named"), ["key-not-in-layout"]);
+    assert_eq!(codes_at(&s, "/.pile/piles/twice"), ["path-claimed-twice"]);
+    assert_eq!(
+        codes_at(&s, "/lib/.pile"),
+        ["key-not-in-layout", "path-claimed-twice"]
+    );
+    let gone = &s
+        .homes
+        .iter()
+        .find(|h| h.home.dir == "/.pile/piles/gone")
+        .unwrap()
+        .findings[0];
+    assert_eq!(
+        (gone.file.as_str(), gone.line),
+        ("/.pile/piles/gone/config", Some(4))
+    );
+    assert!(
+        gone.fix.contains("pile set in-repo-path <path> @gone"),
+        "{}",
+        gone.fix
+    );
+    // A file directly in .pile/piles/ is in no home.
+    assert!(s.homes.iter().all(|h| {
+        h.home
+            .files
+            .iter()
+            .all(|f| f.path != "/.pile/piles/loose.md")
+    }));
+}
+
+#[test]
+fn a_central_home_with_no_config_is_not_a_pile_and_says_how_to_declare_it() {
+    let mut m = well();
+    m.write("/.pile/piles/billing/intent.md", "Why.\n");
+    let s = surveyed(&m).unwrap();
+    let site = s
+        .homes
+        .iter()
+        .find(|h| h.home.dir == "/.pile/piles/billing")
+        .unwrap();
+    assert_eq!(site.findings[0].code, "not-a-pile");
+    assert!(
+        site.findings[0]
+            .fix
+            .contains("pile init --central --set name=billing")
+    );
+}

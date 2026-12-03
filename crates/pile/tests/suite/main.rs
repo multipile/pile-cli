@@ -11,6 +11,7 @@ mod harness;
 mod agent;
 mod answers;
 mod aux;
+mod central;
 mod completion;
 mod declare;
 mod diagram;

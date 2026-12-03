@@ -13,7 +13,7 @@
 //! worked out. A command that compares two states takes a reading of each.
 //!
 //! Each way a backend fails becomes a refusal here, with a code of its own,
-//! and so does a config that cannot be read. So every command refuses one
+//! and so does a config that cannot be read, and a path two homes declare. So every command refuses one
 //! failure in the same words.
 
 use std::cell::OnceCell;
@@ -140,6 +140,14 @@ impl From<piles::Error> for Refusal {
     fn from(e: piles::Error) -> Refusal {
         match e {
             piles::Error::Config { .. } => Refusal::new(Code::UnreadableConfig, e.to_string()),
+            piles::Error::DeclaredTwice { .. } => {
+                Refusal::new(Code::PathClaimedTwice, e.to_string())
+                    .next("pile doctor", "names each home, and how to keep one")
+                    .next(
+                        "pile guide gitpile-layouts",
+                        "says how a pile is declared in the tree and centrally",
+                    )
+            }
         }
     }
 }

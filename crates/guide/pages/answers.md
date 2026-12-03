@@ -87,5 +87,6 @@ not-a-repository     1  not inside a git repository: git init makes one
 no-git               1  there is no git on PATH: install it
 storage-failed       1  git failed: the message is what it said
 unreadable-config    1  a pile's config is wrong: the message names the line
+path-claimed-twice   1  two homes declare one path: doctor says how to keep one
 unresolvable-path    1  the directory pile runs in is gone: cd somewhere that is
 ```

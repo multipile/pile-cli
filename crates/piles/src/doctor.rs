@@ -106,6 +106,9 @@ pub struct Row {
     pub home: String,
     /// How the repository keeps the home.
     pub layout: Layout,
+    /// The folders inside the home that it does not hold, as its layout
+    /// said ([`Home::excludes`]).
+    pub excludes: Vec<String>,
     pub is: Is,
     /// What its config says, when it reads.
     pub config: Option<Config>,
@@ -142,6 +145,7 @@ impl Row {
             path: self.path.clone(),
             home: self.home.clone(),
             layout: self.layout,
+            excludes: self.excludes.clone(),
             config: self.config.clone()?,
             intent: self.intent.clone(),
         })
@@ -149,7 +153,7 @@ impl Row {
 
     /// Whether a file, from the top, is in the row's home.
     pub fn holds(&self, file: &str) -> bool {
-        home::name_in(&self.home, file).is_some()
+        home::name_in(&self.home, &self.excludes, file).is_some()
     }
 }
 
@@ -322,6 +326,7 @@ pub fn examine_pile(home: &Home) -> Row {
         path: home.path.clone(),
         home: home.dir.clone(),
         layout: home.layout,
+        excludes: home.excludes.clone(),
         is: Is::NotAPile,
         config: None,
         intent: None,
@@ -347,7 +352,7 @@ pub fn examine_pile(home: &Home) -> Row {
         ));
         return row;
     }
-    let cfg = match config::parse(&config.bytes) {
+    let mut cfg = match config::parse(&config.bytes) {
         Ok(cfg) => cfg,
         Err(why) => {
             row.findings.push(finding(
@@ -364,7 +369,11 @@ pub fn examine_pile(home: &Home) -> Row {
     };
     row.is = Is::Pile;
 
-    if cfg.name.is_empty() {
+    // A central pile's name is its home's folder, so it always has one. Its
+    // layout says what is wrong with the folder's name and with its path.
+    if home.layout == Layout::Central {
+        cfg.name = home.name.clone();
+    } else if cfg.name.is_empty() {
         row.findings.push(finding(
             "no-name",
             Severity::Warning,
@@ -465,16 +474,16 @@ fn intent_findings(row: &mut Row, file: &str, intent: Option<&Content>) {
 
 /// An id or a name two or more piles claim is a problem in each of them.
 fn claimed_twice(rows: &mut [Row]) {
-    let mut ids: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let mut names: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    // Each claim by the home that makes it, since two homes may declare
+    // one path, and by the path it is shown as.
+    let mut ids: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut names: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for r in rows.iter() {
         if let Some(cfg) = &r.config {
-            ids.entry(cfg.id.clone()).or_default().push(r.path.clone());
+            let claim = (r.home.clone(), r.path.clone());
+            ids.entry(cfg.id.clone()).or_default().push(claim.clone());
             if !cfg.name.is_empty() {
-                names
-                    .entry(cfg.name.clone())
-                    .or_default()
-                    .push(r.path.clone());
+                names.entry(cfg.name.clone()).or_default().push(claim);
             }
         }
     }
@@ -483,11 +492,28 @@ fn claimed_twice(rows: &mut [Row]) {
             continue;
         };
         let file = crate::join(&row.home, &[CONFIG_FILE]);
-        let others = |all: &[String]| -> Vec<String> {
+        let others = |all: &[(String, String)]| -> Vec<String> {
             all.iter()
-                .filter(|p| **p != row.path)
-                .map(|p| shown(p))
+                .filter(|(home, _)| *home != row.home)
+                .map(|(_, p)| shown(p))
                 .collect()
+        };
+        // The copy is given an id of its own by declaring it again, in the
+        // layout it is in.
+        let again = match row.layout {
+            Layout::InTree => format!(
+                "in the copy, remove its config, {}, and run pile init in {}, so it has an id of \
+                 its own",
+                shown(&file),
+                shown(&row.path)
+            ),
+            Layout::Central => format!(
+                "in the copy, remove its config, {}, and run pile init --central --set name={} \
+                 in {}, so it has an id of its own",
+                shown(&file),
+                cfg.name,
+                shown(&row.path)
+            ),
         };
         let also = others(&ids[&cfg.id]);
         if !also.is_empty() {
@@ -497,12 +523,15 @@ fn claimed_twice(rows: &mut [Row]) {
                 &file,
                 At::File,
                 format!(
-                    "its id {} is claimed by {} too. Copying a subtree copies its config",
+                    "its id {} is claimed by {} too. Copying a {} copies its config",
                     crate::short(&cfg.id),
-                    also.join(", ")
+                    also.join(", "),
+                    match row.layout {
+                        Layout::InTree => "subtree",
+                        Layout::Central => "pile's home",
+                    }
                 ),
-                "in the copy, remove the .pile/config and run pile init there, so it has an id \
-                 of its own",
+                again,
             ));
         }
         if !cfg.name.is_empty() {

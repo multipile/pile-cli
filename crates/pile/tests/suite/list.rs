@@ -22,6 +22,8 @@ fn list_prints_every_pile_in_path_order_with_its_name_path_and_id() {
             "name": null,
             "path": ":/lib/sub",
             "id": id_of("c"),
+            "layout": "in-tree",
+            "home": ":/lib/sub/.pile",
             "mount": "sub",
             "mounted_in": "@lib",
             "links": []

@@ -5,6 +5,7 @@ exit 0
    mounted   lib in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/lib/.pile, in-tree
 
 :/lib/.pile/intent.md
 
@@ -34,6 +35,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/lib/.pile",
     "children": [],
     "written": null,
     "values": {},
@@ -54,7 +57,7 @@ exit 0
 $ pile diagram render --since HEAD -o out/both.html both
 exit 1
 --- stderr
-pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
 
 $ pile diagram render --since HEAD -o out/both.html both --format json
 exit 1
@@ -63,7 +66,7 @@ exit 1
   "command": "pile diagram render --since HEAD -o out/both.html both --format json",
   "error": {
     "code": "unreadable-config",
-    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
     "usage": false
   },
   "next": []
@@ -72,7 +75,7 @@ exit 1
 $ (lib) pile set name other
 exit 1
 --- stderr
-pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
 
 $ (lib) pile set name other --format json
 exit 1
@@ -81,7 +84,7 @@ exit 1
   "command": "pile set name other --format json",
   "error": {
     "code": "unreadable-config",
-    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
     "usage": false
   },
   "next": []
@@ -90,7 +93,7 @@ exit 1
 $ (fresh) pile init
 exit 1
 --- stderr
-pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
 
 $ (fresh) pile init --format json
 exit 1
@@ -99,7 +102,7 @@ exit 1
   "command": "pile init --format json",
   "error": {
     "code": "unreadable-config",
-    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
     "usage": false
   },
   "next": []

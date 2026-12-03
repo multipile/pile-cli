@@ -26,6 +26,8 @@ fn declared(piles: &[(&str, &str, &str)]) -> Structure {
             layout: Layout::InTree,
             dir: join(path, &[PILE_DIR]),
             path: path.to_string(),
+            name: String::new(),
+            excludes: Vec::new(),
             files: vec![config],
         });
     }

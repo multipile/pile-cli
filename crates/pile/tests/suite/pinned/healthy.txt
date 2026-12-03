@@ -50,6 +50,8 @@ exit 0
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -73,6 +75,8 @@ exit 0
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "kind": "auxiliary-gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -91,6 +95,8 @@ exit 0
         "id": "706f737473706f737473706f73747370",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -109,6 +115,8 @@ exit 0
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "is": "pile",
         "parent": {
           "name": "posts",
@@ -127,6 +135,8 @@ exit 0
         "id": "73686172656473686172656473686172",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -145,6 +155,8 @@ exit 0
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -232,6 +244,8 @@ exit 0
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -255,6 +269,8 @@ exit 0
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "kind": "auxiliary-gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -273,6 +289,8 @@ exit 0
         "id": "706f737473706f737473706f73747370",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -291,6 +309,8 @@ exit 0
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "is": "pile",
         "parent": {
           "name": "posts",
@@ -309,6 +329,8 @@ exit 0
         "id": "73686172656473686172656473686172",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -327,6 +349,8 @@ exit 0
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -436,6 +460,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": [
@@ -466,6 +492,8 @@ exit 0
         "name": "words",
         "path": ":/aux/words",
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "mount": "aux/words",
         "mounted_in": "@top",
         "links": []
@@ -474,6 +502,8 @@ exit 0
         "name": "posts",
         "path": ":/services/posts",
         "id": "706f737473706f737473706f73747370",
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "mount": "services/posts",
         "mounted_in": "@top",
         "links": [
@@ -504,6 +534,8 @@ exit 0
         "name": "db",
         "path": ":/services/posts/store",
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "mount": "store",
         "mounted_in": "@posts",
         "links": [
@@ -527,6 +559,8 @@ exit 0
         "name": "shared",
         "path": ":/shared",
         "id": "73686172656473686172656473686172",
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "mount": "shared",
         "mounted_in": "@top",
         "links": [
@@ -550,6 +584,8 @@ exit 0
         "name": "tools",
         "path": ":/tools",
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "mount": "tools",
         "mounted_in": "@top",
         "links": []
@@ -583,6 +619,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": [
@@ -613,6 +651,8 @@ exit 0
         "name": "words",
         "path": ":/aux/words",
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "mount": "aux/words",
         "mounted_in": "@top",
         "links": []
@@ -621,6 +661,8 @@ exit 0
         "name": "posts",
         "path": ":/services/posts",
         "id": "706f737473706f737473706f73747370",
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "mount": "services/posts",
         "mounted_in": "@top",
         "links": [
@@ -651,6 +693,8 @@ exit 0
         "name": "db",
         "path": ":/services/posts/store",
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "mount": "store",
         "mounted_in": "@posts",
         "links": [
@@ -674,6 +718,8 @@ exit 0
         "name": "shared",
         "path": ":/shared",
         "id": "73686172656473686172656473686172",
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "mount": "shared",
         "mounted_in": "@top",
         "links": [
@@ -697,6 +743,8 @@ exit 0
         "name": "tools",
         "path": ":/tools",
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "mount": "tools",
         "mounted_in": "@top",
         "links": []
@@ -730,6 +778,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": [
@@ -760,6 +810,8 @@ exit 0
             "name": "words",
             "path": ":/aux/words",
             "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "layout": "in-tree",
+            "home": ":/aux/words/.pile",
             "mount": "aux/words",
             "mounted_in": "@top",
             "links": [],
@@ -769,6 +821,8 @@ exit 0
             "name": "posts",
             "path": ":/services/posts",
             "id": "706f737473706f737473706f73747370",
+            "layout": "in-tree",
+            "home": ":/services/posts/.pile",
             "mount": "services/posts",
             "mounted_in": "@top",
             "links": [
@@ -799,6 +853,8 @@ exit 0
                 "name": "db",
                 "path": ":/services/posts/store",
                 "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+                "layout": "in-tree",
+                "home": ":/services/posts/store/.pile",
                 "mount": "store",
                 "mounted_in": "@posts",
                 "links": [
@@ -825,6 +881,8 @@ exit 0
             "name": "shared",
             "path": ":/shared",
             "id": "73686172656473686172656473686172",
+            "layout": "in-tree",
+            "home": ":/shared/.pile",
             "mount": "shared",
             "mounted_in": "@top",
             "links": [
@@ -849,6 +907,8 @@ exit 0
             "name": "tools",
             "path": ":/tools",
             "id": "746f6f6c73746f6f6c73746f6f6c7374",
+            "layout": "in-tree",
+            "home": ":/tools/.pile",
             "mount": "tools",
             "mounted_in": "@top",
             "links": [],
@@ -870,6 +930,7 @@ exit 0
              @posts   services/posts  706f7374
              @shared  shared          73686172
              @tools   tools           746f6f6c
+   home      :/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    nodes     external:git  git, 2.40 or later
    links     -- relies-on  @posts -> external:git   shells out to  (written in @posts)
@@ -896,6 +957,8 @@ exit 0
     "at": null,
     "mount": null,
     "parent": null,
+    "layout": "in-tree",
+    "home": ":/.pile",
     "children": [
       {
         "name": "words",
@@ -1001,6 +1064,7 @@ exit 0
    mounted   aux/words in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/aux/words/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    types     node external   something outside the repository that a pile relies on
              edge relies-on  pile -> external,pile  one cannot work without the other
@@ -1030,6 +1094,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/aux/words/.pile",
     "children": [],
     "written": {
       "commit": "ad51beba11df304b027886a18d629839ede741f9",
@@ -1085,6 +1151,7 @@ exit 0
    mounted   services/posts in @top
    parent    @top  :/  aaaaaaaa
    children  @db  store  dbdbdbdb
+   home      :/services/posts/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    links     -> relies-on  @db           keeps every post in
              -> relies-on  @shared       takes its types from
@@ -1118,6 +1185,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/services/posts/.pile",
     "children": [
       {
         "name": "db",
@@ -1204,6 +1273,7 @@ exit 0
    mounted   store in @posts
    parent    @posts  :/services/posts  706f7374
    children  none
+   home      :/services/posts/store/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    links     -> relies-on  external:git  is versioned by
              <- relies-on  @posts        keeps every post in  (written in @posts)
@@ -1235,6 +1305,8 @@ exit 0
       "path": ":/services/posts",
       "id": "706f737473706f737473706f73747370"
     },
+    "layout": "in-tree",
+    "home": ":/services/posts/store/.pile",
     "children": [],
     "written": {
       "commit": "ad51beba11df304b027886a18d629839ede741f9",
@@ -1296,6 +1368,7 @@ exit 0
    mounted   shared in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/shared/.pile, in-tree
    written   ad51beba 2026-01-02, 1 commit to this pile since
    links     -> relies-on  external:git  is versioned by
              <- relies-on  @posts        takes its types from  (written in @posts)
@@ -1327,6 +1400,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/shared/.pile",
     "children": [],
     "written": {
       "commit": "ad51beba11df304b027886a18d629839ede741f9",
@@ -1388,6 +1463,7 @@ exit 0
    mounted   tools in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/tools/.pile, in-tree
    written   not committed yet
 
 :/tools/.pile/intent.md
@@ -1417,6 +1493,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/tools/.pile",
     "children": [],
     "written": {
       "commit": null,
@@ -1444,6 +1522,7 @@ exit 0
    mounted   services/posts in @top
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    children  @db  store  dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb
+   home      :/services/posts/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    links     -> relies-on  @db           keeps every post in
              -> relies-on  @shared       takes its types from
@@ -1477,6 +1556,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/services/posts/.pile",
     "children": [
       {
         "name": "db",
@@ -1564,6 +1645,7 @@ exit 0
    mounted   shared in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/shared/.pile, in-tree
    links     <- relies-on  @posts  takes its types from  (written in @posts)
 
 :/shared/.pile/intent.md
@@ -1596,6 +1678,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/shared/.pile",
     "children": [],
     "written": null,
     "values": {},
@@ -1688,6 +1772,7 @@ exit 0
    mounted   services/posts in @top
    parent    @top  :/  aaaaaaaa
    children  @db  store  dbdbdbdb
+   home      :/services/posts/.pile, in-tree
    written   ad51beba 2026-01-02, nothing to this pile since
    links     -> relies-on  @db           keeps every post in
              -> relies-on  @shared       takes its types from
@@ -1721,6 +1806,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/services/posts/.pile",
     "children": [
       {
         "name": "db",
@@ -4523,6 +4610,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": [
@@ -4553,6 +4642,8 @@ exit 0
         "name": "words",
         "path": ":/aux/words",
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "mount": "aux/words",
         "mounted_in": "@top",
         "links": []
@@ -4561,6 +4652,8 @@ exit 0
         "name": null,
         "path": ":/fresh",
         "id": "<minted>",
+        "layout": "in-tree",
+        "home": ":/fresh/.pile",
         "mount": "fresh",
         "mounted_in": "@top",
         "links": []
@@ -4569,6 +4662,8 @@ exit 0
         "name": "posts",
         "path": ":/services/posts",
         "id": "706f737473706f737473706f73747370",
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "mount": "services/posts",
         "mounted_in": "@top",
         "links": [
@@ -4599,6 +4694,8 @@ exit 0
         "name": "db",
         "path": ":/services/posts/store",
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "mount": "store",
         "mounted_in": "@posts",
         "links": [
@@ -4622,6 +4719,8 @@ exit 0
         "name": "shared",
         "path": ":/shared",
         "id": "73686172656473686172656473686172",
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "mount": "shared",
         "mounted_in": "@top",
         "links": [
@@ -4645,6 +4744,8 @@ exit 0
         "name": "tooling",
         "path": ":/tools",
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "mount": "tools",
         "mounted_in": "@top",
         "links": []
@@ -4718,6 +4819,8 @@ exit 1
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -4741,6 +4844,8 @@ exit 1
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "kind": "auxiliary-gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -4759,6 +4864,8 @@ exit 1
         "id": "<minted>",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/fresh/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -4804,6 +4911,8 @@ exit 1
         "id": "706f737473706f737473706f73747370",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -4822,6 +4931,8 @@ exit 1
         "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
         "is": "pile",
         "parent": {
           "name": "posts",
@@ -4840,6 +4951,8 @@ exit 1
         "id": "73686172656473686172656473686172",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -4858,6 +4971,8 @@ exit 1
         "id": "746f6f6c73746f6f6c73746f6f6c7374",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/tools/.pile",
         "is": "pile",
         "parent": {
           "name": "top",

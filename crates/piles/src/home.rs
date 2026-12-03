@@ -7,20 +7,35 @@
 //! pile through its home, and never from a path of its own making.
 //!
 //! A layout says where homes are, and which path each covers. Here a home
-//! is plain data: which layout keeps it, its folder, the path it covers and
-//! the files it holds. Where a repository keeps its homes, and which of its
-//! files each one holds, is crates/layout's to say, and nothing here reads
-//! a repository to find them.
+//! is plain data: which layout keeps it, its folder, the path it covers,
+//! the name its layout gives it, the folders inside it that it does not
+//! hold, and the files it holds. Where a repository keeps its homes, and
+//! which of its files each one holds, is crates/layout's to say, and
+//! nothing here reads a repository to find them, or knows where a layout
+//! keeps a home.
 
 use storage::Content;
 
-use crate::{DIAGRAM, DIAGRAMS_DIR, join};
+use crate::{DIAGRAM, DIAGRAMS_DIR, join, under};
 
 /// How a repository keeps a pile's declarations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Layout {
     /// In a `.pile/` folder in the folder the pile covers.
     InTree,
+    /// In a folder of its own, named as the pile is, apart from the folder
+    /// it covers, whose config says which path it covers.
+    Central,
+}
+
+impl Layout {
+    /// The word a report names the layout by: `in-tree` or `central`.
+    pub fn word(self) -> &'static str {
+        match self {
+            Layout::InTree => "in-tree",
+            Layout::Central => "central",
+        }
+    }
 }
 
 /// The folder that holds a pile's declarations, the path it covers, and
@@ -30,8 +45,18 @@ pub struct Home {
     pub layout: Layout,
     /// The folder, from the top: `/lib/.pile`.
     pub dir: String,
-    /// The subtree it covers, from the top: `/lib`.
+    /// The subtree it covers, from the top: `/lib`. A central home whose
+    /// config says no path that can be read covers its own folder, and
+    /// nothing else: it declares no pile any command reads.
     pub path: String,
+    /// The name its layout gives the pile, where the layout keeps it outside
+    /// the config: a central home's folder, `billing` for
+    /// `/.pile/piles/billing`. Empty in the tree, where the config says it.
+    pub name: String,
+    /// The folders inside it, from the top, that it does not hold, because
+    /// its layout keeps other homes there: the root's `/.pile` does not
+    /// hold `/.pile/piles`. Empty for most homes.
+    pub excludes: Vec<String>,
     /// Every file in it, each named from the top, in the order found.
     pub files: Vec<Content>,
 }
@@ -52,7 +77,7 @@ impl Home {
     /// A file's name in the home, when the home holds it:
     /// `/lib/.pile/diagrams/flow.diagram` is `diagrams/flow.diagram`.
     pub fn name_of<'a>(&self, file: &'a str) -> Option<&'a str> {
-        name_in(&self.dir, file)
+        name_in(&self.dir, &self.excludes, file)
     }
 
     /// Whether a file, from the top, is in the home.
@@ -67,8 +92,12 @@ impl Home {
     }
 }
 
-/// A file's name in the home at dir: what follows the folder and a `/`.
-pub(crate) fn name_in<'a>(dir: &str, file: &'a str) -> Option<&'a str> {
+/// A file's name in the home at dir: what follows the folder and a `/`,
+/// unless it is under one of the folders the home excludes.
+pub(crate) fn name_in<'a>(dir: &str, excludes: &[String], file: &'a str) -> Option<&'a str> {
+    if excludes.iter().any(|x| under(x, file)) {
+        return None;
+    }
     file.strip_prefix(dir)?
         .strip_prefix('/')
         .filter(|name| !name.is_empty())
@@ -96,6 +125,10 @@ pub struct Homes {
     /// `/a/.pile/b/.pile/config`. It is one of its home's files too: a pile
     /// is a folder of the repository, and a `.pile/` is not one.
     pub nested: Vec<Content>,
+    /// Each declaration file no home holds, from the top: a file directly
+    /// in the folder a layout keeps its homes in, such as
+    /// `/.pile/piles/README`. Nothing reads it.
+    pub unhomed: Vec<String>,
 }
 
 impl Homes {

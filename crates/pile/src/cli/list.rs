@@ -21,7 +21,8 @@ pub(super) fn command() -> Command {
              Where the repository declares links, each pile then counts its own: ->\n\
              and how many edges go from it, <- and how many come to it. pile which\n\
              names the node at the other end of each, and pile show prints each link\n\
-             whole.\n\n\
+             whole. A pile declared centrally ends its line with home and the folder\n\
+             its declarations are in (pile guide gitpile-layouts).\n\n\
              After the piles, list names each id and each name that two or more piles\n\
              claim, with every pile that claims it. Copying a subtree copies its\n\
              config, which is how an id comes to be claimed twice. list judges\n\
@@ -51,7 +52,8 @@ pub(super) fn command() -> Command {
 }
 
 /// The result is `piles`, each as `name` (without its @, `null` for none),
-/// `path` and `id`, whole, `mount`, its path relative to the pile it is
+/// `path` and `id`, whole, `layout` (`in-tree` or `central`) and `home`, the
+/// folder of its declarations, `mount`, its path relative to the pile it is
 /// mounted in, and `mounted_in`, that pile as it is typed (both `null` for a
 /// top of the mount tree), and `links`, each edge with the pile at one end,
 /// as `direction` (`to` or `from`), `type` and `other`, the other end as it
@@ -82,6 +84,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             "name": name_of(&p.name),
             "path": shown(&p.path),
             "id": p.id,
+            "layout": p.layout.word(),
+            "home": shown(&p.home),
             "mount": mount.as_ref().map(|(_, at)| at.clone()),
             "mounted_in": mount.as_ref().map(|(m, _)| m.handle()),
             "links": linked[i].iter().map(|l| l.brief()).collect::<Vec<_>>(),
@@ -179,6 +183,11 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         if any {
             line.push_str(&format!("  {}", counts[*i]));
         }
+        // A central pile's declarations are not in its directory, so the
+        // line says where they are.
+        if p.layout == piles::Layout::Central {
+            line.push_str(&format!("  home {}", shown(&p.home)));
+        }
         putln!(out, "{line}");
     }
 
@@ -191,10 +200,19 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             claimants.len(),
             paths(claimants)
         );
-        putln!(
-            out,
-            "  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there"
-        );
+        // A central pile's config is copied with its home, not its subtree.
+        if claimants.iter().any(|p| p.layout == piles::Layout::Central) {
+            putln!(
+                out,
+                "  copying a subtree or a pile's home copies its config: remove one copy's config, \
+                 and declare that pile again with pile init"
+            );
+        } else {
+            putln!(
+                out,
+                "  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there"
+            );
+        }
     }
     for (name, claimants) in &names {
         putln!(out);

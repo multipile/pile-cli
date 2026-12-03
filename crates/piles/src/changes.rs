@@ -1,8 +1,10 @@
 //! What changed, arranged by the pile each change is in.
 //!
 //! Every change goes to the nearest pile above its path, so a change under a
-//! child pile is the child's and not also its parent's. That is decided
-//! against every pile in the repository, even when only some are reported.
+//! child pile is the child's and not also its parent's, and a change to a
+//! pile's declarations is that pile's, wherever its layout keeps them
+//! ([`Structure::changed`]). That is decided against every pile in the
+//! repository, even when only some are reported.
 //!
 //! A move inside one pile is one entry, with where it came from. A move
 //! across a boundary is two entries, one half in each pile: an addition
@@ -130,8 +132,9 @@ pub fn arrange<'a>(s: &'a Structure, scope: &str, changes: &[Change]) -> View<'a
         })
         .collect();
     let mut in_no_pile = Vec::new();
+    // Each pile by its home, which is one pile's in every layout.
     let mut add = |pile: &str, e: Entry| {
-        if let Some(g) = groups.iter_mut().find(|g| g.pile.path == pile) {
+        if let Some(g) = groups.iter_mut().find(|g| g.pile.home == pile) {
             g.entries.push(e);
         }
     };
@@ -139,9 +142,9 @@ pub fn arrange<'a>(s: &'a Structure, scope: &str, changes: &[Change]) -> View<'a
     for c in changes {
         let path = c.path.as_str();
         let from = c.from.as_deref().unwrap_or("");
-        let left = (!from.is_empty()).then(|| s.owner(from)).flatten();
+        let left = (!from.is_empty()).then(|| s.changed(from)).flatten();
 
-        let Some(owner) = s.owner(path) else {
+        let Some(owner) = s.changed(path) else {
             if under(scope, path) {
                 let mut e = Entry::new(path, c.kind, c.retyped);
                 if left.is_some() {
@@ -155,33 +158,33 @@ pub fn arrange<'a>(s: &'a Structure, scope: &str, changes: &[Change]) -> View<'a
                 let mut e = Entry::new(from, ChangeKind::Deleted, false);
                 e.to = path.to_string();
                 e.crossed = true;
-                add(&was.path, e);
+                add(&was.home, e);
             }
             continue;
         };
 
         if from.is_empty() {
-            add(&owner.path, Entry::new(path, c.kind, c.retyped));
+            add(&owner.home, Entry::new(path, c.kind, c.retyped));
             continue;
         }
 
-        if left.is_some_and(|w| w.path == owner.path) {
+        if left.is_some_and(|w| w.home == owner.home) {
             let mut e = Entry::new(path, c.kind, c.retyped);
             e.from = from.to_string();
-            add(&owner.path, e);
+            add(&owner.home, e);
             continue;
         }
 
         let mut arrived = Entry::new(path, ChangeKind::Added, c.retyped);
         arrived.from = from.to_string();
         arrived.crossed = true;
-        add(&owner.path, arrived);
+        add(&owner.home, arrived);
 
         let mut gone = Entry::new(from, ChangeKind::Deleted, false);
         gone.to = path.to_string();
         gone.crossed = true;
         match left {
-            Some(was) => add(&was.path, gone),
+            Some(was) => add(&was.home, gone),
             None if under(scope, from) => in_no_pile.push(gone),
             None => {}
         }

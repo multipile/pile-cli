@@ -116,13 +116,13 @@ exit 1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
    intent    One twin.
-   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove its config, :/twin1/.pile/config, and run pile init in :/twin1, so it has an id of its own
 
 @twin-two  :/twin2  eeeeeeee  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
    intent    The other twin.
-   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove its config, :/twin2/.pile/config, and run pile init in :/twin2, so it has an id of its own
 
 @unclosed  :/unclosed  44444444  gitpile/1
    parent    @top  :/  aaaaaaaa
@@ -158,6 +158,8 @@ exit 1
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -294,6 +296,8 @@ exit 1
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "kind": "auxiliary-gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -312,6 +316,8 @@ exit 1
         "id": "626164746f6d6c626164746f6d6c6261",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/badtoml/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -427,6 +433,8 @@ exit 1
         "id": "66666666666666666666666666666666",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/binary/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -454,6 +462,8 @@ exit 1
         "id": "88888888888888888888888888888888",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/dirintent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -490,6 +500,8 @@ exit 1
         "id": "22222222222222222222222222222222",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/empty/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -517,6 +529,8 @@ exit 1
         "id": "55555555555555555555555555555555",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/heading/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -553,6 +567,8 @@ exit 1
         "id": "77777777777777777777777777777777",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/linkedintent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -580,6 +596,8 @@ exit 1
         "id": "cccccccccccccccccccccccccccccccc",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/nameless/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -616,6 +634,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/noconfig/.pile",
         "is": "not a pile",
         "parent": {
           "name": "top",
@@ -659,6 +679,8 @@ exit 1
         "id": "11111111111111111111111111111111",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/nointent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -686,6 +708,8 @@ exit 1
         "id": "6f757465726f757465726f757465726f",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/outer/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -722,6 +746,8 @@ exit 1
         "id": "33333333333333333333333333333333",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/question/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -749,6 +775,8 @@ exit 1
         "id": "73616d6573616d6573616d6573616d65",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/same1/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -776,6 +804,8 @@ exit 1
         "id": "ffffffffffffffffffffffffffffffff",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/same2/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -803,6 +833,8 @@ exit 1
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/twin1/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -818,7 +850,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config",
-            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+            "fix": "in the copy, remove its config, :/twin1/.pile/config, and run pile init in :/twin1, so it has an id of its own"
           }
         ],
         "warnings": [],
@@ -830,6 +862,8 @@ exit 1
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/twin2/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -845,7 +879,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config",
-            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+            "fix": "in the copy, remove its config, :/twin2/.pile/config, and run pile init in :/twin2, so it has an id of its own"
           }
         ],
         "warnings": [],
@@ -857,6 +891,8 @@ exit 1
         "id": "44444444444444444444444444444444",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/unclosed/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -884,6 +920,8 @@ exit 1
         "id": "756e636f6d6d6974746564756e636f6d",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/uncommitted/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -911,6 +949,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/unmade/.pile",
         "is": "unmade",
         "parent": {
           "name": "top",
@@ -1074,13 +1114,13 @@ exit 1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
    intent    One twin.
-   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove its config, :/twin1/.pile/config, and run pile init in :/twin1, so it has an id of its own
 
 @twin-two  :/twin2  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
    intent    The other twin.
-   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove its config, :/twin2/.pile/config, and run pile init in :/twin2, so it has an id of its own
 
 @unclosed  :/unclosed  44444444444444444444444444444444  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1116,6 +1156,8 @@ exit 1
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
         "is": "pile",
         "parent": null,
         "clone": true,
@@ -1252,6 +1294,8 @@ exit 1
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "kind": "auxiliary-gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1270,6 +1314,8 @@ exit 1
         "id": "626164746f6d6c626164746f6d6c6261",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/badtoml/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1385,6 +1431,8 @@ exit 1
         "id": "66666666666666666666666666666666",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/binary/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1412,6 +1460,8 @@ exit 1
         "id": "88888888888888888888888888888888",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/dirintent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1448,6 +1498,8 @@ exit 1
         "id": "22222222222222222222222222222222",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/empty/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1475,6 +1527,8 @@ exit 1
         "id": "55555555555555555555555555555555",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/heading/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1511,6 +1565,8 @@ exit 1
         "id": "77777777777777777777777777777777",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/linkedintent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1538,6 +1594,8 @@ exit 1
         "id": "cccccccccccccccccccccccccccccccc",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/nameless/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1574,6 +1632,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/noconfig/.pile",
         "is": "not a pile",
         "parent": {
           "name": "top",
@@ -1617,6 +1677,8 @@ exit 1
         "id": "11111111111111111111111111111111",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/nointent/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1644,6 +1706,8 @@ exit 1
         "id": "6f757465726f757465726f757465726f",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/outer/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1680,6 +1744,8 @@ exit 1
         "id": "33333333333333333333333333333333",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/question/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1707,6 +1773,8 @@ exit 1
         "id": "73616d6573616d6573616d6573616d65",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/same1/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1734,6 +1802,8 @@ exit 1
         "id": "ffffffffffffffffffffffffffffffff",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/same2/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1761,6 +1831,8 @@ exit 1
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/twin1/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1776,7 +1848,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config",
-            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+            "fix": "in the copy, remove its config, :/twin1/.pile/config, and run pile init in :/twin1, so it has an id of its own"
           }
         ],
         "warnings": [],
@@ -1788,6 +1860,8 @@ exit 1
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/twin2/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1803,7 +1877,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config",
-            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+            "fix": "in the copy, remove its config, :/twin2/.pile/config, and run pile init in :/twin2, so it has an id of its own"
           }
         ],
         "warnings": [],
@@ -1815,6 +1889,8 @@ exit 1
         "id": "44444444444444444444444444444444",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/unclosed/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1842,6 +1918,8 @@ exit 1
         "id": "756e636f6d6d6974746564756e636f6d",
         "kind": "gitpile",
         "version": 1,
+        "layout": "in-tree",
+        "home": ":/uncommitted/.pile",
         "is": "pile",
         "parent": {
           "name": "top",
@@ -1869,6 +1947,8 @@ exit 1
         "id": null,
         "kind": null,
         "version": null,
+        "layout": "in-tree",
+        "home": ":/unmade/.pile",
         "is": "unmade",
         "parent": {
           "name": "top",
@@ -2192,6 +2272,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": []
@@ -2200,6 +2282,8 @@ exit 0
         "name": "words",
         "path": ":/aux/words",
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "mount": "aux/words",
         "mounted_in": "@top",
         "links": []
@@ -2208,6 +2292,8 @@ exit 0
         "name": "badtoml",
         "path": ":/badtoml",
         "id": "626164746f6d6c626164746f6d6c6261",
+        "layout": "in-tree",
+        "home": ":/badtoml/.pile",
         "mount": "badtoml",
         "mounted_in": "@top",
         "links": [
@@ -2224,6 +2310,8 @@ exit 0
         "name": "binary",
         "path": ":/binary",
         "id": "66666666666666666666666666666666",
+        "layout": "in-tree",
+        "home": ":/binary/.pile",
         "mount": "binary",
         "mounted_in": "@top",
         "links": []
@@ -2232,6 +2320,8 @@ exit 0
         "name": "dirintent",
         "path": ":/dirintent",
         "id": "88888888888888888888888888888888",
+        "layout": "in-tree",
+        "home": ":/dirintent/.pile",
         "mount": "dirintent",
         "mounted_in": "@top",
         "links": []
@@ -2240,6 +2330,8 @@ exit 0
         "name": "empty",
         "path": ":/empty",
         "id": "22222222222222222222222222222222",
+        "layout": "in-tree",
+        "home": ":/empty/.pile",
         "mount": "empty",
         "mounted_in": "@top",
         "links": []
@@ -2248,6 +2340,8 @@ exit 0
         "name": "heading",
         "path": ":/heading",
         "id": "55555555555555555555555555555555",
+        "layout": "in-tree",
+        "home": ":/heading/.pile",
         "mount": "heading",
         "mounted_in": "@top",
         "links": [
@@ -2278,6 +2372,8 @@ exit 0
         "name": "linkedintent",
         "path": ":/linkedintent",
         "id": "77777777777777777777777777777777",
+        "layout": "in-tree",
+        "home": ":/linkedintent/.pile",
         "mount": "linkedintent",
         "mounted_in": "@top",
         "links": []
@@ -2286,6 +2382,8 @@ exit 0
         "name": null,
         "path": ":/nameless",
         "id": "cccccccccccccccccccccccccccccccc",
+        "layout": "in-tree",
+        "home": ":/nameless/.pile",
         "mount": "nameless",
         "mounted_in": "@top",
         "links": []
@@ -2294,6 +2392,8 @@ exit 0
         "name": "nointent",
         "path": ":/nointent",
         "id": "11111111111111111111111111111111",
+        "layout": "in-tree",
+        "home": ":/nointent/.pile",
         "mount": "nointent",
         "mounted_in": "@top",
         "links": []
@@ -2302,6 +2402,8 @@ exit 0
         "name": "outer",
         "path": ":/outer",
         "id": "6f757465726f757465726f757465726f",
+        "layout": "in-tree",
+        "home": ":/outer/.pile",
         "mount": "outer",
         "mounted_in": "@top",
         "links": [
@@ -2325,6 +2427,8 @@ exit 0
         "name": "question",
         "path": ":/question",
         "id": "33333333333333333333333333333333",
+        "layout": "in-tree",
+        "home": ":/question/.pile",
         "mount": "question",
         "mounted_in": "@top",
         "links": [
@@ -2348,6 +2452,8 @@ exit 0
         "name": "same",
         "path": ":/same1",
         "id": "73616d6573616d6573616d6573616d65",
+        "layout": "in-tree",
+        "home": ":/same1/.pile",
         "mount": "same1",
         "mounted_in": "@top",
         "links": []
@@ -2356,6 +2462,8 @@ exit 0
         "name": "same",
         "path": ":/same2",
         "id": "ffffffffffffffffffffffffffffffff",
+        "layout": "in-tree",
+        "home": ":/same2/.pile",
         "mount": "same2",
         "mounted_in": "@top",
         "links": []
@@ -2364,6 +2472,8 @@ exit 0
         "name": "twin-one",
         "path": ":/twin1",
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "layout": "in-tree",
+        "home": ":/twin1/.pile",
         "mount": "twin1",
         "mounted_in": "@top",
         "links": []
@@ -2372,6 +2482,8 @@ exit 0
         "name": "twin-two",
         "path": ":/twin2",
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "layout": "in-tree",
+        "home": ":/twin2/.pile",
         "mount": "twin2",
         "mounted_in": "@top",
         "links": []
@@ -2380,6 +2492,8 @@ exit 0
         "name": "unclosed",
         "path": ":/unclosed",
         "id": "44444444444444444444444444444444",
+        "layout": "in-tree",
+        "home": ":/unclosed/.pile",
         "mount": "unclosed",
         "mounted_in": "@top",
         "links": []
@@ -2388,6 +2502,8 @@ exit 0
         "name": "uncommitted",
         "path": ":/uncommitted",
         "id": "756e636f6d6d6974746564756e636f6d",
+        "layout": "in-tree",
+        "home": ":/uncommitted/.pile",
         "mount": "uncommitted",
         "mounted_in": "@top",
         "links": []
@@ -2455,6 +2571,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": []
@@ -2463,6 +2581,8 @@ exit 0
         "name": "words",
         "path": ":/aux/words",
         "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "layout": "in-tree",
+        "home": ":/aux/words/.pile",
         "mount": "aux/words",
         "mounted_in": "@top",
         "links": []
@@ -2471,6 +2591,8 @@ exit 0
         "name": "badtoml",
         "path": ":/badtoml",
         "id": "626164746f6d6c626164746f6d6c6261",
+        "layout": "in-tree",
+        "home": ":/badtoml/.pile",
         "mount": "badtoml",
         "mounted_in": "@top",
         "links": [
@@ -2487,6 +2609,8 @@ exit 0
         "name": "binary",
         "path": ":/binary",
         "id": "66666666666666666666666666666666",
+        "layout": "in-tree",
+        "home": ":/binary/.pile",
         "mount": "binary",
         "mounted_in": "@top",
         "links": []
@@ -2495,6 +2619,8 @@ exit 0
         "name": "dirintent",
         "path": ":/dirintent",
         "id": "88888888888888888888888888888888",
+        "layout": "in-tree",
+        "home": ":/dirintent/.pile",
         "mount": "dirintent",
         "mounted_in": "@top",
         "links": []
@@ -2503,6 +2629,8 @@ exit 0
         "name": "empty",
         "path": ":/empty",
         "id": "22222222222222222222222222222222",
+        "layout": "in-tree",
+        "home": ":/empty/.pile",
         "mount": "empty",
         "mounted_in": "@top",
         "links": []
@@ -2511,6 +2639,8 @@ exit 0
         "name": "heading",
         "path": ":/heading",
         "id": "55555555555555555555555555555555",
+        "layout": "in-tree",
+        "home": ":/heading/.pile",
         "mount": "heading",
         "mounted_in": "@top",
         "links": [
@@ -2541,6 +2671,8 @@ exit 0
         "name": "linkedintent",
         "path": ":/linkedintent",
         "id": "77777777777777777777777777777777",
+        "layout": "in-tree",
+        "home": ":/linkedintent/.pile",
         "mount": "linkedintent",
         "mounted_in": "@top",
         "links": []
@@ -2549,6 +2681,8 @@ exit 0
         "name": null,
         "path": ":/nameless",
         "id": "cccccccccccccccccccccccccccccccc",
+        "layout": "in-tree",
+        "home": ":/nameless/.pile",
         "mount": "nameless",
         "mounted_in": "@top",
         "links": []
@@ -2557,6 +2691,8 @@ exit 0
         "name": "nointent",
         "path": ":/nointent",
         "id": "11111111111111111111111111111111",
+        "layout": "in-tree",
+        "home": ":/nointent/.pile",
         "mount": "nointent",
         "mounted_in": "@top",
         "links": []
@@ -2565,6 +2701,8 @@ exit 0
         "name": "outer",
         "path": ":/outer",
         "id": "6f757465726f757465726f757465726f",
+        "layout": "in-tree",
+        "home": ":/outer/.pile",
         "mount": "outer",
         "mounted_in": "@top",
         "links": [
@@ -2588,6 +2726,8 @@ exit 0
         "name": "question",
         "path": ":/question",
         "id": "33333333333333333333333333333333",
+        "layout": "in-tree",
+        "home": ":/question/.pile",
         "mount": "question",
         "mounted_in": "@top",
         "links": [
@@ -2611,6 +2751,8 @@ exit 0
         "name": "same",
         "path": ":/same1",
         "id": "73616d6573616d6573616d6573616d65",
+        "layout": "in-tree",
+        "home": ":/same1/.pile",
         "mount": "same1",
         "mounted_in": "@top",
         "links": []
@@ -2619,6 +2761,8 @@ exit 0
         "name": "same",
         "path": ":/same2",
         "id": "ffffffffffffffffffffffffffffffff",
+        "layout": "in-tree",
+        "home": ":/same2/.pile",
         "mount": "same2",
         "mounted_in": "@top",
         "links": []
@@ -2627,6 +2771,8 @@ exit 0
         "name": "twin-one",
         "path": ":/twin1",
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "layout": "in-tree",
+        "home": ":/twin1/.pile",
         "mount": "twin1",
         "mounted_in": "@top",
         "links": []
@@ -2635,6 +2781,8 @@ exit 0
         "name": "twin-two",
         "path": ":/twin2",
         "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "layout": "in-tree",
+        "home": ":/twin2/.pile",
         "mount": "twin2",
         "mounted_in": "@top",
         "links": []
@@ -2643,6 +2791,8 @@ exit 0
         "name": "unclosed",
         "path": ":/unclosed",
         "id": "44444444444444444444444444444444",
+        "layout": "in-tree",
+        "home": ":/unclosed/.pile",
         "mount": "unclosed",
         "mounted_in": "@top",
         "links": []
@@ -2651,6 +2801,8 @@ exit 0
         "name": "uncommitted",
         "path": ":/uncommitted",
         "id": "756e636f6d6d6974746564756e636f6d",
+        "layout": "in-tree",
+        "home": ":/uncommitted/.pile",
         "mount": "uncommitted",
         "mounted_in": "@top",
         "links": []
@@ -2718,6 +2870,8 @@ exit 0
         "name": "top",
         "path": ":/",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
         "mount": null,
         "mounted_in": null,
         "links": [],
@@ -2726,6 +2880,8 @@ exit 0
             "name": "words",
             "path": ":/aux/words",
             "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "layout": "in-tree",
+            "home": ":/aux/words/.pile",
             "mount": "aux/words",
             "mounted_in": "@top",
             "links": [],
@@ -2735,6 +2891,8 @@ exit 0
             "name": "badtoml",
             "path": ":/badtoml",
             "id": "626164746f6d6c626164746f6d6c6261",
+            "layout": "in-tree",
+            "home": ":/badtoml/.pile",
             "mount": "badtoml",
             "mounted_in": "@top",
             "links": [
@@ -2752,6 +2910,8 @@ exit 0
             "name": "binary",
             "path": ":/binary",
             "id": "66666666666666666666666666666666",
+            "layout": "in-tree",
+            "home": ":/binary/.pile",
             "mount": "binary",
             "mounted_in": "@top",
             "links": [],
@@ -2761,6 +2921,8 @@ exit 0
             "name": "dirintent",
             "path": ":/dirintent",
             "id": "88888888888888888888888888888888",
+            "layout": "in-tree",
+            "home": ":/dirintent/.pile",
             "mount": "dirintent",
             "mounted_in": "@top",
             "links": [],
@@ -2770,6 +2932,8 @@ exit 0
             "name": "empty",
             "path": ":/empty",
             "id": "22222222222222222222222222222222",
+            "layout": "in-tree",
+            "home": ":/empty/.pile",
             "mount": "empty",
             "mounted_in": "@top",
             "links": [],
@@ -2779,6 +2943,8 @@ exit 0
             "name": "heading",
             "path": ":/heading",
             "id": "55555555555555555555555555555555",
+            "layout": "in-tree",
+            "home": ":/heading/.pile",
             "mount": "heading",
             "mounted_in": "@top",
             "links": [
@@ -2810,6 +2976,8 @@ exit 0
             "name": "linkedintent",
             "path": ":/linkedintent",
             "id": "77777777777777777777777777777777",
+            "layout": "in-tree",
+            "home": ":/linkedintent/.pile",
             "mount": "linkedintent",
             "mounted_in": "@top",
             "links": [],
@@ -2819,6 +2987,8 @@ exit 0
             "name": null,
             "path": ":/nameless",
             "id": "cccccccccccccccccccccccccccccccc",
+            "layout": "in-tree",
+            "home": ":/nameless/.pile",
             "mount": "nameless",
             "mounted_in": "@top",
             "links": [],
@@ -2828,6 +2998,8 @@ exit 0
             "name": "nointent",
             "path": ":/nointent",
             "id": "11111111111111111111111111111111",
+            "layout": "in-tree",
+            "home": ":/nointent/.pile",
             "mount": "nointent",
             "mounted_in": "@top",
             "links": [],
@@ -2837,6 +3009,8 @@ exit 0
             "name": "outer",
             "path": ":/outer",
             "id": "6f757465726f757465726f757465726f",
+            "layout": "in-tree",
+            "home": ":/outer/.pile",
             "mount": "outer",
             "mounted_in": "@top",
             "links": [
@@ -2861,6 +3035,8 @@ exit 0
             "name": "question",
             "path": ":/question",
             "id": "33333333333333333333333333333333",
+            "layout": "in-tree",
+            "home": ":/question/.pile",
             "mount": "question",
             "mounted_in": "@top",
             "links": [
@@ -2885,6 +3061,8 @@ exit 0
             "name": "same",
             "path": ":/same1",
             "id": "73616d6573616d6573616d6573616d65",
+            "layout": "in-tree",
+            "home": ":/same1/.pile",
             "mount": "same1",
             "mounted_in": "@top",
             "links": [],
@@ -2894,6 +3072,8 @@ exit 0
             "name": "same",
             "path": ":/same2",
             "id": "ffffffffffffffffffffffffffffffff",
+            "layout": "in-tree",
+            "home": ":/same2/.pile",
             "mount": "same2",
             "mounted_in": "@top",
             "links": [],
@@ -2903,6 +3083,8 @@ exit 0
             "name": "twin-one",
             "path": ":/twin1",
             "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "layout": "in-tree",
+            "home": ":/twin1/.pile",
             "mount": "twin1",
             "mounted_in": "@top",
             "links": [],
@@ -2912,6 +3094,8 @@ exit 0
             "name": "twin-two",
             "path": ":/twin2",
             "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "layout": "in-tree",
+            "home": ":/twin2/.pile",
             "mount": "twin2",
             "mounted_in": "@top",
             "links": [],
@@ -2921,6 +3105,8 @@ exit 0
             "name": "unclosed",
             "path": ":/unclosed",
             "id": "44444444444444444444444444444444",
+            "layout": "in-tree",
+            "home": ":/unclosed/.pile",
             "mount": "unclosed",
             "mounted_in": "@top",
             "links": [],
@@ -2930,6 +3116,8 @@ exit 0
             "name": "uncommitted",
             "path": ":/uncommitted",
             "id": "756e636f6d6d6974746564756e636f6d",
+            "layout": "in-tree",
+            "home": ":/uncommitted/.pile",
             "mount": "uncommitted",
             "mounted_in": "@top",
             "links": [],
@@ -2966,6 +3154,7 @@ exit 0
    mounted   nameless in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/nameless/.pile, in-tree
    written   8bcf646a 2026-01-02, nothing to this pile since
 
 :/nameless/.pile/intent.md
@@ -2993,6 +3182,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/nameless/.pile",
     "children": [],
     "written": {
       "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
@@ -3020,6 +3211,7 @@ exit 0
    mounted   outer in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/outer/.pile, in-tree
    written   8bcf646a 2026-01-02, nothing to this pile since
    nodes     external:beside-a-nested-config  the beside-a-nested-config
              external:in-a-folder  the in-a-folder
@@ -3056,6 +3248,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/outer/.pile",
     "children": [],
     "written": {
       "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
@@ -3146,6 +3340,7 @@ exit 0
    mounted   twin1 in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/twin1/.pile, in-tree
    written   8bcf646a 2026-01-02, nothing to this pile since
 
 :/twin1/.pile/intent.md
@@ -3173,6 +3368,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/twin1/.pile",
     "children": [],
     "written": {
       "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
@@ -3218,6 +3415,7 @@ exit 0
    mounted   nointent in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/nointent/.pile, in-tree
 
 :/nointent/.pile/intent.md is not there: nothing says why this pile exists
 
@@ -3242,6 +3440,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/nointent/.pile",
     "children": [],
     "written": null,
     "values": {},
@@ -3265,6 +3465,7 @@ exit 0
    mounted   badtoml in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/badtoml/.pile, in-tree
    written   8bcf646a 2026-01-02, nothing to this pile since
    nodes     external:counted
    links     -> relies-on  @heading
@@ -3296,6 +3497,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/badtoml/.pile",
     "children": [],
     "written": {
       "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
@@ -3353,6 +3556,7 @@ exit 0
    mounted   uncommitted in @top
    parent    @top  :/  aaaaaaaa
    children  none
+   home      :/uncommitted/.pile, in-tree
    written   not committed yet
 
 :/uncommitted/.pile/intent.md
@@ -3382,6 +3586,8 @@ exit 0
       "path": ":/",
       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
+    "layout": "in-tree",
+    "home": ":/uncommitted/.pile",
     "children": [],
     "written": {
       "commit": null,

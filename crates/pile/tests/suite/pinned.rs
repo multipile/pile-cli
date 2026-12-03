@@ -931,3 +931,115 @@ fn a_repository_with_no_commit_is_answered_as_pinned() {
     s.minted("src/.pile/config");
     hold("uncommitted", &s.out);
 }
+
+/// A central pile's config, covering path, and its intent, written by hand.
+fn central(r: &Repo, name: &str, id: &str, path: &str) {
+    r.write(
+        &format!(".pile/piles/{name}/config"),
+        &format!(
+            "kind = gitpile\nversion = 1\nid = {}\nin-repo-path = {path}\n",
+            id_of(id)
+        ),
+    );
+    r.write(
+        &format!(".pile/piles/{name}/intent.md"),
+        &format!("The {name}.\n\nRead this pile to find out about {name}. Change it when {name} changes.\n"),
+    );
+}
+
+/// A repository that declares some piles centrally: the top and `@db` in
+/// the tree, and `@posts` and `@shared` in `.pile/piles/`, with the links,
+/// types and a diagram kept in a central home. The working copy then
+/// rewrites `@posts`'s intent and adds a file of its own. Last, a file is
+/// written beside the central homes, in none of them.
+fn centrally() -> Repo {
+    let r = fresh();
+    r.declare(".", "a", "top");
+    r.intent(".", "The whole repository.\n");
+    r.write(".pile/types.toml", TYPES);
+    r.write(
+        ".pile/config",
+        &format!(
+            "kind = auxiliary-gitpile\nversion = 1\nid = {}\nname = top\n",
+            id_of("a")
+        ),
+    );
+    central(&r, "posts", "posts", "services/posts");
+    pile(&r, "services/posts/store", "db");
+    central(&r, "shared", "shared", "shared");
+    r.write("services/posts/src/main.rs", "fn main() {}\n");
+    r.write(
+        "services/posts/store/schema.sql",
+        "create table posts ();\n",
+    );
+    r.write("shared/types.rs", "pub struct Post;\n");
+    r.write(
+        ".pile/piles/posts/links.toml",
+        &relies_on(&[
+            ("@db", "keeps every post in"),
+            ("@shared", "takes its types from"),
+        ]),
+    );
+    r.write(".pile/piles/posts/diagrams/services.diagram", &services());
+    r.write(
+        ".pile/piles/posts/notes.md",
+        "Kept here by another program.\n",
+    );
+    commit(&r, 1, "declare the piles");
+
+    r.write(
+        ".pile/piles/posts/intent.md",
+        "The posts, kept.\n\nRead this pile to find out about posts. Change it when posts change.\n",
+    );
+    r.write("services/posts/src/new.rs", "// new\n");
+    r
+}
+
+#[test]
+fn a_repository_declared_centrally_is_answered_as_pinned() {
+    let r = centrally();
+    let mut s = Session::new(&r);
+    s.ask(&["doctor"]);
+    s.ask(&["doctor", "--diagrams"]);
+    s.ask(&["list"]);
+    s.ask(&["list", "--tree"]);
+    for p in ["@top", "@posts", "@db", "@shared"] {
+        s.ask(&["show", p]);
+    }
+    s.ask(&[
+        "which",
+        "services/posts/src/main.rs",
+        ":/.pile/piles/posts/links.toml",
+        "shared/types.rs",
+    ]);
+    s.ask(&["files", "@top"]);
+    s.ask(&["files", "@posts"]);
+    s.ask(&["status", "--all"]);
+    s.ask(&["log", "@posts"]);
+    s.ask(&["log", "@top"]);
+    s.ask(&["gitdiff", "HEAD"]);
+    s.ask(&["query", "?- edge(E, Source, \"relies-on\", Target)."]);
+    s.ask(&["diagram", "list"]);
+    s.offered("@");
+
+    // The commands that write, last.
+    s.ask(&["set", "name", "articles", "@posts"]);
+    s.ask(&["set", "in-repo-path", "shared", "@db"]);
+    s.ask(&["set", "in-repo-path", "shared/", "@shared"]);
+    r.write("tools/run.sh", "#!/bin/sh\n");
+    s.ask_in("tools", &["init", "--central"]);
+    s.ask_in("tools", &["init", "--central", "--set", "name=tools"]);
+    s.ask(&["list"]);
+
+    // Declared twice, and then a path gone.
+    r.declare("shared", "f", "");
+    r.intent("shared", "Shared again.\n");
+    s.ask(&["doctor"]);
+    s.ask(&["list"]);
+    std::fs::remove_dir_all(r.path().join("shared/.pile")).unwrap();
+    r.git(&["mv", "shared", "common"]);
+    r.write(".pile/piles/README", "The central piles.\n");
+    s.ask(&["doctor"]);
+    s.minted(".pile/piles/tools/config");
+    hold("central", &s.out);
+}

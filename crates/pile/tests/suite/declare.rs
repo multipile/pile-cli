@@ -160,7 +160,7 @@ fn set_refuses_a_key_it_does_not_write_and_a_name_it_cannot_take() {
     let labels = r.refused(&["set", "labels", "core"], 2);
     contains!(
         labels["error"]["message"].as_str().unwrap(),
-        "\"labels\" is not a key set writes. The one key set writes is name"
+        "\"labels\" is not a key set writes. The keys set writes are name and in-repo-path"
     );
 }
 
