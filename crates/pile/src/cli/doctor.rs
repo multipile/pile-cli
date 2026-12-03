@@ -141,14 +141,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     // a node declared in a pile whose config does not is not in the rows,
     // and would be reported missing by mistake. With no diagram to hold,
     // the graph is not built.
-    let kept = found.iter().any(|c| piles::diagram_of(&c.path).is_some());
+    let homes = piles::home::in_tree(&found);
+    let kept = found.iter().any(|c| homes.is_diagram(&c.path));
     let declared = (kept.then(|| piles::structure(&found).ok()).flatten())
         .map(|piles| Declared::of_rows(rows, &piles));
     let graph = declared.as_ref().map(Declared::graph);
     if m.get_flag("diagrams") {
-        return only_diagrams(out, &s, &found, graph);
+        return only_diagrams(out, &s, &homes, graph);
     }
-    diagrams::check(&mut s, &found, graph);
+    diagrams::check(&mut s, &homes, graph);
     if s.rows.is_empty() && s.in_no_pile.is_empty() {
         let top = r.top()?;
         putln!(out, "no pile in {}", top.display());
@@ -252,10 +253,10 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
 fn only_diagrams(
     out: &mut Out,
     s: &Survey,
-    found: &[storage::Content],
+    homes: &piles::Homes,
     graph: Option<diagrams::Graph>,
 ) -> Result {
-    let all = diagrams::found(found);
+    let all = diagrams::found(homes);
     if all.is_empty() {
         putln!(out, "no diagram in any pile");
         out.next(
@@ -283,14 +284,14 @@ fn only_diagrams(
         };
         let (wrong, noted) = (of(Severity::Problem), of(Severity::Note));
         putln!(out, "{}  {}", d.name, shown(&d.path));
-        let cfg = s.find(&d.dir).and_then(|row| row.config.as_ref());
+        let cfg = s.by_home(&d.home).and_then(|row| row.config.as_ref());
         match cfg {
             Some(cfg) => say(
                 out,
                 "pile",
-                &piles::heading(&cfg.name, &d.dir, piles::short(&cfg.id)),
+                &piles::heading(&cfg.name, &d.covers, piles::short(&cfg.id)),
             ),
-            None => say(out, "pile", &format!("{} (not a pile)", shown(&d.dir))),
+            None => say(out, "pile", &format!("{} (not a pile)", shown(&d.covers))),
         }
         for f in &findings {
             say(out, f.severity.word(), &line(f));
@@ -308,7 +309,7 @@ fn only_diagrams(
             "path": shown(&d.path),
             "pile": cfg.map_or(Value::Null, |c| json!({
                 "name": name_of(&c.name),
-                "path": shown(&d.dir),
+                "path": shown(&d.covers),
                 "id": c.id,
             })),
             "problems": wrong.iter().map(|f| finding(f)).collect::<Vec<_>>(),

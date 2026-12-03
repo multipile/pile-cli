@@ -5,6 +5,7 @@ use storage::memory::Memory;
 
 use super::*;
 use crate::config::render;
+use crate::join;
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -274,4 +275,44 @@ fn findings_added_from_elsewhere_join_the_row_of_their_pile() {
     assert_eq!(files, ["/lib/.pile/b.toml", "/lib/.pile/a.toml"]);
     assert_eq!(s.find("/").unwrap().findings.len(), 1);
     assert!(s.failed());
+}
+
+#[test]
+fn a_finding_added_joins_the_row_whose_home_holds_its_file() {
+    let mut m = well();
+    m.write("/lib/.pile/inner/.pile/notes.md", "");
+    let mut s = survey(&m).unwrap();
+    let before = |path: &str| s.find(path).unwrap().findings.len();
+    let (top, lib) = (before("/"), before("/lib"));
+    let f = |file: &str| Finding {
+        code: "x",
+        severity: Severity::Note,
+        file: file.to_string(),
+        line: None,
+        column: None,
+        message: String::new(),
+        fix: String::new(),
+    };
+    s.add(vec![
+        f("/.pile/a.toml"),
+        f("/lib/.pile/b.toml"),
+        f("/lib/.pile/inner/.pile/c.toml"),
+        f("/lib/.pile-old/d.toml"),
+    ]);
+    let added = |path: &str, already: usize| -> Vec<String> {
+        s.by_home(&s.find(path).unwrap().home).unwrap().findings[already..]
+            .iter()
+            .map(|f| f.file.clone())
+            .collect()
+    };
+    assert_eq!(added("/", top), ["/.pile/a.toml"]);
+    // A .pile/ inside a home is part of it.
+    assert_eq!(
+        added("/lib", lib),
+        ["/lib/.pile/b.toml", "/lib/.pile/inner/.pile/c.toml"]
+    );
+    // A folder named like a home is in none.
+    let loose: Vec<&str> = s.in_no_pile.iter().map(|f| f.file.as_str()).collect();
+    assert_eq!(loose, ["/lib/.pile-old/d.toml"]);
+    assert!(s.by_home("/lib/.pile-old").is_none());
 }

@@ -12,7 +12,7 @@
 
 use storage::{Change, ChangeKind};
 
-use crate::{PILE_DIR, Pile, Structure, is_toml, join, under};
+use crate::{Pile, Structure, is_toml, under};
 
 /// One change, as one pile sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,15 +95,14 @@ impl Group<'_> {
     }
 
     /// The change wrote one of the pile's declaration files, the `.toml`
-    /// files in its `.pile/` that hold its links, types and nodes: added
-    /// one, changed one, removed one, or moved one here.
+    /// files directly in its home that hold its links, types and nodes:
+    /// added one, changed one, removed one, or moved one here.
     pub fn declarations_written(&self) -> bool {
-        let dir = join(&self.pile.path, &[PILE_DIR]);
         self.entries.iter().any(|e| {
             is_toml(&e.path)
-                && e.path
-                    .strip_prefix(&dir)
-                    .and_then(|rest| rest.strip_prefix('/'))
+                && self
+                    .pile
+                    .in_home(&e.path)
                     .is_some_and(|name| !name.contains('/'))
         })
     }

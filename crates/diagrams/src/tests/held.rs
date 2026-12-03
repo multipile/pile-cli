@@ -120,7 +120,8 @@ impl Built {
 fn diagram(source: &str) -> Diagram {
     Diagram {
         name: "deps".into(),
-        dir: "/".into(),
+        home: "/.pile".into(),
+        covers: "/".into(),
         path: "/.pile/diagrams/deps.diagram".into(),
         source: Some(source.into()),
     }
@@ -1058,7 +1059,8 @@ fn at_path(path: &str, source: &str) -> Diagram {
         .trim_end_matches(".diagram");
     Diagram {
         name: name.into(),
-        dir: "/".into(),
+        home: "/.pile".into(),
+        covers: "/".into(),
         path: path.into(),
         source: Some(source.into()),
     }

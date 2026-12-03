@@ -209,16 +209,20 @@ struct Changed {
 fn changed_since(
     r: &crate::repository::Repository,
     s: &piles::Structure,
+    now: &[Diagram],
     since: &Since,
     declared: &Declared,
 ) -> Result<Changed> {
     let storage = r.storage();
     let at = State::At(since.revision.clone());
     let found = storage.declarations(&at)?;
-    let then = diagrams::found(&found);
+    let then = diagrams::found(&piles::home::in_tree(&found));
     let mut changed = storage.changes(Some(&since.revision), &State::Working)?;
-    // A pile whose diagrams alone changed did not change what it holds.
-    changed.retain(|c| c.kind != ChangeKind::Untracked && piles::diagram_of(&c.path).is_none());
+    // A pile whose diagrams alone changed did not change what it holds. A
+    // diagram is one at the revision or now: one added is only there now,
+    // and one removed only at the revision.
+    let diagram = |path: &str| then.iter().chain(now).any(|d| d.path == path);
+    changed.retain(|c| c.kind != ChangeKind::Untracked && !diagram(&c.path));
     let view = piles::changes::arrange(s, piles::ROOT, &changed);
     // A pile is touched by its files.
     let piles = view
@@ -250,7 +254,7 @@ fn changes_since(
     since: &Since,
     declared: &Declared,
 ) -> Result<Vec<Listed>> {
-    let changed = changed_since(r, s, since, declared)?;
+    let changed = changed_since(r, s, now, since, declared)?;
     Ok(diagrams::changes(
         &changed.then,
         now,
@@ -285,7 +289,7 @@ fn list(m: &ArgMatches, out: &mut Out) -> Result {
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
     let s = piles::structure(&found)?;
-    let now = diagrams::found(&found);
+    let now = diagrams::found(&piles::home::in_tree(&found));
     let since = since_of(&r, m)?;
     let listed: Vec<Listed> = match &since {
         Some(since) => changes_since(&r, &s, &now, since, &Declared::of(&found, &s))?,
@@ -305,7 +309,7 @@ fn list(m: &ArgMatches, out: &mut Out) -> Result {
             putln!(out);
         }
         let handle = typed(&s, &now, diagram);
-        let pile = s.ordered().into_iter().find(|p| p.path == diagram.dir);
+        let pile = s.home_of(&diagram.path);
         putln!(out, "{}  {}", handle, shown(&diagram.path));
         if let Some(p) = pile {
             say(out, "pile", &p.heading());
@@ -411,7 +415,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
     let s = piles::structure(&found)?;
-    let all = diagrams::found(&found);
+    let all = diagrams::found(&piles::home::in_tree(&found));
     let since = since_of(&r, m)?;
     let diagram = match which(&r, &s, &all, arg) {
         Ok(diagram) => diagram,
@@ -464,7 +468,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     }
     let change = match (&since, &declared) {
         (Some(since), Some(declared)) => {
-            let changed = changed_since(&r, &s, since, declared)?;
+            let changed = changed_since(&r, &s, &all, since, declared)?;
             diagrams::listed(
                 &changed.then,
                 diagram,
@@ -501,7 +505,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             let then = r
                 .storage()
                 .declarations(&State::At(since.revision.clone()))?;
-            let before = diagrams::found(&then)
+            let before = diagrams::found(&piles::home::in_tree(&then))
                 .into_iter()
                 .find(|d| d.path == diagram.path)
                 .filter(|d| d.source.is_some())
@@ -560,7 +564,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     }
     crate::write::replace(&to, &drawn.bytes)?;
 
-    let pile = s.ordered().into_iter().find(|p| p.path == diagram.dir);
+    let pile = s.home_of(&diagram.path);
     putln!(out, "{}  {}", diagram.name, shown(&diagram.path));
     if let Some(p) = pile {
         say(out, "pile", &p.heading());
@@ -668,13 +672,21 @@ fn which<'d>(
     }
     // A name after its pile: @lib/flow, or :/packages/lib/flow.
     if let Some((pile, name)) = arg.rsplit_once('/') {
-        let dir = match pile.strip_prefix(SIGIL) {
-            Some(pile_name) => target::by_name(s, pile_name)?.path.clone(),
-            None => target::path_of(r, if pile.is_empty() { ":/" } else { pile })?,
+        let (dir, home) = match pile.strip_prefix(SIGIL) {
+            Some(pile_name) => {
+                let p = target::by_name(s, pile_name)?;
+                (p.path.clone(), Some(p.home.as_str()))
+            }
+            None => (
+                target::path_of(r, if pile.is_empty() { ":/" } else { pile })?,
+                None,
+            ),
         };
+        // A pile's diagram is the one in its home. A path also names one in
+        // a home that declares no pile, by the subtree that home covers.
         return all
             .iter()
-            .find(|d| d.dir == dir && d.name == name)
+            .find(|d| home.map_or(d.covers == dir, |h| d.home == h) && d.name == name)
             .ok_or_else(|| none(&format!("{name} in {}", shown(&dir))));
     }
     let named: Vec<&Diagram> = all.iter().filter(|d| d.name == arg).collect();
@@ -702,9 +714,9 @@ fn typed(s: &piles::Structure, all: &[Diagram], d: &Diagram) -> String {
     if all.iter().filter(|other| other.name == d.name).count() <= 1 {
         return d.name.clone();
     }
-    match s.ordered().into_iter().find(|p| p.path == d.dir) {
+    match s.home_of(&d.path) {
         Some(p) if !p.name.is_empty() => format!("{SIGIL}{}/{}", p.name, d.name),
-        _ => format!("{}/{}", shown(&d.dir).trim_end_matches('/'), d.name),
+        _ => format!("{}/{}", shown(&d.covers).trim_end_matches('/'), d.name),
     }
 }
 

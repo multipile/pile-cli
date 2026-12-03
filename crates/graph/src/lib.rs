@@ -9,7 +9,7 @@
 //!
 //! - [`piles`]: each pile, from its config and its intent, as `piles` reads
 //!   them.
-//! - [`declarations`]: every `.toml` file in a `.pile/`, read by the reader
+//! - [`declarations`]: every `.toml` file in a pile's home, read by the reader
 //!   in [`toml`], then checked in [`checks`]. Only what checks becomes a row,
 //!   and only a link whose references name nodes becomes an edge. Each one
 //!   that does not is a finding, as `pile doctor` reports it.
@@ -29,10 +29,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use piles::config::{AUX, KEY_ID, KEY_NAME};
-use piles::doctor::{Finding, Severity, Survey, split};
-use piles::{
-    INTENT_FILE, PILE_DIR, Pile, Position, Structure, intent, is_toml, join, shown, structure,
-};
+use piles::doctor::{Finding, Severity, Survey};
+use piles::{Pile, Position, Structure, intent, is_toml, shown, structure};
 use storage::{Content, FileKind, State, Storage};
 
 pub mod checks;
@@ -445,11 +443,11 @@ pub(crate) fn finding(
     }
 }
 
-/// Reads every `.toml` file in the `.pile/` of one of these piles, and
-/// checks what it declares: the reader in [`toml`] turns each file into
-/// tables, and [`checks`] holds them to the format, in the order its module
-/// gives. A file in a `.pile/` that is no pile's here is skipped: doctor
-/// says what that directory is.
+/// Reads every `.toml` file in the home of one of these piles, and checks
+/// what it declares: the reader in [`toml`] turns each file into tables,
+/// and [`checks`] holds them to the format, in the order its module gives.
+/// A file in a home that is no pile's here is skipped: doctor says what
+/// that home is.
 pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
     let mut findings = Vec::new();
     let mut found = Vec::new();
@@ -457,10 +455,13 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
         if !is_toml(&c.path) {
             continue;
         }
-        let Some((dir, _)) = split(&c.path) else {
-            continue;
-        };
-        let Some(i) = piles.iter().position(|p| p.path == dir) else {
+        let Some(i) = piles
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.in_home(&c.path).is_some())
+            .max_by_key(|(_, p)| p.home.len())
+            .map(|(i, _)| i)
+        else {
             continue;
         };
         let pile = piles[i];
@@ -518,25 +519,7 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
 /// `.toml` files declare that checks. When every config reads, they are the
 /// rows [`read`] gives of the same files.
 pub fn check(survey: &mut Survey, files: &[Content]) -> Relations {
-    let mut by_path: BTreeMap<&str, &Content> = BTreeMap::new();
-    for c in files {
-        by_path.entry(c.path.as_str()).or_insert(c);
-    }
-    let piles: Vec<Pile> = survey
-        .rows
-        .iter()
-        .filter_map(|r| {
-            let intent = join(&r.path, &[PILE_DIR, INTENT_FILE]);
-            r.config.clone().map(|config| Pile {
-                path: r.path.clone(),
-                config,
-                intent: by_path
-                    .get(intent.as_str())
-                    .filter(|c| c.kind != FileKind::Symlink)
-                    .map(|c| String::from_utf8_lossy(&c.bytes).into_owned()),
-            })
-        })
-        .collect();
+    let piles: Vec<Pile> = survey.rows.iter().filter_map(|r| r.pile()).collect();
     let refs: Vec<&Pile> = piles.iter().collect();
     let declared = declarations(&refs, files);
     survey.add(declared.findings);

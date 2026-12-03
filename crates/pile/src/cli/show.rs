@@ -388,11 +388,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         );
     }
 
-    let unread: Vec<String> = s
-        .unread_in(&pile.path)
-        .iter()
-        .map(|f| piles::shown(f))
-        .collect();
+    let unread: Vec<String> = s.unread_in(pile).iter().map(|f| piles::shown(f)).collect();
     if !unread.is_empty() {
         say_all(out, "unread", &unread);
     }

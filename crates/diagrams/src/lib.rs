@@ -1,7 +1,7 @@
 //! The diagrams a repository keeps, what doctor finds wrong with them, and
 //! how one is drawn.
 //!
-//! A pile keeps its diagrams in its `.pile/diagrams/`, a file
+//! A pile keeps its diagrams in its home's `diagrams/`, a file
 //! `<name>.diagram` each, written in the format of multipile's diagrams
 //! (github.com/multipile/diagrams): what a diagram shows, and never where.
 //! That project reads a file, holds it to the rules every diagram and its
@@ -27,8 +27,8 @@ use std::collections::BTreeSet;
 use diagram_document::{Report, Subject};
 pub use diagram_format as format;
 use diagram_format::finding::locate;
+use piles::Homes;
 use piles::doctor::{Finding, Severity, Survey};
-use storage::Content;
 
 mod checks;
 pub mod meta;
@@ -40,25 +40,33 @@ pub use checks::{Draws, Graph, Standing, Stands, Swapped, swapped};
 pub struct Diagram {
     /// What it is typed by: its file's name, without `.diagram`.
     pub name: String,
-    /// The directory whose `.pile/` holds it, from the top.
-    pub dir: String,
+    /// The home that holds it, from the top: `/lib/.pile`.
+    pub home: String,
+    /// The subtree its home covers, from the top: `/lib`. Its pile's path,
+    /// when the home declares one.
+    pub covers: String,
     /// Its file, from the top.
     pub path: String,
     /// What the file holds, or None when it is not UTF-8 text.
     pub source: Option<String>,
 }
 
-/// Every diagram among a repository's declaration files, in path order.
-pub fn found(files: &[Content]) -> Vec<Diagram> {
-    let mut all: Vec<Diagram> = files
+/// Every diagram the homes hold, in path order: each file directly in a
+/// home's `diagrams/` whose name ends in `.diagram`, whether the home
+/// declares a pile or not.
+pub fn found(homes: &Homes) -> Vec<Diagram> {
+    let mut all: Vec<Diagram> = homes
+        .homes
         .iter()
-        .filter_map(|c| {
-            let (dir, name) = piles::diagram_of(&c.path)?;
-            Some(Diagram {
-                name,
-                dir,
-                path: c.path.clone(),
-                source: String::from_utf8(c.bytes.clone()).ok(),
+        .flat_map(|home| {
+            home.files.iter().filter_map(move |c| {
+                Some(Diagram {
+                    name: home.diagram(&c.path)?.to_string(),
+                    home: home.dir.clone(),
+                    covers: home.path.clone(),
+                    path: c.path.clone(),
+                    source: String::from_utf8(c.bytes.clone()).ok(),
+                })
             })
         })
         .collect();
@@ -66,12 +74,12 @@ pub fn found(files: &[Content]) -> Vec<Diagram> {
     all
 }
 
-/// Adds what is wrong with each diagram to the survey, each finding to the
-/// row of the `.pile/` it is in. `graph` is the graph of the same files,
-/// given only when every pile's config reads: without it, a diagram is held
-/// to what its file alone shows.
-pub fn check(survey: &mut Survey, files: &[Content], graph: Option<Graph>) {
-    let findings = found(files)
+/// Adds what is wrong with each diagram the homes hold to the survey, each
+/// finding to the row of the home it is in. `graph` is the graph of the
+/// same files, given only when every pile's config reads: without it, a
+/// diagram is held to what its file alone shows.
+pub fn check(survey: &mut Survey, homes: &Homes, graph: Option<Graph>) {
+    let findings = found(homes)
         .iter()
         .flat_map(|d| findings(d, graph))
         .collect();

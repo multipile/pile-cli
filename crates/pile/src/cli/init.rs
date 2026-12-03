@@ -2,7 +2,7 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
 use piles::config::{self, AUX, KEY_KIND, KIND};
-use piles::{CONFIG_FILE, INTENT_FILE, PILE_DIR, intent};
+use piles::{CONFIG_FILE, Home, INTENT_FILE, intent};
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
@@ -149,12 +149,14 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             format!("could not read random bytes for an id: {e}"),
         )
     })?;
-    let pile_dir = dir.join(PILE_DIR);
+    // A pile declared here is kept in its own folder, in the tree.
+    let home = Home::in_tree(&path);
+    let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
     let rendered = config::render_kind(kind, &id, &name);
-    if let Created::There = create(&pile_dir.join(CONFIG_FILE), &rendered)? {
+    if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
         return Err(already());
     }
-    create(&pile_dir.join(INTENT_FILE), intent::template())?;
+    create(&on_disk(INTENT_FILE), intent::template())?;
 
     putln!(out, "pile      {at}");
     if kind == AUX {
@@ -171,7 +173,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             piles::shown(&p.path)
         );
     }
-    let git_dir = piles::shown(&piles::join(&path, &[PILE_DIR]));
+    let git_dir = piles::shown(&home.dir);
     putln!(
         out,
         "\n{git_dir} is new, and should be committed: it is what says this\n\
