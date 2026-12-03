@@ -23,6 +23,7 @@ mod links;
 mod list;
 mod log;
 mod piles;
+mod pinned;
 mod query;
 mod show;
 mod status;

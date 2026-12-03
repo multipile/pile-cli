@@ -1,0 +1,430 @@
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+:/broken  (config refused)
+   parent    @top  :/  aaaaaaaa
+   problem   :/broken/.pile/config:3: the config cannot be read: line 3: the id "nothex" is 6 characters, and an id is 32. Correct the line it names. Every command but doctor refuses while it cannot be read
+
+:/linked  (config refused)
+   parent    @top  :/  aaaaaaaa
+   problem   :/linked/.pile/config: the config is a symbolic link, and a config is a file. Replace the link with the file it points to
+
+@real  :/real  7265616c  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The real.
+   note      :/real/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/real/.pile to carry the pile to a clone
+
+4 piles, 2 needing attention: 2 problems, 1 note
+--- stderr
+pile: 2 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/broken",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "config refused",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "unreadable-config",
+            "file": ":/broken/.pile/config",
+            "line": 3,
+            "column": null,
+            "message": "the config cannot be read: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+            "fix": "correct the line it names. Every command but doctor refuses while it cannot be read"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/linked",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "config refused",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "config-not-a-file",
+            "file": ":/linked/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is a symbolic link, and a config is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "real",
+        "path": ":/real",
+        "id": "7265616c7265616c7265616c7265616c",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The real.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/real/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/real/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 4,
+      "declaring_none": 0,
+      "needing_attention": 2,
+      "problems": 2,
+      "warnings": 0,
+      "notes": 1
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "2 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile doctor --full
+exit 1
+@top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+:/broken  (config refused)
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   problem   :/broken/.pile/config:3: the config cannot be read: line 3: the id "nothex" is 6 characters, and an id is 32. Correct the line it names. Every command but doctor refuses while it cannot be read
+
+:/linked  (config refused)
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   problem   :/linked/.pile/config: the config is a symbolic link, and a config is a file. Replace the link with the file it points to
+
+@real  :/real  7265616c7265616c7265616c7265616c  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The real.
+   note      :/real/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/real/.pile to carry the pile to a clone
+
+4 piles, 2 needing attention: 2 problems, 1 note
+--- stderr
+pile: 2 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --full --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --full --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/broken",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "config refused",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "unreadable-config",
+            "file": ":/broken/.pile/config",
+            "line": 3,
+            "column": null,
+            "message": "the config cannot be read: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+            "fix": "correct the line it names. Every command but doctor refuses while it cannot be read"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/linked",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "config refused",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "config-not-a-file",
+            "file": ":/linked/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is a symbolic link, and a config is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "real",
+        "path": ":/real",
+        "id": "7265616c7265616c7265616c7265616c",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The real.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/real/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/real/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 4,
+      "declaring_none": 0,
+      "needing_attention": 2,
+      "problems": 2,
+      "warnings": 0,
+      "notes": 1
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "2 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile list
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile list --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile list --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile show @top
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile show @top --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show @top --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile which broken/x
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile which broken/x --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile which broken/x --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile status
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile status --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile status --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile query ?- edge(E, S, T, U).
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile query ?- edge(E, S, T, U). --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile query '?- edge(E, S, T, U).' --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile diagram list
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ pile diagram list --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile diagram list --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+
+$ (real) pile set name other
+exit 1
+--- stderr
+pile: :/broken/.pile/config: line 3: the id "nothex" is 6 characters, and an id is 32
+
+$ (real) pile set name other --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile set name other --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/broken/.pile/config: line 3: the id \"nothex\" is 6 characters, and an id is 32",
+    "usage": false
+  },
+  "next": []
+}
+

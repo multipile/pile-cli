@@ -1,0 +1,5764 @@
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   problem   :/.pile/x/.pile/config: this config is inside :/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository. Move the directory out of the .pile/ directory, then run pile init in it
+   problem   :/dotfile/.pile: this .pile is a file, and a pile's .pile is a directory, so it declares nothing. Remove it, and run pile init in its directory if that is to be a pile
+   problem   :/.pile/nodes.toml:8:1: the node external:twice is written here and at :/heading/.pile/nodes.toml:3:1, and each thing is written once, so neither is read. Remove all but one
+   problem   :/.pile/diagrams/broken.diagram:1:30: No closing '}' for child block (kdl-syntax). pile guide diagrams says what a diagram holds
+   problem   :/.pile/diagrams/broken.diagram:1:31: Closing '}' was not found after nodes (kdl-syntax). pile guide diagrams says what a diagram holds
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @badtoml, and no box draws it. Draw it, as box badtoml pile:id="626164746f6d6c626164746f6d6c6261", or leave it out with a reason, as ignore "badtoml" id="626164746f6d6c626164746f6d6c6261" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @question, and no box draws it. Draw it, as box question pile:id="33333333333333333333333333333333", or leave it out with a reason, as ignore "question" id="33333333333333333333333333333333" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:11:7: this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it. Draw it, as line outer heading pile:edge="relies-on", or leave it out with a reason, as ignore "relies-on" reason="…" { from "outer" id="6f757465726f757465726f757465726f"; to "heading" id="55555555555555555555555555555555" }
+   problem   :/.pile/diagrams/named.diagram:4:3: the pile with this id is named outer, and the box is named outs. Name the box outer, as the pile is named, or give pile:name="outer" when it shows another name
+   problem   :/.pile/diagrams/named.diagram:6:3: no node external:nope is at home in @top. Name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)
+   problem   :/.pile/diagrams/stray.diagram:4:3: no pile has the id 706f737473706f737473706f73747370. Copy the pile's id from pile list --full
+   problem   :/.pile/diagrams/stray.diagram:5:3: no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb. Copy the pile's id from pile list --full
+   note      :/vendor/inner: this is another repository inside this one. pile reads none of it, so a pile it declares is not this repository's. Nothing, unless its piles were meant to be this repository's: then make it a directory of this repository
+   note      :/.pile/diagrams/hinted.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/.pile/diagrams/hinted.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+@words  :/aux/words  bbbbbbbb  auxiliary-gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The words this repository uses.
+   ok        nothing to report
+
+@badtoml  :/badtoml  62616474  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The badtoml.
+   problem   :/badtoml/.pile/links.toml:2:9: the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing. Correct the TOML where it stopped
+   problem   :/badtoml/.pile/more.toml:5:10: no pile is named @nobody. Name a pile that is named: pile list shows each name
+   problem   :/badtoml/.pile/more.toml:9:8: the edge type feeds is created by no aux pile. Name an edge type an aux pile creates, or create feeds in one (pile guide types)
+   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/unversioned.toml: the file does not open with its version, so it declares nothing. Write version = "gitpile/1" as the first line of the file
+   problem   :/badtoml/.pile/wrong.toml:3:1: this [[nodes]] table gives no type, and a node is its type and its name. Give it type
+   problem   :/badtoml/.pile/wrong.toml:7:8: a pile is declared by its config, and no [[nodes]] table declares one. Declare the pile with pile init in its directory
+   problem   :/badtoml/.pile/wrong.toml:13:9: title is 3, and it is text. Write title between double quotes
+   problem   :/badtoml/.pile/wrong.toml:15:1: the link joins a node to itself, and a link joins two nodes. Remove the link, or name another node at one end
+   problem   :/badtoml/.pile/wrong.toml:23:10: a link of type relies-on goes from pile to pile or external, and this one goes the other way. Exchange its source and its target
+   problem   :/badtoml/.pile/wrong.toml:29:1: titel is one letter from title, which [[edges]] takes, so it is read as a mistake and not as a key of its own. Write title, or give the key of its own a name further from it
+
+@binary  :/binary  66666666  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/binary/.pile/intent.md: the intent is not UTF-8 text. Write it again as text
+
+@dirintent  :/dirintent  88888888  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   note      :/dirintent/.pile/intent.md/text.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@empty  :/empty  22222222  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how
+
+@heading  :/heading  55555555  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The heading pile.
+   problem   :/heading/.pile/nodes.toml:3:1: the node external:twice is written here and at :/.pile/nodes.toml:8:1, and each thing is written once, so neither is read. Remove all but one
+   warning   :/heading/.pile/intent.md:1:1: the intent opens with a heading. pile says where the pile is, and a path written here goes stale when the pile moves. Remove the heading line, so the intent starts with its headline
+
+@linkedintent  :/linkedintent  77777777  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/linkedintent/.pile/intent.md: the intent is a symbolic link, and an intent is a file. Replace the link with the file it points to
+
+:/nameless  cccccccc  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    A pile with no name.
+   problem   :/nameless/.pile/linked.toml: the file is a symbolic link, and a declaration file is a file. Replace the link with the file it points to
+   warning   :/nameless/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/nameless gives it one
+
+:/noconfig  (not a pile)
+   parent    @top  :/  aaaaaaaa
+   note      :/noconfig/.pile/config: this .pile/ directory has no config, so nothing declares the directory a pile. Run pile init in the directory to declare it one, or remove the .pile/ directory
+   note      :/noconfig/.pile/diagrams/lost.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/noconfig/.pile/diagrams/lost.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+@nointent  :/nointent  11111111  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+
+@outer  :/outer  6f757465  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The outer.
+   problem   :/outer/.pile/inner/.pile/config: this config is inside :/outer/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository. Move the directory out of the .pile/ directory, then run pile init in it
+   note      :/outer/.pile/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@question  :/question  33333333  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+
+@same  :/same1  73616d65  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The same.
+   problem   :/same1/.pile/config: @same is claimed by :/same2 too, so the name names neither. Choose again: pile set name <other> in one of them
+
+@same  :/same2  ffffffff  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The same name again.
+   problem   :/same2/.pile/config: @same is claimed by :/same1 too, so the name names neither. Choose again: pile set name <other> in one of them
+
+@twin-one  :/twin1  eeeeeeee  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    One twin.
+   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+
+@twin-two  :/twin2  eeeeeeee  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The other twin.
+   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+
+@unclosed  :/unclosed  44444444  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The unclosed.
+   problem   :/unclosed/.pile/intent.md:2:1: a comment opens here and is never closed, so it hides everything after it. Close it with -->, or remove it
+
+@uncommitted  :/uncommitted  756e636f  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The uncommitted.
+   note      :/uncommitted/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/uncommitted/.pile to carry the pile to a clone
+
+:/unmade  (unmade)
+   parent    @top  :/  aaaaaaaa
+   note      :/unmade/.pile/config: the config is in the last commit and gone from the working copy, so this pile is being unmade. Commit the removal to finish unmaking it, or restore the config to keep the pile
+
+18 piles, 2 .pile/ directories declaring none, 16 needing attention: 38 problems, 2 warnings, 10 notes
+--- stderr
+pile: 38 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [
+          {
+            "code": "pile-in-pile-directory",
+            "file": ":/.pile/x/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this config is inside :/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository",
+            "fix": "move the directory out of the .pile/ directory, then run pile init in it"
+          },
+          {
+            "code": "pile-directory-is-a-file",
+            "file": ":/dotfile/.pile",
+            "line": null,
+            "column": null,
+            "message": "this .pile is a file, and a pile's .pile is a directory, so it declares nothing",
+            "fix": "remove it, and run pile init in its directory if that is to be a pile"
+          },
+          {
+            "code": "declared-twice",
+            "file": ":/.pile/nodes.toml",
+            "line": 8,
+            "column": 1,
+            "message": "the node external:twice is written here and at :/heading/.pile/nodes.toml:3:1, and each thing is written once, so neither is read",
+            "fix": "remove all but one"
+          },
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 30,
+            "message": "No closing '}' for child block (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          },
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 31,
+            "message": "Closing '}' was not found after nodes (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          },
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @badtoml, and no box draws it",
+            "fix": "draw it, as box badtoml pile:id=\"626164746f6d6c626164746f6d6c6261\", or leave it out with a reason, as ignore \"badtoml\" id=\"626164746f6d6c626164746f6d6c6261\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @question, and no box draws it",
+            "fix": "draw it, as box question pile:id=\"33333333333333333333333333333333\", or leave it out with a reason, as ignore \"question\" id=\"33333333333333333333333333333333\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-link",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 11,
+            "column": 7,
+            "message": "this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it",
+            "fix": "draw it, as line outer heading pile:edge=\"relies-on\", or leave it out with a reason, as ignore \"relies-on\" reason=\"…\" { from \"outer\" id=\"6f757465726f757465726f757465726f\"; to \"heading\" id=\"55555555555555555555555555555555\" }"
+          },
+          {
+            "code": "diagram-name-differs",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "the pile with this id is named outer, and the box is named outs",
+            "fix": "name the box outer, as the pile is named, or give pile:name=\"outer\" when it shows another name"
+          },
+          {
+            "code": "diagram-no-such-node",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 6,
+            "column": 3,
+            "message": "no node external:nope is at home in @top",
+            "fix": "name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)"
+          },
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "no pile has the id 706f737473706f737473706f73747370",
+            "fix": "copy the pile's id from pile list --full"
+          },
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 5,
+            "column": 3,
+            "message": "no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+            "fix": "copy the pile's id from pile list --full"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "holds-repository",
+            "file": ":/vendor/inner",
+            "line": null,
+            "column": null,
+            "message": "this is another repository inside this one. pile reads none of it, so a pile it declares is not this repository's",
+            "fix": "nothing, unless its piles were meant to be this repository's: then make it a directory of this repository"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The words this repository uses.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The badtoml.",
+        "problems": [
+          {
+            "code": "unreadable-declaration",
+            "file": ":/badtoml/.pile/links.toml",
+            "line": 2,
+            "column": 9,
+            "message": "the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing",
+            "fix": "correct the TOML where it stopped"
+          },
+          {
+            "code": "no-such-name",
+            "file": ":/badtoml/.pile/more.toml",
+            "line": 5,
+            "column": 10,
+            "message": "no pile is named @nobody",
+            "fix": "name a pile that is named: pile list shows each name"
+          },
+          {
+            "code": "unknown-type",
+            "file": ":/badtoml/.pile/more.toml",
+            "line": 9,
+            "column": 8,
+            "message": "the edge type feeds is created by no aux pile",
+            "fix": "name an edge type an aux pile creates, or create feeds in one (pile guide types)"
+          },
+          {
+            "code": "types-outside-aux",
+            "file": ":/badtoml/.pile/types.toml",
+            "line": 3,
+            "column": 1,
+            "message": "a type is created only in an aux pile, and this pile is not one",
+            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+          },
+          {
+            "code": "types-outside-aux",
+            "file": ":/badtoml/.pile/types.toml",
+            "line": 7,
+            "column": 1,
+            "message": "a type is created only in an aux pile, and this pile is not one",
+            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+          },
+          {
+            "code": "no-version",
+            "file": ":/badtoml/.pile/unversioned.toml",
+            "line": null,
+            "column": null,
+            "message": "the file does not open with its version, so it declares nothing",
+            "fix": "write version = \"gitpile/1\" as the first line of the file"
+          },
+          {
+            "code": "missing-key",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 3,
+            "column": 1,
+            "message": "this [[nodes]] table gives no type, and a node is its type and its name",
+            "fix": "give it type"
+          },
+          {
+            "code": "reserved-name",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 7,
+            "column": 8,
+            "message": "a pile is declared by its config, and no [[nodes]] table declares one",
+            "fix": "declare the pile with pile init in its directory"
+          },
+          {
+            "code": "wrong-value",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 13,
+            "column": 9,
+            "message": "title is 3, and it is text",
+            "fix": "write title between double quotes"
+          },
+          {
+            "code": "self-link",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 15,
+            "column": 1,
+            "message": "the link joins a node to itself, and a link joins two nodes",
+            "fix": "remove the link, or name another node at one end"
+          },
+          {
+            "code": "wrong-end",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 23,
+            "column": 10,
+            "message": "a link of type relies-on goes from pile to pile or external, and this one goes the other way",
+            "fix": "exchange its source and its target"
+          },
+          {
+            "code": "unknown-key",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 29,
+            "column": 1,
+            "message": "titel is one letter from title, which [[edges]] takes, so it is read as a mistake and not as a key of its own",
+            "fix": "write title, or give the key of its own a name further from it"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-not-text",
+            "file": ":/binary/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is not UTF-8 text",
+            "fix": "write it again as text"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "no-intent",
+            "file": ":/dirintent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the pile has no intent, so nothing says why it exists",
+            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/dirintent/.pile/intent.md/text.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-empty",
+            "file": ":/empty/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is empty, so nothing says why the pile exists",
+            "fix": "write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The heading pile.",
+        "problems": [
+          {
+            "code": "declared-twice",
+            "file": ":/heading/.pile/nodes.toml",
+            "line": 3,
+            "column": 1,
+            "message": "the node external:twice is written here and at :/.pile/nodes.toml:8:1, and each thing is written once, so neither is read",
+            "fix": "remove all but one"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "intent-heading",
+            "file": ":/heading/.pile/intent.md",
+            "line": 1,
+            "column": 1,
+            "message": "the intent opens with a heading. pile says where the pile is, and a path written here goes stale when the pile moves",
+            "fix": "remove the heading line, so the intent starts with its headline"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-not-a-file",
+            "file": ":/linkedintent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is a symbolic link, and an intent is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "A pile with no name.",
+        "problems": [
+          {
+            "code": "unreadable-declaration",
+            "file": ":/nameless/.pile/linked.toml",
+            "line": null,
+            "column": null,
+            "message": "the file is a symbolic link, and a declaration file is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "no-name",
+            "file": ":/nameless/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the pile has no name, so it is typed and shown by its path",
+            "fix": "pile set name <name> :/nameless gives it one"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/noconfig",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "not a pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-a-pile",
+            "file": ":/noconfig/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this .pile/ directory has no config, so nothing declares the directory a pile",
+            "fix": "run pile init in the directory to declare it one, or remove the .pile/ directory"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "no-intent",
+            "file": ":/nointent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the pile has no intent, so nothing says why it exists",
+            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The outer.",
+        "problems": [
+          {
+            "code": "pile-in-pile-directory",
+            "file": ":/outer/.pile/inner/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this config is inside :/outer/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository",
+            "fix": "move the directory out of the .pile/ directory, then run pile init in it"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/outer/.pile/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/question/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The same.",
+        "problems": [
+          {
+            "code": "name-claimed-twice",
+            "file": ":/same1/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "@same is claimed by :/same2 too, so the name names neither",
+            "fix": "choose again: pile set name <other> in one of them"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The same name again.",
+        "problems": [
+          {
+            "code": "name-claimed-twice",
+            "file": ":/same2/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "@same is claimed by :/same1 too, so the name names neither",
+            "fix": "choose again: pile set name <other> in one of them"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "One twin.",
+        "problems": [
+          {
+            "code": "id-claimed-twice",
+            "file": ":/twin1/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config",
+            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The other twin.",
+        "problems": [
+          {
+            "code": "id-claimed-twice",
+            "file": ":/twin2/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config",
+            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The unclosed.",
+        "problems": [
+          {
+            "code": "intent-comment-unclosed",
+            "file": ":/unclosed/.pile/intent.md",
+            "line": 2,
+            "column": 1,
+            "message": "a comment opens here and is never closed, so it hides everything after it",
+            "fix": "close it with -->, or remove it"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The uncommitted.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/uncommitted/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/uncommitted/.pile to carry the pile to a clone"
+          }
+        ]
+      },
+      {
+        "name": null,
+        "path": ":/unmade",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "unmade",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unmade",
+            "file": ":/unmade/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is in the last commit and gone from the working copy, so this pile is being unmade",
+            "fix": "commit the removal to finish unmaking it, or restore the config to keep the pile"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 18,
+      "declaring_none": 2,
+      "needing_attention": 16,
+      "problems": 38,
+      "warnings": 2,
+      "notes": 10
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "38 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile doctor --full
+exit 1
+@top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   problem   :/.pile/x/.pile/config: this config is inside :/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository. Move the directory out of the .pile/ directory, then run pile init in it
+   problem   :/dotfile/.pile: this .pile is a file, and a pile's .pile is a directory, so it declares nothing. Remove it, and run pile init in its directory if that is to be a pile
+   problem   :/.pile/nodes.toml:8:1: the node external:twice is written here and at :/heading/.pile/nodes.toml:3:1, and each thing is written once, so neither is read. Remove all but one
+   problem   :/.pile/diagrams/broken.diagram:1:30: No closing '}' for child block (kdl-syntax). pile guide diagrams says what a diagram holds
+   problem   :/.pile/diagrams/broken.diagram:1:31: Closing '}' was not found after nodes (kdl-syntax). pile guide diagrams says what a diagram holds
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @badtoml, and no box draws it. Draw it, as box badtoml pile:id="626164746f6d6c626164746f6d6c6261", or leave it out with a reason, as ignore "badtoml" id="626164746f6d6c626164746f6d6c6261" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @question, and no box draws it. Draw it, as box question pile:id="33333333333333333333333333333333", or leave it out with a reason, as ignore "question" id="33333333333333333333333333333333" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:11:7: this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it. Draw it, as line outer heading pile:edge="relies-on", or leave it out with a reason, as ignore "relies-on" reason="…" { from "outer" id="6f757465726f757465726f757465726f"; to "heading" id="55555555555555555555555555555555" }
+   problem   :/.pile/diagrams/named.diagram:4:3: the pile with this id is named outer, and the box is named outs. Name the box outer, as the pile is named, or give pile:name="outer" when it shows another name
+   problem   :/.pile/diagrams/named.diagram:6:3: no node external:nope is at home in @top. Name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)
+   problem   :/.pile/diagrams/stray.diagram:4:3: no pile has the id 706f737473706f737473706f73747370. Copy the pile's id from pile list --full
+   problem   :/.pile/diagrams/stray.diagram:5:3: no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb. Copy the pile's id from pile list --full
+   note      :/vendor/inner: this is another repository inside this one. pile reads none of it, so a pile it declares is not this repository's. Nothing, unless its piles were meant to be this repository's: then make it a directory of this repository
+   note      :/.pile/diagrams/hinted.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/.pile/diagrams/hinted.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+@words  :/aux/words  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  auxiliary-gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The words this repository uses.
+   ok        nothing to report
+
+@badtoml  :/badtoml  626164746f6d6c626164746f6d6c6261  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The badtoml.
+   problem   :/badtoml/.pile/links.toml:2:9: the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing. Correct the TOML where it stopped
+   problem   :/badtoml/.pile/more.toml:5:10: no pile is named @nobody. Name a pile that is named: pile list shows each name
+   problem   :/badtoml/.pile/more.toml:9:8: the edge type feeds is created by no aux pile. Name an edge type an aux pile creates, or create feeds in one (pile guide types)
+   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/unversioned.toml: the file does not open with its version, so it declares nothing. Write version = "gitpile/1" as the first line of the file
+   problem   :/badtoml/.pile/wrong.toml:3:1: this [[nodes]] table gives no type, and a node is its type and its name. Give it type
+   problem   :/badtoml/.pile/wrong.toml:7:8: a pile is declared by its config, and no [[nodes]] table declares one. Declare the pile with pile init in its directory
+   problem   :/badtoml/.pile/wrong.toml:13:9: title is 3, and it is text. Write title between double quotes
+   problem   :/badtoml/.pile/wrong.toml:15:1: the link joins a node to itself, and a link joins two nodes. Remove the link, or name another node at one end
+   problem   :/badtoml/.pile/wrong.toml:23:10: a link of type relies-on goes from pile to pile or external, and this one goes the other way. Exchange its source and its target
+   problem   :/badtoml/.pile/wrong.toml:29:1: titel is one letter from title, which [[edges]] takes, so it is read as a mistake and not as a key of its own. Write title, or give the key of its own a name further from it
+
+@binary  :/binary  66666666666666666666666666666666  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/binary/.pile/intent.md: the intent is not UTF-8 text. Write it again as text
+
+@dirintent  :/dirintent  88888888888888888888888888888888  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   note      :/dirintent/.pile/intent.md/text.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@empty  :/empty  22222222222222222222222222222222  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how
+
+@heading  :/heading  55555555555555555555555555555555  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The heading pile.
+   problem   :/heading/.pile/nodes.toml:3:1: the node external:twice is written here and at :/.pile/nodes.toml:8:1, and each thing is written once, so neither is read. Remove all but one
+   warning   :/heading/.pile/intent.md:1:1: the intent opens with a heading. pile says where the pile is, and a path written here goes stale when the pile moves. Remove the heading line, so the intent starts with its headline
+
+@linkedintent  :/linkedintent  77777777777777777777777777777777  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/linkedintent/.pile/intent.md: the intent is a symbolic link, and an intent is a file. Replace the link with the file it points to
+
+:/nameless  cccccccccccccccccccccccccccccccc  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    A pile with no name.
+   problem   :/nameless/.pile/linked.toml: the file is a symbolic link, and a declaration file is a file. Replace the link with the file it points to
+   warning   :/nameless/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/nameless gives it one
+
+:/noconfig  (not a pile)
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   note      :/noconfig/.pile/config: this .pile/ directory has no config, so nothing declares the directory a pile. Run pile init in the directory to declare it one, or remove the .pile/ directory
+   note      :/noconfig/.pile/diagrams/lost.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/noconfig/.pile/diagrams/lost.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+@nointent  :/nointent  11111111111111111111111111111111  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+
+@outer  :/outer  6f757465726f757465726f757465726f  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The outer.
+   problem   :/outer/.pile/inner/.pile/config: this config is inside :/outer/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository. Move the directory out of the .pile/ directory, then run pile init in it
+   note      :/outer/.pile/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@question  :/question  33333333333333333333333333333333  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+
+@same  :/same1  73616d6573616d6573616d6573616d65  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The same.
+   problem   :/same1/.pile/config: @same is claimed by :/same2 too, so the name names neither. Choose again: pile set name <other> in one of them
+
+@same  :/same2  ffffffffffffffffffffffffffffffff  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The same name again.
+   problem   :/same2/.pile/config: @same is claimed by :/same1 too, so the name names neither. Choose again: pile set name <other> in one of them
+
+@twin-one  :/twin1  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    One twin.
+   problem   :/twin1/.pile/config: its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+
+@twin-two  :/twin2  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The other twin.
+   problem   :/twin2/.pile/config: its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config. In the copy, remove the .pile/config and run pile init there, so it has an id of its own
+
+@unclosed  :/unclosed  44444444444444444444444444444444  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The unclosed.
+   problem   :/unclosed/.pile/intent.md:2:1: a comment opens here and is never closed, so it hides everything after it. Close it with -->, or remove it
+
+@uncommitted  :/uncommitted  756e636f6d6d6974746564756e636f6d  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The uncommitted.
+   note      :/uncommitted/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/uncommitted/.pile to carry the pile to a clone
+
+:/unmade  (unmade)
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   note      :/unmade/.pile/config: the config is in the last commit and gone from the working copy, so this pile is being unmade. Commit the removal to finish unmaking it, or restore the config to keep the pile
+
+18 piles, 2 .pile/ directories declaring none, 16 needing attention: 38 problems, 2 warnings, 10 notes
+--- stderr
+pile: 38 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --full --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --full --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [
+          {
+            "code": "pile-in-pile-directory",
+            "file": ":/.pile/x/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this config is inside :/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository",
+            "fix": "move the directory out of the .pile/ directory, then run pile init in it"
+          },
+          {
+            "code": "pile-directory-is-a-file",
+            "file": ":/dotfile/.pile",
+            "line": null,
+            "column": null,
+            "message": "this .pile is a file, and a pile's .pile is a directory, so it declares nothing",
+            "fix": "remove it, and run pile init in its directory if that is to be a pile"
+          },
+          {
+            "code": "declared-twice",
+            "file": ":/.pile/nodes.toml",
+            "line": 8,
+            "column": 1,
+            "message": "the node external:twice is written here and at :/heading/.pile/nodes.toml:3:1, and each thing is written once, so neither is read",
+            "fix": "remove all but one"
+          },
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 30,
+            "message": "No closing '}' for child block (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          },
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 31,
+            "message": "Closing '}' was not found after nodes (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          },
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @badtoml, and no box draws it",
+            "fix": "draw it, as box badtoml pile:id=\"626164746f6d6c626164746f6d6c6261\", or leave it out with a reason, as ignore \"badtoml\" id=\"626164746f6d6c626164746f6d6c6261\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @question, and no box draws it",
+            "fix": "draw it, as box question pile:id=\"33333333333333333333333333333333\", or leave it out with a reason, as ignore \"question\" id=\"33333333333333333333333333333333\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-link",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 11,
+            "column": 7,
+            "message": "this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it",
+            "fix": "draw it, as line outer heading pile:edge=\"relies-on\", or leave it out with a reason, as ignore \"relies-on\" reason=\"…\" { from \"outer\" id=\"6f757465726f757465726f757465726f\"; to \"heading\" id=\"55555555555555555555555555555555\" }"
+          },
+          {
+            "code": "diagram-name-differs",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "the pile with this id is named outer, and the box is named outs",
+            "fix": "name the box outer, as the pile is named, or give pile:name=\"outer\" when it shows another name"
+          },
+          {
+            "code": "diagram-no-such-node",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 6,
+            "column": 3,
+            "message": "no node external:nope is at home in @top",
+            "fix": "name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)"
+          },
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "no pile has the id 706f737473706f737473706f73747370",
+            "fix": "copy the pile's id from pile list --full"
+          },
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 5,
+            "column": 3,
+            "message": "no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+            "fix": "copy the pile's id from pile list --full"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "holds-repository",
+            "file": ":/vendor/inner",
+            "line": null,
+            "column": null,
+            "message": "this is another repository inside this one. pile reads none of it, so a pile it declares is not this repository's",
+            "fix": "nothing, unless its piles were meant to be this repository's: then make it a directory of this repository"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The words this repository uses.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The badtoml.",
+        "problems": [
+          {
+            "code": "unreadable-declaration",
+            "file": ":/badtoml/.pile/links.toml",
+            "line": 2,
+            "column": 9,
+            "message": "the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing",
+            "fix": "correct the TOML where it stopped"
+          },
+          {
+            "code": "no-such-name",
+            "file": ":/badtoml/.pile/more.toml",
+            "line": 5,
+            "column": 10,
+            "message": "no pile is named @nobody",
+            "fix": "name a pile that is named: pile list shows each name"
+          },
+          {
+            "code": "unknown-type",
+            "file": ":/badtoml/.pile/more.toml",
+            "line": 9,
+            "column": 8,
+            "message": "the edge type feeds is created by no aux pile",
+            "fix": "name an edge type an aux pile creates, or create feeds in one (pile guide types)"
+          },
+          {
+            "code": "types-outside-aux",
+            "file": ":/badtoml/.pile/types.toml",
+            "line": 3,
+            "column": 1,
+            "message": "a type is created only in an aux pile, and this pile is not one",
+            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+          },
+          {
+            "code": "types-outside-aux",
+            "file": ":/badtoml/.pile/types.toml",
+            "line": 7,
+            "column": 1,
+            "message": "a type is created only in an aux pile, and this pile is not one",
+            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+          },
+          {
+            "code": "no-version",
+            "file": ":/badtoml/.pile/unversioned.toml",
+            "line": null,
+            "column": null,
+            "message": "the file does not open with its version, so it declares nothing",
+            "fix": "write version = \"gitpile/1\" as the first line of the file"
+          },
+          {
+            "code": "missing-key",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 3,
+            "column": 1,
+            "message": "this [[nodes]] table gives no type, and a node is its type and its name",
+            "fix": "give it type"
+          },
+          {
+            "code": "reserved-name",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 7,
+            "column": 8,
+            "message": "a pile is declared by its config, and no [[nodes]] table declares one",
+            "fix": "declare the pile with pile init in its directory"
+          },
+          {
+            "code": "wrong-value",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 13,
+            "column": 9,
+            "message": "title is 3, and it is text",
+            "fix": "write title between double quotes"
+          },
+          {
+            "code": "self-link",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 15,
+            "column": 1,
+            "message": "the link joins a node to itself, and a link joins two nodes",
+            "fix": "remove the link, or name another node at one end"
+          },
+          {
+            "code": "wrong-end",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 23,
+            "column": 10,
+            "message": "a link of type relies-on goes from pile to pile or external, and this one goes the other way",
+            "fix": "exchange its source and its target"
+          },
+          {
+            "code": "unknown-key",
+            "file": ":/badtoml/.pile/wrong.toml",
+            "line": 29,
+            "column": 1,
+            "message": "titel is one letter from title, which [[edges]] takes, so it is read as a mistake and not as a key of its own",
+            "fix": "write title, or give the key of its own a name further from it"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-not-text",
+            "file": ":/binary/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is not UTF-8 text",
+            "fix": "write it again as text"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "no-intent",
+            "file": ":/dirintent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the pile has no intent, so nothing says why it exists",
+            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/dirintent/.pile/intent.md/text.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-empty",
+            "file": ":/empty/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is empty, so nothing says why the pile exists",
+            "fix": "write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The heading pile.",
+        "problems": [
+          {
+            "code": "declared-twice",
+            "file": ":/heading/.pile/nodes.toml",
+            "line": 3,
+            "column": 1,
+            "message": "the node external:twice is written here and at :/.pile/nodes.toml:8:1, and each thing is written once, so neither is read",
+            "fix": "remove all but one"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "intent-heading",
+            "file": ":/heading/.pile/intent.md",
+            "line": 1,
+            "column": 1,
+            "message": "the intent opens with a heading. pile says where the pile is, and a path written here goes stale when the pile moves",
+            "fix": "remove the heading line, so the intent starts with its headline"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-not-a-file",
+            "file": ":/linkedintent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent is a symbolic link, and an intent is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "A pile with no name.",
+        "problems": [
+          {
+            "code": "unreadable-declaration",
+            "file": ":/nameless/.pile/linked.toml",
+            "line": null,
+            "column": null,
+            "message": "the file is a symbolic link, and a declaration file is a file",
+            "fix": "replace the link with the file it points to"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "no-name",
+            "file": ":/nameless/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the pile has no name, so it is typed and shown by its path",
+            "fix": "pile set name <name> :/nameless gives it one"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/noconfig",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "not a pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-a-pile",
+            "file": ":/noconfig/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this .pile/ directory has no config, so nothing declares the directory a pile",
+            "fix": "run pile init in the directory to declare it one, or remove the .pile/ directory"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "no-intent",
+            "file": ":/nointent/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the pile has no intent, so nothing says why it exists",
+            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The outer.",
+        "problems": [
+          {
+            "code": "pile-in-pile-directory",
+            "file": ":/outer/.pile/inner/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "this config is inside :/outer/.pile, a pile's own directory, and declares nothing: a pile is a directory of the repository",
+            "fix": "move the directory out of the .pile/ directory, then run pile init in it"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/outer/.pile/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/question/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The same.",
+        "problems": [
+          {
+            "code": "name-claimed-twice",
+            "file": ":/same1/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "@same is claimed by :/same2 too, so the name names neither",
+            "fix": "choose again: pile set name <other> in one of them"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The same name again.",
+        "problems": [
+          {
+            "code": "name-claimed-twice",
+            "file": ":/same2/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "@same is claimed by :/same1 too, so the name names neither",
+            "fix": "choose again: pile set name <other> in one of them"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "One twin.",
+        "problems": [
+          {
+            "code": "id-claimed-twice",
+            "file": ":/twin1/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "its id eeeeeeee is claimed by :/twin2 too. Copying a subtree copies its config",
+            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The other twin.",
+        "problems": [
+          {
+            "code": "id-claimed-twice",
+            "file": ":/twin2/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "its id eeeeeeee is claimed by :/twin1 too. Copying a subtree copies its config",
+            "fix": "in the copy, remove the .pile/config and run pile init there, so it has an id of its own"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The unclosed.",
+        "problems": [
+          {
+            "code": "intent-comment-unclosed",
+            "file": ":/unclosed/.pile/intent.md",
+            "line": 2,
+            "column": 1,
+            "message": "a comment opens here and is never closed, so it hides everything after it",
+            "fix": "close it with -->, or remove it"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The uncommitted.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/uncommitted/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/uncommitted/.pile to carry the pile to a clone"
+          }
+        ]
+      },
+      {
+        "name": null,
+        "path": ":/unmade",
+        "id": null,
+        "kind": null,
+        "version": null,
+        "is": "unmade",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": null,
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unmade",
+            "file": ":/unmade/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is in the last commit and gone from the working copy, so this pile is being unmade",
+            "fix": "commit the removal to finish unmaking it, or restore the config to keep the pile"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 18,
+      "declaring_none": 2,
+      "needing_attention": 16,
+      "problems": 38,
+      "warnings": 2,
+      "notes": 10
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "38 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile doctor --diagrams
+exit 1
+broken  :/.pile/diagrams/broken.diagram
+   pile      @top  :/  aaaaaaaa
+   problem   :/.pile/diagrams/broken.diagram:1:30: No closing '}' for child block (kdl-syntax). pile guide diagrams says what a diagram holds
+   problem   :/.pile/diagrams/broken.diagram:1:31: Closing '}' was not found after nodes (kdl-syntax). pile guide diagrams says what a diagram holds
+
+hinted  :/.pile/diagrams/hinted.diagram
+   pile      @top  :/  aaaaaaaa
+   note      :/.pile/diagrams/hinted.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/.pile/diagrams/hinted.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+misses  :/.pile/diagrams/misses.diagram
+   pile      @top  :/  aaaaaaaa
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @badtoml, and no box draws it. Draw it, as box badtoml pile:id="626164746f6d6c626164746f6d6c6261", or leave it out with a reason, as ignore "badtoml" id="626164746f6d6c626164746f6d6c6261" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:8:7: this include finds @question, and no box draws it. Draw it, as box question pile:id="33333333333333333333333333333333", or leave it out with a reason, as ignore "question" id="33333333333333333333333333333333" reason="…"
+   problem   :/.pile/diagrams/misses.diagram:11:7: this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it. Draw it, as line outer heading pile:edge="relies-on", or leave it out with a reason, as ignore "relies-on" reason="…" { from "outer" id="6f757465726f757465726f757465726f"; to "heading" id="55555555555555555555555555555555" }
+
+named  :/.pile/diagrams/named.diagram
+   pile      @top  :/  aaaaaaaa
+   problem   :/.pile/diagrams/named.diagram:4:3: the pile with this id is named outer, and the box is named outs. Name the box outer, as the pile is named, or give pile:name="outer" when it shows another name
+   problem   :/.pile/diagrams/named.diagram:6:3: no node external:nope is at home in @top. Name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)
+
+stray  :/.pile/diagrams/stray.diagram
+   pile      @top  :/  aaaaaaaa
+   problem   :/.pile/diagrams/stray.diagram:4:3: no pile has the id 706f737473706f737473706f73747370. Copy the pile's id from pile list --full
+   problem   :/.pile/diagrams/stray.diagram:5:3: no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb. Copy the pile's id from pile list --full
+
+lost  :/noconfig/.pile/diagrams/lost.diagram
+   pile      :/noconfig (not a pile)
+   note      :/noconfig/.pile/diagrams/lost.diagram:11:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier auth posts`, and they meet nowhere
+   note      :/noconfig/.pile/diagrams/lost.diagram:12:3: in this order, lines meet 3 times (tier-order-crosses). Write `tier cache db`, and they meet nowhere
+
+6 diagrams, 4 needing attention: 9 problems
+--- stderr
+pile: 9 problems found in the diagrams, so doctor exits 1. Fix what the report lists
+  pile guide diagrams  says what a diagram may say, and how doctor checks it
+
+$ pile doctor --diagrams --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --diagrams --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "broken",
+        "path": ":/.pile/diagrams/broken.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 30,
+            "message": "No closing '}' for child block (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          },
+          {
+            "code": "diagram-invalid",
+            "file": ":/.pile/diagrams/broken.diagram",
+            "line": 1,
+            "column": 31,
+            "message": "Closing '}' was not found after nodes (kdl-syntax)",
+            "fix": "pile guide diagrams says what a diagram holds"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "hinted",
+        "path": ":/.pile/diagrams/hinted.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [],
+        "notes": [
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/.pile/diagrams/hinted.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      },
+      {
+        "name": "misses",
+        "path": ":/.pile/diagrams/misses.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @badtoml, and no box draws it",
+            "fix": "draw it, as box badtoml pile:id=\"626164746f6d6c626164746f6d6c6261\", or leave it out with a reason, as ignore \"badtoml\" id=\"626164746f6d6c626164746f6d6c6261\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-node",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 8,
+            "column": 7,
+            "message": "this include finds @question, and no box draws it",
+            "fix": "draw it, as box question pile:id=\"33333333333333333333333333333333\", or leave it out with a reason, as ignore \"question\" id=\"33333333333333333333333333333333\" reason=\"…\""
+          },
+          {
+            "code": "diagram-misses-link",
+            "file": ":/.pile/diagrams/misses.diagram",
+            "line": 11,
+            "column": 7,
+            "message": "this include finds @outer relies-on @heading, between two nodes the diagram draws, and no line draws it",
+            "fix": "draw it, as line outer heading pile:edge=\"relies-on\", or leave it out with a reason, as ignore \"relies-on\" reason=\"…\" { from \"outer\" id=\"6f757465726f757465726f757465726f\"; to \"heading\" id=\"55555555555555555555555555555555\" }"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "named",
+        "path": ":/.pile/diagrams/named.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [
+          {
+            "code": "diagram-name-differs",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "the pile with this id is named outer, and the box is named outs",
+            "fix": "name the box outer, as the pile is named, or give pile:name=\"outer\" when it shows another name"
+          },
+          {
+            "code": "diagram-no-such-node",
+            "file": ":/.pile/diagrams/named.diagram",
+            "line": 6,
+            "column": 3,
+            "message": "no node external:nope is at home in @top",
+            "fix": "name a node there is, or declare it in a [[nodes]] table of @top (pile guide declarations)"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "stray",
+        "path": ":/.pile/diagrams/stray.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 4,
+            "column": 3,
+            "message": "no pile has the id 706f737473706f737473706f73747370",
+            "fix": "copy the pile's id from pile list --full"
+          },
+          {
+            "code": "diagram-no-such-pile",
+            "file": ":/.pile/diagrams/stray.diagram",
+            "line": 5,
+            "column": 3,
+            "message": "no pile has the id dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+            "fix": "copy the pile's id from pile list --full"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "lost",
+        "path": ":/noconfig/.pile/diagrams/lost.diagram",
+        "pile": null,
+        "problems": [],
+        "notes": [
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 11,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier auth posts`, and they meet nowhere"
+          },
+          {
+            "code": "diagram-hint",
+            "file": ":/noconfig/.pile/diagrams/lost.diagram",
+            "line": 12,
+            "column": 3,
+            "message": "in this order, lines meet 3 times (tier-order-crosses)",
+            "fix": "write `tier cache db`, and they meet nowhere"
+          }
+        ]
+      }
+    ],
+    "total": {
+      "diagrams": 6,
+      "needing_attention": 4,
+      "problems": 9,
+      "notes": 4
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "9 problems found in the diagrams, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide diagrams",
+      "why": "says what a diagram may say, and how doctor checks it"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+@top           :/              aaaaaaaa  -> 0  <- 0
+@words         :/aux/words     bbbbbbbb  -> 0  <- 0
+@badtoml       :/badtoml       62616474  -> 1  <- 0
+@binary        :/binary        66666666  -> 0  <- 0
+@dirintent     :/dirintent     88888888  -> 0  <- 0
+@empty         :/empty         22222222  -> 0  <- 0
+@heading       :/heading       55555555  -> 0  <- 3
+@linkedintent  :/linkedintent  77777777  -> 0  <- 0
+               :/nameless      cccccccc  -> 0  <- 0
+@nointent      :/nointent      11111111  -> 0  <- 0
+@outer         :/outer         6f757465  -> 2  <- 0
+@question      :/question      33333333  -> 1  <- 1
+@same          :/same1         73616d65  -> 0  <- 0
+@same          :/same2         ffffffff  -> 0  <- 0
+@twin-one      :/twin1         eeeeeeee  -> 0  <- 0
+@twin-two      :/twin2         eeeeeeee  -> 0  <- 0
+@unclosed      :/unclosed      44444444  -> 0  <- 0
+@uncommitted   :/uncommitted   756e636f  -> 0  <- 0
+
+eeeeeeee is claimed by 2 piles: :/twin1 :/twin2
+  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there
+
+@same is claimed by 2 piles: :/same1 :/same2
+  a person chose the name, so the repair is to choose again
+
+18 piles
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": []
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "mount": "badtoml",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@badtoml",
+            "target": "@heading"
+          }
+        ]
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "mount": "binary",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "mount": "dirintent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "mount": "empty",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "mount": "heading",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@badtoml",
+            "source": "@badtoml",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@outer",
+            "source": "@outer",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@question",
+            "source": "@question",
+            "target": "@heading"
+          }
+        ]
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "mount": "linkedintent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "mount": "nameless",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "mount": "nointent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "mount": "outer",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@outer",
+            "target": "@heading"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@question",
+            "source": "@outer",
+            "target": "@question"
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "mount": "question",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@question",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@outer",
+            "source": "@outer",
+            "target": "@question"
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "mount": "same1",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "mount": "same2",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "mount": "twin1",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "mount": "twin2",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "mount": "unclosed",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "mount": "uncommitted",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [
+      {
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "claimants": [
+          ":/twin1",
+          ":/twin2"
+        ]
+      }
+    ],
+    "duplicate_names": [
+      {
+        "name": "same",
+        "claimants": [
+          ":/same1",
+          ":/same2"
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile list --full
+exit 0
+@top           :/              aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  -> 0  <- 0
+@words         :/aux/words     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  -> 0  <- 0
+@badtoml       :/badtoml       626164746f6d6c626164746f6d6c6261  -> 1  <- 0
+@binary        :/binary        66666666666666666666666666666666  -> 0  <- 0
+@dirintent     :/dirintent     88888888888888888888888888888888  -> 0  <- 0
+@empty         :/empty         22222222222222222222222222222222  -> 0  <- 0
+@heading       :/heading       55555555555555555555555555555555  -> 0  <- 3
+@linkedintent  :/linkedintent  77777777777777777777777777777777  -> 0  <- 0
+               :/nameless      cccccccccccccccccccccccccccccccc  -> 0  <- 0
+@nointent      :/nointent      11111111111111111111111111111111  -> 0  <- 0
+@outer         :/outer         6f757465726f757465726f757465726f  -> 2  <- 0
+@question      :/question      33333333333333333333333333333333  -> 1  <- 1
+@same          :/same1         73616d6573616d6573616d6573616d65  -> 0  <- 0
+@same          :/same2         ffffffffffffffffffffffffffffffff  -> 0  <- 0
+@twin-one      :/twin1         eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  -> 0  <- 0
+@twin-two      :/twin2         eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee  -> 0  <- 0
+@unclosed      :/unclosed      44444444444444444444444444444444  -> 0  <- 0
+@uncommitted   :/uncommitted   756e636f6d6d6974746564756e636f6d  -> 0  <- 0
+
+eeeeeeee is claimed by 2 piles: :/twin1 :/twin2
+  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there
+
+@same is claimed by 2 piles: :/same1 :/same2
+  a person chose the name, so the repair is to choose again
+
+18 piles
+
+$ pile list --full --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --full --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": []
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "mount": "badtoml",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@badtoml",
+            "target": "@heading"
+          }
+        ]
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "mount": "binary",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "mount": "dirintent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "mount": "empty",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "mount": "heading",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@badtoml",
+            "source": "@badtoml",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@outer",
+            "source": "@outer",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@question",
+            "source": "@question",
+            "target": "@heading"
+          }
+        ]
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "mount": "linkedintent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "mount": "nameless",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "mount": "nointent",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "mount": "outer",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@outer",
+            "target": "@heading"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@question",
+            "source": "@outer",
+            "target": "@question"
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "mount": "question",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@question",
+            "target": "@heading"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@outer",
+            "source": "@outer",
+            "target": "@question"
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "mount": "same1",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "mount": "same2",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "mount": "twin1",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "mount": "twin2",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "mount": "unclosed",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "mount": "uncommitted",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [
+      {
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "claimants": [
+          ":/twin1",
+          ":/twin2"
+        ]
+      }
+    ],
+    "duplicate_names": [
+      {
+        "name": "same",
+        "claimants": [
+          ":/same1",
+          ":/same2"
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile list --tree
+exit 0
+@top               :/            aaaaaaaa  -> 0  <- 0
+├── @words         aux/words     bbbbbbbb  -> 0  <- 0
+├── @badtoml       badtoml       62616474  -> 1  <- 0
+├── @binary        binary        66666666  -> 0  <- 0
+├── @dirintent     dirintent     88888888  -> 0  <- 0
+├── @empty         empty         22222222  -> 0  <- 0
+├── @heading       heading       55555555  -> 0  <- 3
+├── @linkedintent  linkedintent  77777777  -> 0  <- 0
+├──                nameless      cccccccc  -> 0  <- 0
+├── @nointent      nointent      11111111  -> 0  <- 0
+├── @outer         outer         6f757465  -> 2  <- 0
+├── @question      question      33333333  -> 1  <- 1
+├── @same          same1         73616d65  -> 0  <- 0
+├── @same          same2         ffffffff  -> 0  <- 0
+├── @twin-one      twin1         eeeeeeee  -> 0  <- 0
+├── @twin-two      twin2         eeeeeeee  -> 0  <- 0
+├── @unclosed      unclosed      44444444  -> 0  <- 0
+└── @uncommitted   uncommitted   756e636f  -> 0  <- 0
+
+eeeeeeee is claimed by 2 piles: :/twin1 :/twin2
+  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there
+
+@same is claimed by 2 piles: :/same1 :/same2
+  a person chose the name, so the repair is to choose again
+
+18 piles
+
+$ pile list --tree --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --tree --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": [],
+        "piles": [
+          {
+            "name": "words",
+            "path": ":/aux/words",
+            "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "mount": "aux/words",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "badtoml",
+            "path": ":/badtoml",
+            "id": "626164746f6d6c626164746f6d6c6261",
+            "mount": "badtoml",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@heading",
+                "source": "@badtoml",
+                "target": "@heading"
+              }
+            ],
+            "piles": []
+          },
+          {
+            "name": "binary",
+            "path": ":/binary",
+            "id": "66666666666666666666666666666666",
+            "mount": "binary",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "dirintent",
+            "path": ":/dirintent",
+            "id": "88888888888888888888888888888888",
+            "mount": "dirintent",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "empty",
+            "path": ":/empty",
+            "id": "22222222222222222222222222222222",
+            "mount": "empty",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "heading",
+            "path": ":/heading",
+            "id": "55555555555555555555555555555555",
+            "mount": "heading",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@badtoml",
+                "source": "@badtoml",
+                "target": "@heading"
+              },
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@outer",
+                "source": "@outer",
+                "target": "@heading"
+              },
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@question",
+                "source": "@question",
+                "target": "@heading"
+              }
+            ],
+            "piles": []
+          },
+          {
+            "name": "linkedintent",
+            "path": ":/linkedintent",
+            "id": "77777777777777777777777777777777",
+            "mount": "linkedintent",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": null,
+            "path": ":/nameless",
+            "id": "cccccccccccccccccccccccccccccccc",
+            "mount": "nameless",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "nointent",
+            "path": ":/nointent",
+            "id": "11111111111111111111111111111111",
+            "mount": "nointent",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "outer",
+            "path": ":/outer",
+            "id": "6f757465726f757465726f757465726f",
+            "mount": "outer",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@heading",
+                "source": "@outer",
+                "target": "@heading"
+              },
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@question",
+                "source": "@outer",
+                "target": "@question"
+              }
+            ],
+            "piles": []
+          },
+          {
+            "name": "question",
+            "path": ":/question",
+            "id": "33333333333333333333333333333333",
+            "mount": "question",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@heading",
+                "source": "@question",
+                "target": "@heading"
+              },
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@outer",
+                "source": "@outer",
+                "target": "@question"
+              }
+            ],
+            "piles": []
+          },
+          {
+            "name": "same",
+            "path": ":/same1",
+            "id": "73616d6573616d6573616d6573616d65",
+            "mount": "same1",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "same",
+            "path": ":/same2",
+            "id": "ffffffffffffffffffffffffffffffff",
+            "mount": "same2",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "twin-one",
+            "path": ":/twin1",
+            "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "mount": "twin1",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "twin-two",
+            "path": ":/twin2",
+            "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "mount": "twin2",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "unclosed",
+            "path": ":/unclosed",
+            "id": "44444444444444444444444444444444",
+            "mount": "unclosed",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "uncommitted",
+            "path": ":/uncommitted",
+            "id": "756e636f6d6d6974746564756e636f6d",
+            "mount": "uncommitted",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          }
+        ]
+      }
+    ],
+    "duplicate_ids": [
+      {
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "claimants": [
+          ":/twin1",
+          ":/twin2"
+        ]
+      }
+    ],
+    "duplicate_names": [
+      {
+        "name": "same",
+        "claimants": [
+          ":/same1",
+          ":/same2"
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show :/nameless
+exit 0
+:/nameless  cccccccc  gitpile/1
+   mounted   nameless in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   8bcf646a 2026-01-02, nothing to this pile since
+
+:/nameless/.pile/intent.md
+
+A pile with no name.
+
+$ pile show :/nameless --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show :/nameless --format json",
+  "result": {
+    "name": null,
+    "path": ":/nameless",
+    "id": "cccccccccccccccccccccccccccccccc",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "nameless"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/nameless/.pile/intent.md",
+        "text": "A pile with no name.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show @outer
+exit 0
+@outer  :/outer  6f757465  gitpile/1
+   mounted   outer in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   8bcf646a 2026-01-02, nothing to this pile since
+   nodes     external:beside-a-nested-config  the beside-a-nested-config
+             external:in-a-folder  the in-a-folder
+             external:under-a-nested-pile-dir  the under-a-nested-pile-dir
+   links     -> relies-on  @heading   takes its headings from
+             -> relies-on  @question  asks
+   unread    :/outer/.pile/inner/.pile/config
+             :/outer/.pile/notes.md
+
+:/outer/.pile/intent.md
+
+The outer.
+
+Read this pile to find out about outer. Change it when outer changes.
+
+$ pile show @outer --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @outer --format json",
+  "result": {
+    "name": "outer",
+    "path": ":/outer",
+    "id": "6f757465726f757465726f757465726f",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "outer"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [
+      {
+        "reference": "external:beside-a-nested-config",
+        "type": "external",
+        "name": "beside-a-nested-config",
+        "title": "the beside-a-nested-config",
+        "at": ":/outer/.pile/inner/.pile/links.toml:3:1"
+      },
+      {
+        "reference": "external:in-a-folder",
+        "type": "external",
+        "name": "in-a-folder",
+        "title": "the in-a-folder",
+        "at": ":/outer/.pile/sub/links.toml:3:1"
+      },
+      {
+        "reference": "external:under-a-nested-pile-dir",
+        "type": "external",
+        "name": "under-a-nested-pile-dir",
+        "title": "the under-a-nested-pile-dir",
+        "at": ":/outer/.pile/in/.pile/links.toml:3:1"
+      }
+    ],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@heading",
+        "source": "@outer",
+        "target": "@heading",
+        "title": "takes its headings from",
+        "description": null,
+        "values": {},
+        "at": ":/outer/.pile/links.toml:3:1",
+        "written_in": "@outer"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@question",
+        "source": "@outer",
+        "target": "@question",
+        "title": "asks",
+        "description": null,
+        "values": {},
+        "at": ":/outer/.pile/links.toml:8:1",
+        "written_in": "@outer"
+      }
+    ],
+    "unread": [
+      ":/outer/.pile/inner/.pile/config",
+      ":/outer/.pile/notes.md"
+    ],
+    "files": [
+      {
+        "name": ":/outer/.pile/intent.md",
+        "text": "The outer.\n\nRead this pile to find out about outer. Change it when outer changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @heading",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @question",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @twin-one
+exit 0
+@twin-one  :/twin1  eeeeeeee  gitpile/1
+   mounted   twin1 in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   8bcf646a 2026-01-02, nothing to this pile since
+
+:/twin1/.pile/intent.md
+
+One twin.
+
+$ pile show @twin-one --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @twin-one --format json",
+  "result": {
+    "name": "twin-one",
+    "path": ":/twin1",
+    "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "twin1"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/twin1/.pile/intent.md",
+        "text": "One twin.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show @same
+exit 1
+--- stderr
+pile: @same is claimed by 2 piles, :/same1 :/same2, so it names neither. A person chose the name, so the repair is to choose again
+
+$ pile show @same --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show @same --format json",
+  "error": {
+    "code": "name-claimed-twice",
+    "message": "@same is claimed by 2 piles, :/same1 :/same2, so it names neither. A person chose the name, so the repair is to choose again",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile show @nointent
+exit 0
+@nointent  :/nointent  11111111  gitpile/1
+   mounted   nointent in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+
+:/nointent/.pile/intent.md is not there: nothing says why this pile exists
+
+$ pile show @nointent --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @nointent --format json",
+  "result": {
+    "name": "nointent",
+    "path": ":/nointent",
+    "id": "11111111111111111111111111111111",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "nointent"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": null,
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/nointent/.pile/intent.md",
+        "text": null
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show @badtoml
+exit 0
+@badtoml  :/badtoml  62616474  gitpile/1
+   mounted   badtoml in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   8bcf646a 2026-01-02, nothing to this pile since
+   nodes     external:counted
+   links     -> relies-on  @heading
+
+:/badtoml/.pile/intent.md
+
+The badtoml.
+
+Read this pile to find out about badtoml. Change it when badtoml changes.
+
+$ pile show @badtoml --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @badtoml --format json",
+  "result": {
+    "name": "badtoml",
+    "path": ":/badtoml",
+    "id": "626164746f6d6c626164746f6d6c6261",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "badtoml"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [
+      {
+        "reference": "external:counted",
+        "type": "external",
+        "name": "counted",
+        "title": null,
+        "at": ":/badtoml/.pile/wrong.toml:10:1"
+      }
+    ],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@heading",
+        "source": "@badtoml",
+        "target": "@heading",
+        "title": null,
+        "description": null,
+        "values": {},
+        "at": ":/badtoml/.pile/wrong.toml:26:1",
+        "written_in": "@badtoml"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/badtoml/.pile/intent.md",
+        "text": "The badtoml.\n\nRead this pile to find out about badtoml. Change it when badtoml changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @heading",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @uncommitted
+exit 0
+@uncommitted  :/uncommitted  756e636f  gitpile/1
+   mounted   uncommitted in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   not committed yet
+
+:/uncommitted/.pile/intent.md
+
+The uncommitted.
+
+Read this pile to find out about uncommitted. Change it when uncommitted changes.
+
+$ pile show @uncommitted --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @uncommitted --format json",
+  "result": {
+    "name": "uncommitted",
+    "path": ":/uncommitted",
+    "id": "756e636f6d6d6974746564756e636f6d",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "uncommitted"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": null,
+      "date": null,
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/uncommitted/.pile/intent.md",
+        "text": "The uncommitted.\n\nRead this pile to find out about uncommitted. Change it when uncommitted changes.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile which noconfig/x outer/.pile/inner/.pile/config outer/.pile/notes.md unmade/a.txt ign/inner/x dotfile/x.txt vendor/inner outer/.pile/sub/links.toml outer/.pile/in/.pile/links.toml outer/.pile/inner/.pile/links.toml noconfig/.pile/links.toml noconfig/.pile/diagrams/lost.diagram .pile/x/.pile/config .pile/x/.pile/links.toml
+exit 0
+@top  :/  aaaaaaaa  gitpile/1
+   paths     :/noconfig/x
+             :/unmade/a.txt
+             :/ign/inner/x
+             :/dotfile/x.txt
+             :/vendor/inner
+             :/noconfig/.pile/links.toml
+             :/noconfig/.pile/diagrams/lost.diagram
+             :/.pile/x/.pile/config
+             :/.pile/x/.pile/links.toml
+   intent    The whole repository.
+   whole     pile show @top
+
+@outer  :/outer  6f757465  gitpile/1
+   paths     :/outer/.pile/inner/.pile/config
+             :/outer/.pile/notes.md
+             :/outer/.pile/sub/links.toml
+             :/outer/.pile/in/.pile/links.toml
+             :/outer/.pile/inner/.pile/links.toml
+   intent    The outer.
+   links     -> @heading, @question
+   whole     pile show @outer
+
+$ pile which noconfig/x outer/.pile/inner/.pile/config outer/.pile/notes.md unmade/a.txt ign/inner/x dotfile/x.txt vendor/inner outer/.pile/sub/links.toml outer/.pile/in/.pile/links.toml outer/.pile/inner/.pile/links.toml noconfig/.pile/links.toml noconfig/.pile/diagrams/lost.diagram .pile/x/.pile/config .pile/x/.pile/links.toml --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile which noconfig/x outer/.pile/inner/.pile/config outer/.pile/notes.md unmade/a.txt ign/inner/x dotfile/x.txt vendor/inner outer/.pile/sub/links.toml outer/.pile/in/.pile/links.toml outer/.pile/inner/.pile/links.toml noconfig/.pile/links.toml noconfig/.pile/diagrams/lost.diagram .pile/x/.pile/config .pile/x/.pile/links.toml --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/noconfig/x",
+          ":/unmade/a.txt",
+          ":/ign/inner/x",
+          ":/dotfile/x.txt",
+          ":/vendor/inner",
+          ":/noconfig/.pile/links.toml",
+          ":/noconfig/.pile/diagrams/lost.diagram",
+          ":/.pile/x/.pile/config",
+          ":/.pile/x/.pile/links.toml"
+        ],
+        "intent": "The whole repository.",
+        "links": [],
+        "whole": "pile show @top"
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/outer/.pile/inner/.pile/config",
+          ":/outer/.pile/notes.md",
+          ":/outer/.pile/sub/links.toml",
+          ":/outer/.pile/in/.pile/links.toml",
+          ":/outer/.pile/inner/.pile/links.toml"
+        ],
+        "intent": "The outer.",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@heading",
+            "source": "@outer",
+            "target": "@heading"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@question",
+            "source": "@outer",
+            "target": "@question"
+          }
+        ],
+        "whole": "pile show @outer"
+      }
+    ],
+    "in_no_pile": []
+  },
+  "next": []
+}
+
+$ pile files @top
+exit 0
+@top  :/  aaaaaaaa
+
+   lines   bytes  path
+       1       5  :/.gitignore
+       4      76  :/.pile/config
+       2      39  :/.pile/diagrams/broken.diagram
+      18     523  :/.pile/diagrams/hinted.diagram
+      14     411  :/.pile/diagrams/misses.diagram
+       7     311  :/.pile/diagrams/named.diagram
+       7     283  :/.pile/diagrams/stray.diagram
+       1      22  :/.pile/intent.md
+      11     146  :/.pile/nodes.toml
+       3      65  :/.pile/x/.pile/config
+       6     106  :/.pile/x/.pile/links.toml
+       1      24  :/dotfile/.pile
+       1       2  :/dotfile/x.txt
+      18     523  :/noconfig/.pile/diagrams/lost.diagram
+       1      23  :/noconfig/.pile/intent.md
+       6     104  :/noconfig/.pile/links.toml
+       -       -  :/vendor/inner
+
+17 files, 101 lines, 2663 bytes
+not counted, being piles of their own: pile files @words, pile files @badtoml, pile files @binary, pile files @dirintent, pile files @empty, pile files @heading, pile files @linkedintent, pile files :/nameless, pile files @nointent, pile files @outer, pile files @question, pile files @same, pile files @same, pile files @twin-one, pile files @twin-two, pile files @unclosed, pile files @uncommitted
+
+$ pile files @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "files": [
+      {
+        "path": ":/.gitignore",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/broken.diagram",
+        "lines": 2,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/hinted.diagram",
+        "lines": 18,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/misses.diagram",
+        "lines": 14,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/named.diagram",
+        "lines": 7,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/stray.diagram",
+        "lines": 7,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/intent.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/nodes.toml",
+        "lines": 11,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/x/.pile/config",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/x/.pile/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/dotfile/.pile",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/dotfile/x.txt",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/noconfig/.pile/diagrams/lost.diagram",
+        "lines": 18,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/noconfig/.pile/intent.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/noconfig/.pile/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/vendor/inner",
+        "lines": null,
+        "bytes": null
+      }
+    ],
+    "total": {
+      "files": 17,
+      "lines": 101,
+      "bytes": "<bytes>"
+    },
+    "not_counted": [
+      {
+        "name": "words",
+        "path": ":/aux/words"
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml"
+      },
+      {
+        "name": "binary",
+        "path": ":/binary"
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent"
+      },
+      {
+        "name": "empty",
+        "path": ":/empty"
+      },
+      {
+        "name": "heading",
+        "path": ":/heading"
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent"
+      },
+      {
+        "name": null,
+        "path": ":/nameless"
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent"
+      },
+      {
+        "name": "outer",
+        "path": ":/outer"
+      },
+      {
+        "name": "question",
+        "path": ":/question"
+      },
+      {
+        "name": "same",
+        "path": ":/same1"
+      },
+      {
+        "name": "same",
+        "path": ":/same2"
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1"
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2"
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed"
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile files @words",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @badtoml",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @binary",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @dirintent",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @empty",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @heading",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @linkedintent",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files :/nameless",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @nointent",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @outer",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @question",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @same",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @same",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @twin-one",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @twin-two",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @unclosed",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @uncommitted",
+      "why": "a pile of its own"
+    }
+  ]
+}
+
+$ pile files @outer
+exit 0
+@outer  :/outer  6f757465
+
+   lines   bytes  path
+       4      78  :/outer/.pile/config
+       6     122  :/outer/.pile/in/.pile/links.toml
+       3      65  :/outer/.pile/inner/.pile/config
+       6     120  :/outer/.pile/inner/.pile/links.toml
+       3      82  :/outer/.pile/intent.md
+      11     172  :/outer/.pile/links.toml
+       1      25  :/outer/.pile/notes.md
+       6      98  :/outer/.pile/sub/links.toml
+
+8 files, 40 lines, 762 bytes
+
+$ pile files @outer --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @outer --format json",
+  "result": {
+    "name": "outer",
+    "path": ":/outer",
+    "id": "6f757465726f757465726f757465726f",
+    "files": [
+      {
+        "path": ":/outer/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/in/.pile/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/inner/.pile/config",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/inner/.pile/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/intent.md",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/links.toml",
+        "lines": 11,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/notes.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/outer/.pile/sub/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 8,
+      "lines": 40,
+      "bytes": "<bytes>"
+    },
+    "not_counted": []
+  },
+  "next": []
+}
+
+$ pile status
+exit 0
+@top  :/  aaaaaaaa
+   D  :/unmade/.pile/config
+   D  :/unmade/.pile/intent.md
+
+@words  :/aux/words  bbbbbbbb
+   (unchanged)
+
+@badtoml  :/badtoml  62616474
+   (unchanged)
+
+@binary  :/binary  66666666
+   (unchanged)
+
+@dirintent  :/dirintent  88888888
+   (unchanged)
+
+@empty  :/empty  22222222
+   (unchanged)
+
+@heading  :/heading  55555555
+   (unchanged)
+
+@linkedintent  :/linkedintent  77777777
+   (unchanged)
+
+:/nameless  cccccccc
+   (unchanged)
+
+@nointent  :/nointent  11111111
+   (unchanged)
+
+@outer  :/outer  6f757465
+   (unchanged)
+
+@question  :/question  33333333
+   (unchanged)
+
+@same  :/same1  73616d65
+   (unchanged)
+
+@same  :/same2  ffffffff
+   (unchanged)
+
+@twin-one  :/twin1  eeeeeeee
+   (unchanged)
+
+@twin-two  :/twin2  eeeeeeee
+   (unchanged)
+
+@unclosed  :/unclosed  44444444
+   (unchanged)
+
+@uncommitted  :/uncommitted  756e636f
+   ?  :/uncommitted/.pile/config
+   ?  :/uncommitted/.pile/intent.md
+
+18 piles, 2 changed, 4 paths
+
+$ pile status --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 2,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "D",
+            "path": ":/unmade/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "D",
+            "path": ":/unmade/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "changed": 0,
+        "untracked": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "?",
+            "path": ":/uncommitted/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/uncommitted/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 18,
+      "changed": 2,
+      "paths": 4,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile status --all
+exit 0
+@top  :/  aaaaaaaa
+   D  :/unmade/.pile/config
+   D  :/unmade/.pile/intent.md
+
+@words  :/aux/words  bbbbbbbb
+   (unchanged)
+
+@badtoml  :/badtoml  62616474
+   (unchanged)
+
+@binary  :/binary  66666666
+   (unchanged)
+
+@dirintent  :/dirintent  88888888
+   (unchanged)
+
+@empty  :/empty  22222222
+   (unchanged)
+
+@heading  :/heading  55555555
+   (unchanged)
+
+@linkedintent  :/linkedintent  77777777
+   (unchanged)
+
+:/nameless  cccccccc
+   (unchanged)
+
+@nointent  :/nointent  11111111
+   (unchanged)
+
+@outer  :/outer  6f757465
+   (unchanged)
+
+@question  :/question  33333333
+   (unchanged)
+
+@same  :/same1  73616d65
+   (unchanged)
+
+@same  :/same2  ffffffff
+   (unchanged)
+
+@twin-one  :/twin1  eeeeeeee
+   (unchanged)
+
+@twin-two  :/twin2  eeeeeeee
+   (unchanged)
+
+@unclosed  :/unclosed  44444444
+   (unchanged)
+
+@uncommitted  :/uncommitted  756e636f
+   ?  :/uncommitted/.pile/config
+   ?  :/uncommitted/.pile/intent.md
+
+18 piles, 2 changed, 4 paths
+
+$ pile status --all --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --all --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 2,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "D",
+            "path": ":/unmade/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "D",
+            "path": ":/unmade/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "uncommitted",
+        "path": ":/uncommitted",
+        "id": "756e636f6d6d6974746564756e636f6d",
+        "changed": 0,
+        "untracked": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "?",
+            "path": ":/uncommitted/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/uncommitted/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 18,
+      "changed": 2,
+      "paths": 4,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD~1 HEAD
+exit 0
+from  2dcbb769  HEAD~1
+to    8bcf646a  HEAD
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.  (intent rewritten)  (declarations rewritten)
+   A  :/.gitignore
+   A  :/.pile/config
+   A  :/.pile/diagrams/broken.diagram
+   A  :/.pile/diagrams/hinted.diagram
+   A  :/.pile/diagrams/misses.diagram
+   A  :/.pile/diagrams/named.diagram
+   A  :/.pile/diagrams/stray.diagram
+   A  :/.pile/intent.md
+   A  :/.pile/nodes.toml
+   A  :/.pile/x/.pile/config
+   A  :/.pile/x/.pile/links.toml
+   A  :/dotfile/.pile
+   A  :/dotfile/x.txt
+   A  :/noconfig/.pile/diagrams/lost.diagram
+   A  :/noconfig/.pile/intent.md
+   A  :/noconfig/.pile/links.toml
+   A  :/vendor/inner
+
+@words  :/aux/words  bbbbbbbb
+   intent    The words this repository uses.  (intent rewritten)  (declarations rewritten)
+   A  :/aux/words/.pile/config
+   A  :/aux/words/.pile/intent.md
+   A  :/aux/words/.pile/types.toml
+
+@badtoml  :/badtoml  62616474
+   intent    The badtoml.  (intent rewritten)  (declarations rewritten)
+   A  :/badtoml/.pile/config
+   A  :/badtoml/.pile/intent.md
+   A  :/badtoml/.pile/links.toml
+   A  :/badtoml/.pile/more.toml
+   A  :/badtoml/.pile/types.toml
+   A  :/badtoml/.pile/unversioned.toml
+   A  :/badtoml/.pile/wrong.toml
+
+@binary  :/binary  66666666
+   intent    ��  (intent rewritten)
+   A  :/binary/.pile/config
+   A  :/binary/.pile/intent.md
+
+@dirintent  :/dirintent  88888888
+   intent    (no headline)
+   A  :/dirintent/.pile/config
+   A  :/dirintent/.pile/intent.md/text.md
+
+@empty  :/empty  22222222
+   intent    (no headline)  (intent rewritten)
+   A  :/empty/.pile/config
+   A  :/empty/.pile/intent.md
+
+@heading  :/heading  55555555
+   intent    The heading pile.  (intent rewritten)  (declarations rewritten)
+   A  :/heading/.pile/config
+   A  :/heading/.pile/intent.md
+   A  :/heading/.pile/nodes.toml
+
+@linkedintent  :/linkedintent  77777777
+   intent    (no headline)  (intent rewritten)
+   A  :/linkedintent/.pile/config
+   A  :/linkedintent/.pile/intent.md
+
+:/nameless  cccccccc
+   intent    A pile with no name.  (intent rewritten)  (declarations rewritten)
+   A  :/nameless/.pile/config
+   A  :/nameless/.pile/intent.md
+   A  :/nameless/.pile/linked.toml
+
+@nointent  :/nointent  11111111
+   intent    (no headline)
+   A  :/nointent/.pile/config
+
+@outer  :/outer  6f757465
+   intent    The outer.  (intent rewritten)  (declarations rewritten)
+   A  :/outer/.pile/config
+   A  :/outer/.pile/in/.pile/links.toml
+   A  :/outer/.pile/inner/.pile/config
+   A  :/outer/.pile/inner/.pile/links.toml
+   A  :/outer/.pile/intent.md
+   A  :/outer/.pile/links.toml
+   A  :/outer/.pile/notes.md
+   A  :/outer/.pile/sub/links.toml
+
+@question  :/question  33333333
+   intent    (no headline)  (intent rewritten)  (declarations rewritten)
+   A  :/question/.pile/config
+   A  :/question/.pile/intent.md
+   A  :/question/.pile/links.toml
+
+@same  :/same1  73616d65
+   intent    The same.  (intent rewritten)
+   A  :/same1/.pile/config
+   A  :/same1/.pile/intent.md
+
+@same  :/same2  ffffffff
+   intent    The same name again.  (intent rewritten)
+   A  :/same2/.pile/config
+   A  :/same2/.pile/intent.md
+
+@twin-one  :/twin1  eeeeeeee
+   intent    One twin.  (intent rewritten)
+   A  :/twin1/.pile/config
+   A  :/twin1/.pile/intent.md
+
+@twin-two  :/twin2  eeeeeeee
+   intent    The other twin.  (intent rewritten)
+   A  :/twin2/.pile/config
+   A  :/twin2/.pile/intent.md
+
+@unclosed  :/unclosed  44444444
+   intent    The unclosed.  (intent rewritten)
+   A  :/unclosed/.pile/config
+   A  :/unclosed/.pile/intent.md
+
+@unmade  :/unmade  756e6d61
+   intent    The unmade.  (intent rewritten)
+   A  :/unmade/.pile/config
+   A  :/unmade/.pile/intent.md
+
+18 of 18 piles changed, 65 paths
+
+$ pile gitdiff HEAD~1 HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff 'HEAD~1' HEAD --format json",
+  "result": {
+    "from": {
+      "name": "HEAD~1",
+      "revision": "2dcbb769cce1aaa91ab2a2750b4c7046e1eee633"
+    },
+    "merge_base": null,
+    "to": {
+      "name": "HEAD",
+      "revision": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26"
+    },
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 17,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/.gitignore",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/broken.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/hinted.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/misses.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/named.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/stray.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/x/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/x/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/dotfile/.pile",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/dotfile/x.txt",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/noconfig/.pile/diagrams/lost.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/noconfig/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/noconfig/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/vendor/inner",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "headline": "The words this repository uses.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/types.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "id": "626164746f6d6c626164746f6d6c6261",
+        "headline": "The badtoml.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 7,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/more.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/types.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/unversioned.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/badtoml/.pile/wrong.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "id": "66666666666666666666666666666666",
+        "headline": "��",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/binary/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/binary/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "id": "88888888888888888888888888888888",
+        "headline": "",
+        "intent_changed": false,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/dirintent/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/dirintent/.pile/intent.md/text.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "id": "22222222222222222222222222222222",
+        "headline": "",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/empty/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/empty/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "id": "55555555555555555555555555555555",
+        "headline": "The heading pile.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/heading/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/heading/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/heading/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "id": "77777777777777777777777777777777",
+        "headline": "",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/linkedintent/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/linkedintent/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "headline": "A pile with no name.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/nameless/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/nameless/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/nameless/.pile/linked.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "id": "11111111111111111111111111111111",
+        "headline": "",
+        "intent_changed": false,
+        "declarations_changed": false,
+        "changed": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/nointent/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "outer",
+        "path": ":/outer",
+        "id": "6f757465726f757465726f757465726f",
+        "headline": "The outer.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 8,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/outer/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/in/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/inner/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/inner/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/notes.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/outer/.pile/sub/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "id": "33333333333333333333333333333333",
+        "headline": "",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/question/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/question/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/question/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "id": "73616d6573616d6573616d6573616d65",
+        "headline": "The same.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/same1/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/same1/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "headline": "The same name again.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/same2/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/same2/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "headline": "One twin.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/twin1/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/twin1/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "headline": "The other twin.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/twin2/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/twin2/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "id": "44444444444444444444444444444444",
+        "headline": "The unclosed.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/unclosed/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/unclosed/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "unmade",
+        "path": ":/unmade",
+        "id": "756e6d616465756e6d616465756e6d61",
+        "headline": "The unmade.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/unmade/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/unmade/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 18,
+      "changed": 18,
+      "unchanged": 0,
+      "paths": 65,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile log @outer
+exit 0
+@outer  :/outer  6f757465   1 commit to it
+
+8bcf646a  2026-01-02  declare the piles
+          also   @top :/  @words :/aux/words  @badtoml :/badtoml  @binary :/binary  @dirintent :/dirintent  @empty :/empty  @heading :/heading  @linkedintent :/linkedintent  :/nameless  @nointent :/nointent  @question :/question  @same :/same1  @same :/same2  @twin-one :/twin1  @twin-two :/twin2  @unclosed :/unclosed
+          intent written here
+
+1 commit, 0 to this pile alone; also :/ 1, :/aux/words 1, :/badtoml 1, :/binary 1, :/dirintent 1, :/empty 1, :/heading 1, :/linkedintent 1, :/nameless 1, :/nointent 1, :/question 1, :/same1 1, :/same2 1, :/twin1 1, :/twin2 1, :/unclosed 1
+by pile test 1
+
+$ pile log @outer --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log @outer --format json",
+  "result": {
+    "name": "outer",
+    "path": ":/outer",
+    "id": "6f757465726f757465726f757465726f",
+    "total": 1,
+    "commits": [
+      {
+        "commit": "8bcf646a20ea60ad69fc1cdbe5480f1a085f3c26",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "top",
+            "path": ":/"
+          },
+          {
+            "name": "words",
+            "path": ":/aux/words"
+          },
+          {
+            "name": "badtoml",
+            "path": ":/badtoml"
+          },
+          {
+            "name": "binary",
+            "path": ":/binary"
+          },
+          {
+            "name": "dirintent",
+            "path": ":/dirintent"
+          },
+          {
+            "name": "empty",
+            "path": ":/empty"
+          },
+          {
+            "name": "heading",
+            "path": ":/heading"
+          },
+          {
+            "name": "linkedintent",
+            "path": ":/linkedintent"
+          },
+          {
+            "name": null,
+            "path": ":/nameless"
+          },
+          {
+            "name": "nointent",
+            "path": ":/nointent"
+          },
+          {
+            "name": "question",
+            "path": ":/question"
+          },
+          {
+            "name": "same",
+            "path": ":/same1"
+          },
+          {
+            "name": "same",
+            "path": ":/same2"
+          },
+          {
+            "name": "twin-one",
+            "path": ":/twin1"
+          },
+          {
+            "name": "twin-two",
+            "path": ":/twin2"
+          },
+          {
+            "name": "unclosed",
+            "path": ":/unclosed"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 0,
+    "together": [
+      {
+        "name": "top",
+        "path": ":/",
+        "count": 1
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "count": 1
+      },
+      {
+        "name": "badtoml",
+        "path": ":/badtoml",
+        "count": 1
+      },
+      {
+        "name": "binary",
+        "path": ":/binary",
+        "count": 1
+      },
+      {
+        "name": "dirintent",
+        "path": ":/dirintent",
+        "count": 1
+      },
+      {
+        "name": "empty",
+        "path": ":/empty",
+        "count": 1
+      },
+      {
+        "name": "heading",
+        "path": ":/heading",
+        "count": 1
+      },
+      {
+        "name": "linkedintent",
+        "path": ":/linkedintent",
+        "count": 1
+      },
+      {
+        "name": null,
+        "path": ":/nameless",
+        "count": 1
+      },
+      {
+        "name": "nointent",
+        "path": ":/nointent",
+        "count": 1
+      },
+      {
+        "name": "question",
+        "path": ":/question",
+        "count": 1
+      },
+      {
+        "name": "same",
+        "path": ":/same1",
+        "count": 1
+      },
+      {
+        "name": "same",
+        "path": ":/same2",
+        "count": 1
+      },
+      {
+        "name": "twin-one",
+        "path": ":/twin1",
+        "count": 1
+      },
+      {
+        "name": "twin-two",
+        "path": ":/twin2",
+        "count": 1
+      },
+      {
+        "name": "unclosed",
+        "path": ":/unclosed",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 1
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile query ?- edge(E, Source, T, Target).
+exit 0
+?- edge(E, Source, T, Target).
+   E                             Source     T          Target
+   @badtoml relies-on @heading   @badtoml   relies-on  @heading
+   @outer relies-on @heading     @outer     relies-on  @heading
+   @outer relies-on @question    @outer     relies-on  @question
+   @question relies-on @heading  @question  relies-on  @heading
+   4 rows
+
+$ pile query ?- edge(E, Source, T, Target). --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile query '?- edge(E, Source, T, Target).' --format json",
+  "result": {
+    "answers": [
+      {
+        "query": "?- edge(E, Source, T, Target).",
+        "columns": [
+          "E",
+          "Source",
+          "T",
+          "Target"
+        ],
+        "rows": [
+          [
+            "@badtoml relies-on @heading",
+            "@badtoml",
+            "relies-on",
+            "@heading"
+          ],
+          [
+            "@outer relies-on @heading",
+            "@outer",
+            "relies-on",
+            "@heading"
+          ],
+          [
+            "@outer relies-on @question",
+            "@outer",
+            "relies-on",
+            "@question"
+          ],
+          [
+            "@question relies-on @heading",
+            "@question",
+            "relies-on",
+            "@heading"
+          ]
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile query ?- node(N, external, P).
+exit 0
+?- node(N, external, P).
+   N                                 P
+   external:beside-a-nested-config   @outer
+   external:counted                  @badtoml
+   external:git                      @top
+   external:in-a-folder              @outer
+   external:in-the-root-dir          @top
+   external:under-a-nested-pile-dir  @outer
+   6 rows
+
+$ pile query ?- node(N, external, P). --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile query '?- node(N, external, P).' --format json",
+  "result": {
+    "answers": [
+      {
+        "query": "?- node(N, external, P).",
+        "columns": [
+          "N",
+          "P"
+        ],
+        "rows": [
+          [
+            "external:beside-a-nested-config",
+            "@outer"
+          ],
+          [
+            "external:counted",
+            "@badtoml"
+          ],
+          [
+            "external:git",
+            "@top"
+          ],
+          [
+            "external:in-a-folder",
+            "@outer"
+          ],
+          [
+            "external:in-the-root-dir",
+            "@top"
+          ],
+          [
+            "external:under-a-nested-pile-dir",
+            "@outer"
+          ]
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile diagram list
+exit 0
+broken  :/.pile/diagrams/broken.diagram
+   pile      @top  :/  aaaaaaaa
+
+hinted  :/.pile/diagrams/hinted.diagram
+   pile      @top  :/  aaaaaaaa
+
+misses  :/.pile/diagrams/misses.diagram
+   pile      @top  :/  aaaaaaaa
+
+named  :/.pile/diagrams/named.diagram
+   pile      @top  :/  aaaaaaaa
+
+stray  :/.pile/diagrams/stray.diagram
+   pile      @top  :/  aaaaaaaa
+
+lost  :/noconfig/.pile/diagrams/lost.diagram
+
+6 diagrams
+
+$ pile diagram list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "broken",
+        "handle": "broken",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/broken.diagram"
+      },
+      {
+        "name": "hinted",
+        "handle": "hinted",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/hinted.diagram"
+      },
+      {
+        "name": "misses",
+        "handle": "misses",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/misses.diagram"
+      },
+      {
+        "name": "named",
+        "handle": "named",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/named.diagram"
+      },
+      {
+        "name": "stray",
+        "handle": "stray",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/stray.diagram"
+      },
+      {
+        "name": "lost",
+        "handle": "lost",
+        "pile": null,
+        "path": ":/noconfig/.pile/diagrams/lost.diagram"
+      }
+    ],
+    "total": {
+      "diagrams": 6
+    }
+  },
+  "next": []
+}
+
+$ pile diagram render -o out/lost.html lost
+exit 0
+lost  :/noconfig/.pile/diagrams/lost.diagram
+   as        html
+   wrote     out/lost.html (<bytes> bytes)
+   size      680 × 232
+
+$ pile diagram render -o out/lost.html lost --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render -o out/lost.html lost --format json",
+  "result": {
+    "diagram": "lost",
+    "pile": null,
+    "path": ":/noconfig/.pile/diagrams/lost.diagram",
+    "as": "html",
+    "out": "out/lost.html",
+    "bytes": "<bytes>",
+    "width": 680,
+    "height": 232,
+    "duration_ms": null
+  },
+  "next": []
+}
+
+$ pile diagram render -o out/named.html named
+exit 1
+--- stderr
+pile: :/.pile/diagrams/named.diagram is not drawn: the pile with this id is named outer, and the box is named outs (2 problems)
+  pile doctor --diagrams  says what is wrong with each diagram, and what fixes it
+
+$ pile diagram render -o out/named.html named --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile diagram render -o out/named.html named --format json",
+  "error": {
+    "code": "diagram-invalid",
+    "message": ":/.pile/diagrams/named.diagram is not drawn: the pile with this id is named outer, and the box is named outs (2 problems)",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile doctor --diagrams",
+      "why": "says what is wrong with each diagram, and what fixes it"
+    }
+  ]
+}
+
+$ pile diagram render -o out/misses.html misses
+exit 0
+misses  :/.pile/diagrams/misses.diagram
+   pile      @top  :/  aaaaaaaa
+   as        html
+   wrote     out/misses.html (<bytes> bytes)
+   size      320 × 156
+
+$ pile diagram render -o out/misses.html misses --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render -o out/misses.html misses --format json",
+  "result": {
+    "diagram": "misses",
+    "pile": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "path": ":/.pile/diagrams/misses.diagram",
+    "as": "html",
+    "out": "out/misses.html",
+    "bytes": "<bytes>",
+    "width": 320,
+    "height": 156,
+    "duration_ms": null
+  },
+  "next": []
+}
+

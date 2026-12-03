@@ -1,0 +1,4905 @@
+$ pile doctor
+exit 0
+@top  :/  aaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   note      :/.pile/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@words  :/aux/words  bbbbbbbb  auxiliary-gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The words this repository uses.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The posts.
+   ok        nothing to report
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+@tools  :/tools  746f6f6c  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The tools.
+   note      :/tools/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/tools/.pile to carry the pile to a clone
+
+6 piles, nothing wrong: 2 notes
+
+$ pile doctor --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The words this repository uses.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The tools.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/tools/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/tools/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "declaring_none": 0,
+      "needing_attention": 0,
+      "problems": 0,
+      "warnings": 0,
+      "notes": 2
+    }
+  },
+  "next": []
+}
+
+$ pile doctor --full
+exit 0
+@top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   note      :/.pile/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@words  :/aux/words  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  auxiliary-gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The words this repository uses.
+   ok        nothing to report
+
+@posts  :/services/posts  706f737473706f737473706f73747370  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The posts.
+   ok        nothing to report
+
+@db  :/services/posts/store  dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f737473706f737473706f73747370
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172656473686172656473686172  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+@tools  :/tools  746f6f6c73746f6f6c73746f6f6c7374  gitpile/1
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The tools.
+   note      :/tools/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/tools/.pile to carry the pile to a clone
+
+6 piles, nothing wrong: 2 notes
+
+$ pile doctor --full --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --full --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The words this repository uses.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The tools.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/tools/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/tools/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "declaring_none": 0,
+      "needing_attention": 0,
+      "problems": 0,
+      "warnings": 0,
+      "notes": 2
+    }
+  },
+  "next": []
+}
+
+$ pile doctor --diagrams
+exit 0
+services  :/.pile/diagrams/services.diagram
+   pile      @top  :/  aaaaaaaa
+   ok        nothing to report
+
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+   ok        nothing to report
+
+2 diagrams, nothing wrong
+
+$ pile doctor --diagrams --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --diagrams --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "path": ":/.pile/diagrams/services.diagram",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "problems": [],
+        "notes": []
+      },
+      {
+        "name": "kept",
+        "path": ":/services/posts/.pile/diagrams/kept.diagram",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "problems": [],
+        "notes": []
+      }
+    ],
+    "total": {
+      "diagrams": 2,
+      "needing_attention": 0,
+      "problems": 0,
+      "notes": 0
+    }
+  },
+  "next": []
+}
+
+$ pile list
+exit 0
+@top     :/                      aaaaaaaa  -> 0  <- 0
+@words   :/aux/words             bbbbbbbb  -> 0  <- 0
+@posts   :/services/posts        706f7374  -> 3  <- 0
+@db      :/services/posts/store  dbdbdbdb  -> 1  <- 1
+@shared  :/shared                73686172  -> 1  <- 1
+@tools   :/tools                 746f6f6c  -> 0  <- 0
+
+6 piles
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": [
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@posts",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@shared",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "mount": "services/posts",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@posts",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store",
+        "mounted_in": "@posts",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "mount": "shared",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@shared",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "mount": "tools",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile list --full
+exit 0
+@top     :/                      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  -> 0  <- 0
+@words   :/aux/words             bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  -> 0  <- 0
+@posts   :/services/posts        706f737473706f737473706f73747370  -> 3  <- 0
+@db      :/services/posts/store  dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb  -> 1  <- 1
+@shared  :/shared                73686172656473686172656473686172  -> 1  <- 1
+@tools   :/tools                 746f6f6c73746f6f6c73746f6f6c7374  -> 0  <- 0
+
+6 piles
+
+$ pile list --full --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --full --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": [
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@posts",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@shared",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "mount": "services/posts",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@posts",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store",
+        "mounted_in": "@posts",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "mount": "shared",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@shared",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "mount": "tools",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile list --tree
+exit 0
+@top         :/              aaaaaaaa  -> 0  <- 0
+├── @words   aux/words       bbbbbbbb  -> 0  <- 0
+├── @posts   services/posts  706f7374  -> 3  <- 0
+│   └── @db  store           dbdbdbdb  -> 1  <- 1
+├── @shared  shared          73686172  -> 1  <- 1
+└── @tools   tools           746f6f6c  -> 0  <- 0
+
+6 piles
+
+$ pile list --tree --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --tree --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": [
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@posts",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@shared",
+            "target": "external:git"
+          }
+        ],
+        "piles": [
+          {
+            "name": "words",
+            "path": ":/aux/words",
+            "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "mount": "aux/words",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          },
+          {
+            "name": "posts",
+            "path": ":/services/posts",
+            "id": "706f737473706f737473706f73747370",
+            "mount": "services/posts",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@db",
+                "source": "@posts",
+                "target": "@db"
+              },
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@shared",
+                "source": "@posts",
+                "target": "@shared"
+              },
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "external:git",
+                "source": "@posts",
+                "target": "external:git"
+              }
+            ],
+            "piles": [
+              {
+                "name": "db",
+                "path": ":/services/posts/store",
+                "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+                "mount": "store",
+                "mounted_in": "@posts",
+                "links": [
+                  {
+                    "direction": "to",
+                    "type": "relies-on",
+                    "other": "external:git",
+                    "source": "@db",
+                    "target": "external:git"
+                  },
+                  {
+                    "direction": "from",
+                    "type": "relies-on",
+                    "other": "@posts",
+                    "source": "@posts",
+                    "target": "@db"
+                  }
+                ],
+                "piles": []
+              }
+            ]
+          },
+          {
+            "name": "shared",
+            "path": ":/shared",
+            "id": "73686172656473686172656473686172",
+            "mount": "shared",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "external:git",
+                "source": "@shared",
+                "target": "external:git"
+              },
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@posts",
+                "source": "@posts",
+                "target": "@shared"
+              }
+            ],
+            "piles": []
+          },
+          {
+            "name": "tools",
+            "path": ":/tools",
+            "id": "746f6f6c73746f6f6c73746f6f6c7374",
+            "mount": "tools",
+            "mounted_in": "@top",
+            "links": [],
+            "piles": []
+          }
+        ]
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile show @top
+exit 0
+@top  :/  aaaaaaaa  gitpile/1
+   children  @words   aux/words       bbbbbbbb
+             @posts   services/posts  706f7374
+             @shared  shared          73686172
+             @tools   tools           746f6f6c
+   written   ad51beba 2026-01-02, nothing to this pile since
+   nodes     external:git  git, 2.40 or later
+   links     -- relies-on  @posts -> external:git   shells out to  (written in @posts)
+             -- relies-on  @db -> external:git      is versioned by  (written in @db)
+             -- relies-on  @shared -> external:git  is versioned by  (written in @shared)
+   unread    :/.pile/diagrams/services.diagram
+             :/.pile/notes.md
+
+:/.pile/intent.md
+
+The whole repository.
+
+$ pile show @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": null,
+    "parent": null,
+    "children": [
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words"
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "mount": "services/posts"
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "mount": "shared"
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "mount": "tools"
+      }
+    ],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [
+      {
+        "reference": "external:git",
+        "type": "external",
+        "name": "git",
+        "title": "git, 2.40 or later",
+        "at": ":/.pile/nodes.toml:3:1"
+      }
+    ],
+    "links": [
+      {
+        "direction": "between",
+        "type": "relies-on",
+        "other": null,
+        "source": "@posts",
+        "target": "external:git",
+        "title": "shells out to",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:13:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "between",
+        "type": "relies-on",
+        "other": null,
+        "source": "@db",
+        "target": "external:git",
+        "title": "is versioned by",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/store/.pile/links.toml:3:1",
+        "written_in": "@db"
+      },
+      {
+        "direction": "between",
+        "type": "relies-on",
+        "other": null,
+        "source": "@shared",
+        "target": "external:git",
+        "title": "is versioned by",
+        "description": null,
+        "values": {},
+        "at": ":/shared/.pile/links.toml:3:1",
+        "written_in": "@shared"
+      }
+    ],
+    "unread": [
+      ":/.pile/diagrams/services.diagram",
+      ":/.pile/notes.md"
+    ],
+    "files": [
+      {
+        "name": ":/.pile/intent.md",
+        "text": "The whole repository.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @words
+exit 0
+@words  :/aux/words  bbbbbbbb  auxiliary-gitpile/1
+   mounted   aux/words in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   ad51beba 2026-01-02, nothing to this pile since
+   types     node external   something outside the repository that a pile relies on
+             edge relies-on  pile -> external,pile  one cannot work without the other
+
+:/aux/words/.pile/intent.md
+
+The words this repository uses.
+
+$ pile show @words --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @words --format json",
+  "result": {
+    "name": "words",
+    "path": ":/aux/words",
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "auxiliary-gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "aux/words"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [
+      {
+        "name": "external",
+        "edge": false,
+        "source": [],
+        "target": [],
+        "title": "something outside the repository that a pile relies on",
+        "description": null,
+        "do": null,
+        "dont": null,
+        "at": ":/aux/words/.pile/types.toml:3:1"
+      },
+      {
+        "name": "relies-on",
+        "edge": true,
+        "source": [
+          "pile"
+        ],
+        "target": [
+          "external",
+          "pile"
+        ],
+        "title": "one cannot work without the other",
+        "description": null,
+        "do": null,
+        "dont": null,
+        "at": ":/aux/words/.pile/types.toml:7:1"
+      }
+    ],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/aux/words/.pile/intent.md",
+        "text": "The words this repository uses.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show @posts
+exit 0
+@posts  :/services/posts  706f7374  gitpile/1
+   mounted   services/posts in @top
+   parent    @top  :/  aaaaaaaa
+   children  @db  store  dbdbdbdb
+   written   ad51beba 2026-01-02, nothing to this pile since
+   links     -> relies-on  @db           keeps every post in
+             -> relies-on  @shared       takes its types from
+             -> relies-on  external:git  shells out to
+   unread    :/services/posts/.pile/diagrams/kept.diagram
+
+:/services/posts/.pile/intent.md
+
+The posts.
+
+Read this pile to find out about posts. Change it when posts changes.
+
+$ pile show @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "services/posts"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store"
+      }
+    ],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@db",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:3:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@shared",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:8:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "external:git",
+        "source": "@posts",
+        "target": "external:git",
+        "title": "shells out to",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:13:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [
+      ":/services/posts/.pile/diagrams/kept.diagram"
+    ],
+    "files": [
+      {
+        "name": ":/services/posts/.pile/intent.md",
+        "text": "The posts.\n\nRead this pile to find out about posts. Change it when posts changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @db",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @shared",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @db
+exit 0
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   mounted   store in @posts
+   parent    @posts  :/services/posts  706f7374
+   children  none
+   written   ad51beba 2026-01-02, nothing to this pile since
+   links     -> relies-on  external:git  is versioned by
+             <- relies-on  @posts        keeps every post in  (written in @posts)
+
+:/services/posts/store/.pile/intent.md
+
+The db.
+
+Read this pile to find out about db. Change it when db changes.
+
+$ pile show @db --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @db --format json",
+  "result": {
+    "name": "db",
+    "path": ":/services/posts/store",
+    "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@posts",
+      "path": "store"
+    },
+    "parent": {
+      "name": "posts",
+      "path": ":/services/posts",
+      "id": "706f737473706f737473706f73747370"
+    },
+    "children": [],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "external:git",
+        "source": "@db",
+        "target": "external:git",
+        "title": "is versioned by",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/store/.pile/links.toml:3:1",
+        "written_in": "@db"
+      },
+      {
+        "direction": "from",
+        "type": "relies-on",
+        "other": "@posts",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:3:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/services/posts/store/.pile/intent.md",
+        "text": "The db.\n\nRead this pile to find out about db. Change it when db changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @posts",
+      "why": "the pile that links to this one: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @shared
+exit 0
+@shared  :/shared  73686172  gitpile/1
+   mounted   shared in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   ad51beba 2026-01-02, 1 commit to this pile since
+   links     -> relies-on  external:git  is versioned by
+             <- relies-on  @posts        takes its types from  (written in @posts)
+
+:/shared/.pile/intent.md
+
+The shared.
+
+Read this pile to find out about shared. Change it when shared changes.
+
+$ pile show @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/shared",
+    "id": "73686172656473686172656473686172",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "shared"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 1
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "external:git",
+        "source": "@shared",
+        "target": "external:git",
+        "title": "is versioned by",
+        "description": null,
+        "values": {},
+        "at": ":/shared/.pile/links.toml:3:1",
+        "written_in": "@shared"
+      },
+      {
+        "direction": "from",
+        "type": "relies-on",
+        "other": "@posts",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:8:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/shared/.pile/intent.md",
+        "text": "The shared.\n\nRead this pile to find out about shared. Change it when shared changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @posts",
+      "why": "the pile that links to this one: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @tools
+exit 0
+@tools  :/tools  746f6f6c  gitpile/1
+   mounted   tools in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   written   not committed yet
+
+:/tools/.pile/intent.md
+
+The tools.
+
+Read this pile to find out about tools. Change it when tools changes.
+
+$ pile show @tools --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @tools --format json",
+  "result": {
+    "name": "tools",
+    "path": ":/tools",
+    "id": "746f6f6c73746f6f6c73746f6f6c7374",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "tools"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": {
+      "commit": null,
+      "date": null,
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/tools/.pile/intent.md",
+        "text": "The tools.\n\nRead this pile to find out about tools. Change it when tools changes.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show --full @posts
+exit 0
+@posts  :/services/posts  706f737473706f737473706f73747370  gitpile/1
+   mounted   services/posts in @top
+   parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   children  @db  store  dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb
+   written   ad51beba 2026-01-02, nothing to this pile since
+   links     -> relies-on  @db           keeps every post in
+             -> relies-on  @shared       takes its types from
+             -> relies-on  external:git  shells out to
+   unread    :/services/posts/.pile/diagrams/kept.diagram
+
+:/services/posts/.pile/intent.md
+
+The posts.
+
+Read this pile to find out about posts. Change it when posts changes.
+
+$ pile show --full @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show --full @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "services/posts"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store"
+      }
+    ],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@db",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:3:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@shared",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:8:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "external:git",
+        "source": "@posts",
+        "target": "external:git",
+        "title": "shells out to",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:13:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [
+      ":/services/posts/.pile/diagrams/kept.diagram"
+    ],
+    "files": [
+      {
+        "name": ":/services/posts/.pile/intent.md",
+        "text": "The posts.\n\nRead this pile to find out about posts. Change it when posts changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @db",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @shared",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show --at HEAD~1 @shared
+exit 0
+@shared  :/shared  73686172  gitpile/1
+   at        HEAD~1 ad51beba
+   mounted   shared in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   links     <- relies-on  @posts  takes its types from  (written in @posts)
+
+:/shared/.pile/intent.md
+
+The shared.
+
+Read this pile to find out about shared. Change it when shared changes.
+
+$ pile show --at HEAD~1 @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show --at 'HEAD~1' @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/shared",
+    "id": "73686172656473686172656473686172",
+    "kind": "gitpile",
+    "version": 1,
+    "at": {
+      "name": "HEAD~1",
+      "revision": "ad51beba11df304b027886a18d629839ede741f9"
+    },
+    "mount": {
+      "in": "@top",
+      "path": "shared"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [],
+    "written": null,
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "from",
+        "type": "relies-on",
+        "other": "@posts",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:8:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/shared/.pile/intent.md",
+        "text": "The shared.\n\nRead this pile to find out about shared. Change it when shared changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @posts --at HEAD~1",
+      "why": "the pile that links to this one: relies-on"
+    },
+    {
+      "command": "pile show @words --at HEAD~1",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show --at HEAD @tools
+exit 1
+--- stderr
+pile: no pile is named @tools. The names in this repository are @db @posts @shared @top @words
+
+$ pile show --at HEAD @tools --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show --at HEAD @tools --format json",
+  "error": {
+    "code": "unknown-name",
+    "message": "no pile is named @tools. The names in this repository are @db @posts @shared @top @words",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile show --at HEAD~2 @posts
+exit 1
+--- stderr
+pile: no pile in <top>
+  pile init         declares the directory you are in a pile
+  pile guide adopt  brings piles to a project that declares none, step by step
+
+$ pile show --at HEAD~2 @posts --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show --at 'HEAD~2' @posts --format json",
+  "error": {
+    "code": "no-piles",
+    "message": "no pile in <top>",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
+$ (services/posts/src) pile show
+exit 0
+@posts  :/services/posts  706f7374  gitpile/1
+   mounted   services/posts in @top
+   parent    @top  :/  aaaaaaaa
+   children  @db  store  dbdbdbdb
+   written   ad51beba 2026-01-02, nothing to this pile since
+   links     -> relies-on  @db           keeps every post in
+             -> relies-on  @shared       takes its types from
+             -> relies-on  external:git  shells out to
+   unread    :/services/posts/.pile/diagrams/kept.diagram
+
+:/services/posts/.pile/intent.md
+
+The posts.
+
+Read this pile to find out about posts. Change it when posts changes.
+
+$ (services/posts/src) pile show --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "services/posts"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "children": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store"
+      }
+    ],
+    "written": {
+      "commit": "ad51beba11df304b027886a18d629839ede741f9",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@db",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:3:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@shared",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:8:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "external:git",
+        "source": "@posts",
+        "target": "external:git",
+        "title": "shells out to",
+        "description": null,
+        "values": {},
+        "at": ":/services/posts/.pile/links.toml:13:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [
+      ":/services/posts/.pile/diagrams/kept.diagram"
+    ],
+    "files": [
+      {
+        "name": ":/services/posts/.pile/intent.md",
+        "text": "The posts.\n\nRead this pile to find out about posts. Change it when posts changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @db",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @shared",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @words",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile which services/posts/src/main.rs services/posts/store/schema.sql :/services/posts/.pile/links.toml :/.pile/diagrams/services.diagram aux/words/.pile/types.toml nowhere/new.rs @db
+exit 0
+@top  :/  aaaaaaaa  gitpile/1
+   paths     :/.pile/diagrams/services.diagram
+             :/nowhere/new.rs
+   intent    The whole repository.
+   whole     pile show @top
+
+@words  :/aux/words  bbbbbbbb  auxiliary-gitpile/1
+   paths     :/aux/words/.pile/types.toml
+   intent    The words this repository uses.
+   whole     pile show @words
+
+@posts  :/services/posts  706f7374  gitpile/1
+   paths     :/services/posts/src/main.rs
+             :/services/posts/.pile/links.toml
+   intent    The posts.
+   links     -> @db, @shared, external:git
+   whole     pile show @posts
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   paths     :/services/posts/store/schema.sql
+             :/services/posts/store
+   intent    The db.
+   links     -> external:git
+             <- @posts
+   whole     pile show @db
+
+$ pile which services/posts/src/main.rs services/posts/store/schema.sql :/services/posts/.pile/links.toml :/.pile/diagrams/services.diagram aux/words/.pile/types.toml nowhere/new.rs @db --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile which services/posts/src/main.rs services/posts/store/schema.sql :/services/posts/.pile/links.toml :/.pile/diagrams/services.diagram aux/words/.pile/types.toml nowhere/new.rs @db --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/.pile/diagrams/services.diagram",
+          ":/nowhere/new.rs"
+        ],
+        "intent": "The whole repository.",
+        "links": [
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@posts",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@shared",
+            "target": "external:git"
+          }
+        ],
+        "whole": "pile show @top"
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "paths": [
+          ":/aux/words/.pile/types.toml"
+        ],
+        "intent": "The words this repository uses.",
+        "links": [],
+        "whole": "pile show @words"
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/services/posts/src/main.rs",
+          ":/services/posts/.pile/links.toml"
+        ],
+        "intent": "The posts.",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@posts",
+            "target": "external:git"
+          }
+        ],
+        "whole": "pile show @posts"
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/services/posts/store/schema.sql",
+          ":/services/posts/store"
+        ],
+        "intent": "The db.",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ],
+        "whole": "pile show @db"
+      }
+    ],
+    "in_no_pile": []
+  },
+  "next": []
+}
+
+$ pile which --path services/posts/store tools
+exit 0
+:/services/posts/store
+:/tools
+
+$ pile which --path services/posts/store tools --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile which --path services/posts/store tools --format json",
+  "result": {
+    "paths": [
+      ":/services/posts/store",
+      ":/tools"
+    ]
+  },
+  "next": []
+}
+
+$ pile files @top
+exit 0
+@top  :/  aaaaaaaa
+
+   lines   bytes  path
+       4      76  :/.pile/config
+       7     283  :/.pile/diagrams/services.diagram
+       1      22  :/.pile/intent.md
+       6      93  :/.pile/nodes.toml
+       1      30  :/.pile/notes.md
+
+5 files, 19 lines, 504 bytes
+not counted, being piles of their own: pile files @words, pile files @posts, pile files @shared, pile files @tools
+
+$ pile files @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "files": [
+      {
+        "path": ":/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/diagrams/services.diagram",
+        "lines": 7,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/intent.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/nodes.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/notes.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 5,
+      "lines": 19,
+      "bytes": "<bytes>"
+    },
+    "not_counted": [
+      {
+        "name": "words",
+        "path": ":/aux/words"
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts"
+      },
+      {
+        "name": "shared",
+        "path": ":/shared"
+      },
+      {
+        "name": "tools",
+        "path": ":/tools"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile files @words",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @posts",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @shared",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @tools",
+      "why": "a pile of its own"
+    }
+  ]
+}
+
+$ pile files @posts
+exit 0
+@posts  :/services/posts  706f7374
+
+   lines   bytes  path
+       4      78  :/services/posts/.pile/config
+       7     299  :/services/posts/.pile/diagrams/kept.diagram
+       3      82  :/services/posts/.pile/intent.md
+      16     255  :/services/posts/.pile/links.toml
+       1      20  :/services/posts/src/main.rs
+       1       7  :/services/posts/src/new.rs
+
+6 files, 32 lines, 741 bytes
+not counted, being piles of their own: pile files @db
+
+$ pile files @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "files": [
+      {
+        "path": ":/services/posts/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/.pile/diagrams/kept.diagram",
+        "lines": 7,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/.pile/intent.md",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/.pile/links.toml",
+        "lines": 16,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/src/main.rs",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/src/new.rs",
+        "lines": 1,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 6,
+      "lines": 32,
+      "bytes": "<bytes>"
+    },
+    "not_counted": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile files @db",
+      "why": "a pile of its own"
+    }
+  ]
+}
+
+$ pile files @db
+exit 0
+@db  :/services/posts/store  dbdbdbdb
+
+   lines   bytes  path
+       4      75  :/services/posts/store/.pile/config
+       3      73  :/services/posts/store/.pile/intent.md
+       6     102  :/services/posts/store/.pile/links.toml
+       1      23  :/services/posts/store/schema.sql
+
+4 files, 14 lines, 273 bytes
+
+$ pile files @db --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @db --format json",
+  "result": {
+    "name": "db",
+    "path": ":/services/posts/store",
+    "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+    "files": [
+      {
+        "path": ":/services/posts/store/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/store/.pile/intent.md",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/store/.pile/links.toml",
+        "lines": 6,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/store/schema.sql",
+        "lines": 1,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 4,
+      "lines": 14,
+      "bytes": "<bytes>"
+    },
+    "not_counted": []
+  },
+  "next": []
+}
+
+$ pile files @words
+exit 0
+@words  :/aux/words  bbbbbbbb
+
+   lines   bytes  path
+       4      88  :/aux/words/.pile/config
+       1      32  :/aux/words/.pile/intent.md
+      11     248  :/aux/words/.pile/types.toml
+
+3 files, 16 lines, 368 bytes
+
+$ pile files @words --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @words --format json",
+  "result": {
+    "name": "words",
+    "path": ":/aux/words",
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "files": [
+      {
+        "path": ":/aux/words/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/aux/words/.pile/intent.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/aux/words/.pile/types.toml",
+        "lines": 11,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 3,
+      "lines": 16,
+      "bytes": "<bytes>"
+    },
+    "not_counted": []
+  },
+  "next": []
+}
+
+$ pile status
+exit 0
+@top  :/  aaaaaaaa
+   M  :/.pile/nodes.toml
+   D  :/README.md  (left this pile, now :/shared/README.md)
+
+@words  :/aux/words  bbbbbbbb
+   (unchanged)
+
+@posts  :/services/posts  706f7374
+   M  :/services/posts/src/main.rs
+   ?  :/services/posts/src/new.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   (unchanged)
+
+@shared  :/shared  73686172
+   A  :/shared/README.md  (arrived from :/README.md)
+
+@tools  :/tools  746f6f6c
+   ?  :/tools/.pile/config
+   ?  :/tools/.pile/intent.md
+   ?  :/tools/run.sh
+
+6 piles, 4 changed, 8 paths, 2 paths crossed a boundary
+
+$ pile status --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 2,
+        "untracked": 0,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "D",
+            "path": ":/README.md",
+            "was": null,
+            "now": ":/shared/README.md",
+            "crossed": true,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "changed": 1,
+        "untracked": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/services/posts/src/new.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "changed": 1,
+        "untracked": 0,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/README.md",
+            "was": ":/README.md",
+            "now": null,
+            "crossed": true,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "changed": 0,
+        "untracked": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "?",
+            "path": ":/tools/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/tools/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/tools/run.sh",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "changed": 4,
+      "paths": 8,
+      "crossed": 2,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile status --all
+exit 0
+@top  :/  aaaaaaaa
+   M  :/.pile/nodes.toml
+   D  :/README.md  (left this pile, now :/shared/README.md)
+
+@words  :/aux/words  bbbbbbbb
+   (unchanged)
+
+@posts  :/services/posts  706f7374
+   M  :/services/posts/src/main.rs
+   ?  :/services/posts/src/new.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   (unchanged)
+
+@shared  :/shared  73686172
+   A  :/shared/README.md  (arrived from :/README.md)
+
+@tools  :/tools  746f6f6c
+   ?  :/tools/.pile/config
+   ?  :/tools/.pile/intent.md
+   ?  :/tools/run.sh
+
+6 piles, 4 changed, 8 paths, 2 paths crossed a boundary
+
+$ pile status --all --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --all --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 2,
+        "untracked": 0,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "D",
+            "path": ":/README.md",
+            "was": null,
+            "now": ":/shared/README.md",
+            "crossed": true,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "changed": 1,
+        "untracked": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/services/posts/src/new.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "changed": 1,
+        "untracked": 0,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/README.md",
+            "was": ":/README.md",
+            "now": null,
+            "crossed": true,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "changed": 0,
+        "untracked": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "?",
+            "path": ":/tools/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/tools/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/tools/run.sh",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "changed": 4,
+      "paths": 8,
+      "crossed": 2,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile status --brief
+exit 0
+@top     :/                      aaaaaaaa   2 paths changed, 1 path crossed a boundary
+@words   :/aux/words             bbbbbbbb   unchanged
+@posts   :/services/posts        706f7374   1 path changed, 1 untracked
+@db      :/services/posts/store  dbdbdbdb   unchanged
+@shared  :/shared                73686172   1 path changed, 1 path crossed a boundary
+@tools   :/tools                 746f6f6c   0 paths changed, 3 untracked
+
+$ pile status --brief --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --brief --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 2,
+        "untracked": 0,
+        "crossed": 1
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "changed": 1,
+        "untracked": 1,
+        "crossed": 0
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "changed": 1,
+        "untracked": 0,
+        "crossed": 1
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "changed": 0,
+        "untracked": 3,
+        "crossed": 0
+      }
+    ],
+    "total": {
+      "piles": 6,
+      "changed": 4,
+      "paths": 8,
+      "crossed": 2,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD~2 HEAD
+exit 0
+from  2dcbb769  HEAD~2
+to    70a9bc89  HEAD
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.  (intent rewritten)  (declarations rewritten)
+   A  :/.pile/config
+   A  :/.pile/diagrams/services.diagram
+   A  :/.pile/intent.md
+   A  :/.pile/nodes.toml
+   A  :/.pile/notes.md
+   A  :/README.md
+
+@words  :/aux/words  bbbbbbbb
+   intent    The words this repository uses.  (intent rewritten)  (declarations rewritten)
+   A  :/aux/words/.pile/config
+   A  :/aux/words/.pile/intent.md
+   A  :/aux/words/.pile/types.toml
+
+@posts  :/services/posts  706f7374
+   intent    The posts.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/.pile/config
+   A  :/services/posts/.pile/diagrams/kept.diagram
+   A  :/services/posts/.pile/intent.md
+   A  :/services/posts/.pile/links.toml
+   A  :/services/posts/src/main.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   intent    The db.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/store/.pile/config
+   A  :/services/posts/store/.pile/intent.md
+   A  :/services/posts/store/.pile/links.toml
+   A  :/services/posts/store/schema.sql
+
+@shared  :/shared  73686172
+   intent    The shared.  (intent rewritten)  (declarations rewritten)
+   A  :/shared/.pile/config
+   A  :/shared/.pile/intent.md
+   A  :/shared/.pile/links.toml
+   A  :/shared/types.rs
+
+5 of 5 piles changed, 22 paths
+
+$ pile gitdiff HEAD~2 HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff 'HEAD~2' HEAD --format json",
+  "result": {
+    "from": {
+      "name": "HEAD~2",
+      "revision": "2dcbb769cce1aaa91ab2a2750b4c7046e1eee633"
+    },
+    "merge_base": null,
+    "to": {
+      "name": "HEAD",
+      "revision": "70a9bc89d0ce341e11caa15a117c47a8517a132f"
+    },
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 6,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/services.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/notes.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/README.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "headline": "The words this repository uses.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/types.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "headline": "The posts.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 5,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/diagrams/kept.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "headline": "The db.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/schema.sql",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "headline": "The shared.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/types.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 5,
+      "changed": 5,
+      "unchanged": 0,
+      "paths": 22,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff --all HEAD~2..HEAD
+exit 0
+from  2dcbb769  HEAD~2
+to    70a9bc89  HEAD
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.  (intent rewritten)  (declarations rewritten)
+   A  :/.pile/config
+   A  :/.pile/diagrams/services.diagram
+   A  :/.pile/intent.md
+   A  :/.pile/nodes.toml
+   A  :/.pile/notes.md
+   A  :/README.md
+
+@words  :/aux/words  bbbbbbbb
+   intent    The words this repository uses.  (intent rewritten)  (declarations rewritten)
+   A  :/aux/words/.pile/config
+   A  :/aux/words/.pile/intent.md
+   A  :/aux/words/.pile/types.toml
+
+@posts  :/services/posts  706f7374
+   intent    The posts.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/.pile/config
+   A  :/services/posts/.pile/diagrams/kept.diagram
+   A  :/services/posts/.pile/intent.md
+   A  :/services/posts/.pile/links.toml
+   A  :/services/posts/src/main.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   intent    The db.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/store/.pile/config
+   A  :/services/posts/store/.pile/intent.md
+   A  :/services/posts/store/.pile/links.toml
+   A  :/services/posts/store/schema.sql
+
+@shared  :/shared  73686172
+   intent    The shared.  (intent rewritten)  (declarations rewritten)
+   A  :/shared/.pile/config
+   A  :/shared/.pile/intent.md
+   A  :/shared/.pile/links.toml
+   A  :/shared/types.rs
+
+5 of 5 piles changed, 22 paths
+
+$ pile gitdiff --all HEAD~2..HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff --all 'HEAD~2..HEAD' --format json",
+  "result": {
+    "from": {
+      "name": "HEAD~2",
+      "revision": "2dcbb769cce1aaa91ab2a2750b4c7046e1eee633"
+    },
+    "merge_base": null,
+    "to": {
+      "name": "HEAD",
+      "revision": "70a9bc89d0ce341e11caa15a117c47a8517a132f"
+    },
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 6,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/services.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/notes.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/README.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "headline": "The words this repository uses.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/types.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "headline": "The posts.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 5,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/diagrams/kept.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "headline": "The db.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/schema.sql",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "headline": "The shared.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/types.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 5,
+      "changed": 5,
+      "unchanged": 0,
+      "paths": 22,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD~1
+exit 0
+from  ad51beba  HEAD~1
+to    the working copy
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.  (declarations rewritten)
+   M  :/.pile/nodes.toml
+   D  :/README.md  (left this pile, now :/shared/README.md)
+
+@posts  :/services/posts  706f7374
+   intent    The posts.
+   M  :/services/posts/src/main.rs
+
+@shared  :/shared  73686172
+   intent    The shared.  (declarations rewritten)
+   A  :/shared/.pile/links.toml
+   A  :/shared/README.md  (arrived from :/README.md)
+   M  :/shared/types.rs
+
+3 of 6 piles changed, 6 paths, 2 paths crossed a boundary
+
+$ pile gitdiff HEAD~1 --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff 'HEAD~1' --format json",
+  "result": {
+    "from": {
+      "name": "HEAD~1",
+      "revision": "ad51beba11df304b027886a18d629839ede741f9"
+    },
+    "merge_base": null,
+    "to": null,
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": false,
+        "declarations_changed": true,
+        "changed": 2,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "D",
+            "path": ":/README.md",
+            "was": null,
+            "now": ":/shared/README.md",
+            "crossed": true,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "headline": "The posts.",
+        "intent_changed": false,
+        "declarations_changed": false,
+        "changed": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "headline": "The shared.",
+        "intent_changed": false,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 1,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/README.md",
+            "was": ":/README.md",
+            "now": null,
+            "crossed": true,
+            "mode": false
+          },
+          {
+            "state": "M",
+            "path": ":/shared/types.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "changed": 3,
+      "unchanged": 3,
+      "paths": 6,
+      "crossed": 2,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD~2 HEAD
+exit 0
+from  2dcbb769  HEAD~2
+to    70a9bc89  HEAD
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.  (intent rewritten)  (declarations rewritten)
+   A  :/.pile/config
+   A  :/.pile/diagrams/services.diagram
+   A  :/.pile/intent.md
+   A  :/.pile/nodes.toml
+   A  :/.pile/notes.md
+   A  :/README.md
+
+@words  :/aux/words  bbbbbbbb
+   intent    The words this repository uses.  (intent rewritten)  (declarations rewritten)
+   A  :/aux/words/.pile/config
+   A  :/aux/words/.pile/intent.md
+   A  :/aux/words/.pile/types.toml
+
+@posts  :/services/posts  706f7374
+   intent    The posts.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/.pile/config
+   A  :/services/posts/.pile/diagrams/kept.diagram
+   A  :/services/posts/.pile/intent.md
+   A  :/services/posts/.pile/links.toml
+   A  :/services/posts/src/main.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   intent    The db.  (intent rewritten)  (declarations rewritten)
+   A  :/services/posts/store/.pile/config
+   A  :/services/posts/store/.pile/intent.md
+   A  :/services/posts/store/.pile/links.toml
+   A  :/services/posts/store/schema.sql
+
+@shared  :/shared  73686172
+   intent    The shared.  (intent rewritten)  (declarations rewritten)
+   A  :/shared/.pile/config
+   A  :/shared/.pile/intent.md
+   A  :/shared/.pile/links.toml
+   A  :/shared/types.rs
+
+5 of 5 piles changed, 22 paths
+
+$ pile gitdiff HEAD~2 HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff 'HEAD~2' HEAD --format json",
+  "result": {
+    "from": {
+      "name": "HEAD~2",
+      "revision": "2dcbb769cce1aaa91ab2a2750b4c7046e1eee633"
+    },
+    "merge_base": null,
+    "to": {
+      "name": "HEAD",
+      "revision": "70a9bc89d0ce341e11caa15a117c47a8517a132f"
+    },
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 6,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/diagrams/services.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/nodes.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/.pile/notes.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/README.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "headline": "The words this repository uses.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 3,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/aux/words/.pile/types.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "headline": "The posts.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 5,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/diagrams/kept.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/src/main.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "headline": "The db.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/services/posts/store/schema.sql",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "headline": "The shared.",
+        "intent_changed": true,
+        "declarations_changed": true,
+        "changed": 4,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "A",
+            "path": ":/shared/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/.pile/links.toml",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "A",
+            "path": ":/shared/types.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 5,
+      "changed": 5,
+      "unchanged": 0,
+      "paths": 22,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD~2 HEAD --format markdown
+exit 0
+<!-- pile gitdiff -->
+### 5 of 5 piles changed
+
+From `2dcbb769` (`HEAD~2`) to `70a9bc89` (`HEAD`): 22 paths changed.
+
+| Pile | Path | What it is for | Paths |
+| --- | --- | --- | ---: |
+| `@top` | `:/` | The whole repository. **Intent rewritten.** **Declarations rewritten.** | 6 |
+| `@words` | `:/aux/words` | The words this repository uses. **Intent rewritten.** **Declarations rewritten.** | 3 |
+| `@posts` | `:/services/posts` | The posts. **Intent rewritten.** **Declarations rewritten.** | 5 |
+| `@db` | `:/services/posts/store` | The db. **Intent rewritten.** **Declarations rewritten.** | 4 |
+| `@shared` | `:/shared` | The shared. **Intent rewritten.** **Declarations rewritten.** | 4 |
+
+<details>
+<summary><code>@top</code> · 6 paths</summary>
+
+- `A` `:/.pile/config`
+- `A` `:/.pile/diagrams/services.diagram`
+- `A` `:/.pile/intent.md`
+- `A` `:/.pile/nodes.toml`
+- `A` `:/.pile/notes.md`
+- `A` `:/README.md`
+
+</details>
+
+<details>
+<summary><code>@words</code> · 3 paths</summary>
+
+- `A` `:/aux/words/.pile/config`
+- `A` `:/aux/words/.pile/intent.md`
+- `A` `:/aux/words/.pile/types.toml`
+
+</details>
+
+<details>
+<summary><code>@posts</code> · 5 paths</summary>
+
+- `A` `:/services/posts/.pile/config`
+- `A` `:/services/posts/.pile/diagrams/kept.diagram`
+- `A` `:/services/posts/.pile/intent.md`
+- `A` `:/services/posts/.pile/links.toml`
+- `A` `:/services/posts/src/main.rs`
+
+</details>
+
+<details>
+<summary><code>@db</code> · 4 paths</summary>
+
+- `A` `:/services/posts/store/.pile/config`
+- `A` `:/services/posts/store/.pile/intent.md`
+- `A` `:/services/posts/store/.pile/links.toml`
+- `A` `:/services/posts/store/schema.sql`
+
+</details>
+
+<details>
+<summary><code>@shared</code> · 4 paths</summary>
+
+- `A` `:/shared/.pile/config`
+- `A` `:/shared/.pile/intent.md`
+- `A` `:/shared/.pile/links.toml`
+- `A` `:/shared/types.rs`
+
+</details>
+
+$ pile log @shared
+exit 0
+@shared  :/shared  73686172   2 commits to it
+
+70a9bc89  2026-01-03  shared gains a user
+ad51beba  2026-01-02  declare the piles
+          also   @top :/  @words :/aux/words  @posts :/services/posts  @db :/services/posts/store
+          intent written here
+
+2 commits, 1 to this pile alone; also :/ 1, :/aux/words 1, :/services/posts 1, :/services/posts/store 1
+by pile test 2
+
+$ pile log @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/shared",
+    "id": "73686172656473686172656473686172",
+    "total": 2,
+    "commits": [
+      {
+        "commit": "70a9bc89d0ce341e11caa15a117c47a8517a132f",
+        "date": "2026-01-03",
+        "subject": "shared gains a user",
+        "also": [],
+        "also_in_no_pile": false,
+        "intent_written": false
+      },
+      {
+        "commit": "ad51beba11df304b027886a18d629839ede741f9",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "top",
+            "path": ":/"
+          },
+          {
+            "name": "words",
+            "path": ":/aux/words"
+          },
+          {
+            "name": "posts",
+            "path": ":/services/posts"
+          },
+          {
+            "name": "db",
+            "path": ":/services/posts/store"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 1,
+    "together": [
+      {
+        "name": "top",
+        "path": ":/",
+        "count": 1
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "count": 1
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "count": 1
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 2
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile log @top
+exit 0
+@top  :/  aaaaaaaa   1 commit to it
+
+ad51beba  2026-01-02  declare the piles
+          also   @words :/aux/words  @posts :/services/posts  @db :/services/posts/store  @shared :/shared
+          intent written here
+
+1 commit, 0 to this pile alone; also :/aux/words 1, :/services/posts 1, :/services/posts/store 1, :/shared 1
+by pile test 1
+
+$ pile log @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "total": 1,
+    "commits": [
+      {
+        "commit": "ad51beba11df304b027886a18d629839ede741f9",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "words",
+            "path": ":/aux/words"
+          },
+          {
+            "name": "posts",
+            "path": ":/services/posts"
+          },
+          {
+            "name": "db",
+            "path": ":/services/posts/store"
+          },
+          {
+            "name": "shared",
+            "path": ":/shared"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 0,
+    "together": [
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "count": 1
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "count": 1
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "count": 1
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 1
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile log -n 1 @posts
+exit 0
+@posts  :/services/posts  706f7374   1 commit to it
+
+ad51beba  2026-01-02  declare the piles
+          also   @top :/  @words :/aux/words  @db :/services/posts/store  @shared :/shared
+          intent written here
+
+1 commit, 0 to this pile alone; also :/ 1, :/aux/words 1, :/services/posts/store 1, :/shared 1
+by pile test 1
+
+$ pile log -n 1 @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log -n 1 @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "total": 1,
+    "commits": [
+      {
+        "commit": "ad51beba11df304b027886a18d629839ede741f9",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "top",
+            "path": ":/"
+          },
+          {
+            "name": "words",
+            "path": ":/aux/words"
+          },
+          {
+            "name": "db",
+            "path": ":/services/posts/store"
+          },
+          {
+            "name": "shared",
+            "path": ":/shared"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 0,
+    "together": [
+      {
+        "name": "top",
+        "path": ":/",
+        "count": 1
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "count": 1
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "count": 1
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 1
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile query ?- edge(E, Source, "relies-on", Target).
+exit 0
+?- edge(E, Source, "relies-on", Target).
+   E                               Source   Target
+   @db relies-on external:git      @db      external:git
+   @posts relies-on @db            @posts   @db
+   @posts relies-on @shared        @posts   @shared
+   @posts relies-on external:git   @posts   external:git
+   @shared relies-on external:git  @shared  external:git
+   5 rows
+
+$ pile query ?- edge(E, Source, "relies-on", Target). --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile query '?- edge(E, Source, \"relies-on\", Target).' --format json",
+  "result": {
+    "answers": [
+      {
+        "query": "?- edge(E, Source, \"relies-on\", Target).",
+        "columns": [
+          "E",
+          "Source",
+          "Target"
+        ],
+        "rows": [
+          [
+            "@db relies-on external:git",
+            "@db",
+            "external:git"
+          ],
+          [
+            "@posts relies-on @db",
+            "@posts",
+            "@db"
+          ],
+          [
+            "@posts relies-on @shared",
+            "@posts",
+            "@shared"
+          ],
+          [
+            "@posts relies-on external:git",
+            "@posts",
+            "external:git"
+          ],
+          [
+            "@shared relies-on external:git",
+            "@shared",
+            "external:git"
+          ]
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile query ?- node(N, external, P).
+exit 0
+?- node(N, external, P).
+   N             P
+   external:git  @top
+   1 row
+
+$ pile query ?- node(N, external, P). --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile query '?- node(N, external, P).' --format json",
+  "result": {
+    "answers": [
+      {
+        "query": "?- node(N, external, P).",
+        "columns": [
+          "N",
+          "P"
+        ],
+        "rows": [
+          [
+            "external:git",
+            "@top"
+          ]
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile diagram list
+exit 0
+services  :/.pile/diagrams/services.diagram
+   pile      @top  :/  aaaaaaaa
+
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+
+2 diagrams
+
+$ pile diagram list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "handle": "services",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/services.diagram"
+      },
+      {
+        "name": "kept",
+        "handle": "kept",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "path": ":/services/posts/.pile/diagrams/kept.diagram"
+      }
+    ],
+    "total": {
+      "diagrams": 2
+    }
+  },
+  "next": []
+}
+
+$ pile diagram list --since HEAD~2
+exit 0
+services  :/.pile/diagrams/services.diagram
+   pile      @top  :/  aaaaaaaa
+   change    added
+
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+   change    added
+
+2 diagrams, 2 touched since HEAD~2
+
+$ pile diagram list --since HEAD~2 --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --since 'HEAD~2' --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "handle": "services",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/services.diagram",
+        "change": "added",
+        "piles": [],
+        "touched": [],
+        "misses": []
+      },
+      {
+        "name": "kept",
+        "handle": "kept",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "path": ":/services/posts/.pile/diagrams/kept.diagram",
+        "change": "added",
+        "piles": [],
+        "touched": [],
+        "misses": []
+      }
+    ],
+    "since": {
+      "name": "HEAD~2",
+      "revision": "2dcbb769cce1aaa91ab2a2750b4c7046e1eee633"
+    },
+    "total": {
+      "diagrams": 2,
+      "changed": 2
+    }
+  },
+  "next": []
+}
+
+$ pile diagram list --since HEAD
+exit 0
+services  :/.pile/diagrams/services.diagram
+   pile      @top  :/  aaaaaaaa
+   change    piles @posts
+
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+   change    piles external:git
+
+2 diagrams, 2 touched since HEAD
+
+$ pile diagram list --since HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --since HEAD --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "handle": "services",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/services.diagram",
+        "change": "piles",
+        "piles": [
+          "@posts"
+        ],
+        "touched": [
+          "@posts"
+        ],
+        "misses": []
+      },
+      {
+        "name": "kept",
+        "handle": "kept",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "path": ":/services/posts/.pile/diagrams/kept.diagram",
+        "change": "piles",
+        "piles": [],
+        "touched": [
+          "external:git"
+        ],
+        "misses": []
+      }
+    ],
+    "since": {
+      "name": "HEAD",
+      "revision": "70a9bc89d0ce341e11caa15a117c47a8517a132f"
+    },
+    "total": {
+      "diagrams": 2,
+      "changed": 2
+    }
+  },
+  "next": []
+}
+
+$ complete pile show @
+exit 0
+@top
+@words
+@posts
+@db
+@shared
+@tools
+
+$ complete pile show :/s
+exit 0
+:/services/
+:/shared/
+
+$ pile diagram render -o out/services.html services
+exit 0
+services  :/.pile/diagrams/services.diagram
+   pile      @top  :/  aaaaaaaa
+   as        html
+   wrote     out/services.html (<bytes> bytes)
+   size      296 × 280
+
+$ pile diagram render -o out/services.html services --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render -o out/services.html services --format json",
+  "result": {
+    "diagram": "services",
+    "pile": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "path": ":/.pile/diagrams/services.diagram",
+    "as": "html",
+    "out": "out/services.html",
+    "bytes": "<bytes>",
+    "width": 296,
+    "height": 280,
+    "duration_ms": null
+  },
+  "next": []
+}
+
+$ pile diagram render -o out/kept.html @posts/kept
+exit 0
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+   as        html
+   wrote     out/kept.html (<bytes> bytes)
+   size      324 × 280
+
+$ pile diagram render -o out/kept.html @posts/kept --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render -o out/kept.html @posts/kept --format json",
+  "result": {
+    "diagram": "kept",
+    "pile": {
+      "name": "posts",
+      "path": ":/services/posts",
+      "id": "706f737473706f737473706f73747370"
+    },
+    "path": ":/services/posts/.pile/diagrams/kept.diagram",
+    "as": "html",
+    "out": "out/kept.html",
+    "bytes": "<bytes>",
+    "width": 324,
+    "height": 280,
+    "duration_ms": null
+  },
+  "next": []
+}
+
+$ pile diagram render --since HEAD~1 -o out/kept-since.html kept
+exit 0
+kept  :/services/posts/.pile/diagrams/kept.diagram
+   pile      @posts  :/services/posts  706f7374
+   as        html
+   change    piles external:git
+   wrote     out/kept-since.html (<bytes> bytes)
+   size      324 × 298
+
+$ pile diagram render --since HEAD~1 -o out/kept-since.html kept --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render --since 'HEAD~1' -o out/kept-since.html kept --format json",
+  "result": {
+    "diagram": "kept",
+    "pile": {
+      "name": "posts",
+      "path": ":/services/posts",
+      "id": "706f737473706f737473706f73747370"
+    },
+    "path": ":/services/posts/.pile/diagrams/kept.diagram",
+    "as": "html",
+    "out": "out/kept-since.html",
+    "bytes": "<bytes>",
+    "width": 324,
+    "height": 298,
+    "duration_ms": null,
+    "change": "piles",
+    "piles": [],
+    "touched": [
+      "external:git"
+    ]
+  },
+  "next": []
+}
+
+$ pile diagram render -o out/nothing.html nothing
+exit 1
+--- stderr
+pile: no pile keeps a diagram named nothing: the diagrams are services, kept
+  pile guide diagrams  says where a pile keeps its diagrams
+
+$ pile diagram render -o out/nothing.html nothing --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile diagram render -o out/nothing.html nothing --format json",
+  "error": {
+    "code": "no-such-diagram",
+    "message": "no pile keeps a diagram named nothing: the diagrams are services, kept",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide diagrams",
+      "why": "says where a pile keeps its diagrams"
+    }
+  ]
+}
+
+$ (tools) pile set name tooling
+exit 0
+@tooling  :/tools  746f6f6c
+   was       @tools
+
+:/tools/.pile/config is changed, and should be committed: the name
+reaches a clone in the same file the id does.
+
+$ (tools) pile set name tooling --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile set name tooling --format json",
+  "result": {
+    "name": "tooling",
+    "path": ":/tools",
+    "id": "746f6f6c73746f6f6c73746f6f6c7374",
+    "key": "name",
+    "value": "tooling",
+    "was": "tooling",
+    "written": false,
+    "to_commit": []
+  },
+  "next": []
+}
+
+$ (fresh) pile init
+exit 0
+pile      :/fresh
+id        <minted>
+inside    :/, whose paths under :/fresh are now this pile's
+
+:/fresh/.pile is new, and should be committed: it is what says this
+subtree is a pile, and git is what carries it to a clone.
+
+:/fresh/.pile/intent.md is a question so far. Answer it: say why this pile
+exists. pile doctor reports the pile until you do.
+pile guide write-an-intent says how to answer it.
+
+it has no name yet:
+  pile set name fresh :/fresh   gives it a name to be typed and shown by
+
+$ (fresh) pile init --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile init --format json",
+  "error": {
+    "code": "already-a-pile",
+    "message": ":/fresh is a pile already",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile show :/fresh",
+      "why": "prints what its config says"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+@top      :/                      aaaaaaaa  -> 0  <- 0
+@words    :/aux/words             bbbbbbbb  -> 0  <- 0
+          :/fresh                 <minted>  -> 0  <- 0
+@posts    :/services/posts        706f7374  -> 3  <- 0
+@db       :/services/posts/store  dbdbdbdb  -> 1  <- 1
+@shared   :/shared                73686172  -> 1  <- 1
+@tooling  :/tools                 746f6f6c  -> 0  <- 0
+
+7 piles
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mount": null,
+        "mounted_in": null,
+        "links": [
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@posts",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "between",
+            "type": "relies-on",
+            "other": null,
+            "source": "@shared",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mount": "aux/words",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": null,
+        "path": ":/fresh",
+        "id": "<minted>",
+        "mount": "fresh",
+        "mounted_in": "@top",
+        "links": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "mount": "services/posts",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@posts",
+            "target": "external:git"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store",
+        "mounted_in": "@posts",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@db",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "mount": "shared",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "external:git",
+            "source": "@shared",
+            "target": "external:git"
+          },
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "tooling",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "mount": "tools",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   note      :/.pile/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
+
+@words  :/aux/words  bbbbbbbb  auxiliary-gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The words this repository uses.
+   ok        nothing to report
+
+:/fresh  <minted>  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   problem   :/fresh/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   warning   :/fresh/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/fresh gives it one
+   note      :/fresh/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/fresh/.pile to carry the pile to a clone
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The posts.
+   ok        nothing to report
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+@tooling  :/tools  746f6f6c  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    The tools.
+   note      :/tools/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/tools/.pile to carry the pile to a clone
+
+7 piles, 1 needing attention: 1 problem, 1 warning, 3 notes
+--- stderr
+pile: 1 problem found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "words",
+        "path": ":/aux/words",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The words this repository uses.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/fresh",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/fresh/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "no-name",
+            "file": ":/fresh/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the pile has no name, so it is typed and shown by its path",
+            "fix": "pile set name <name> :/fresh gives it one"
+          }
+        ],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/fresh/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/fresh/.pile to carry the pile to a clone"
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tooling",
+        "path": ":/tools",
+        "id": "746f6f6c73746f6f6c73746f6f6c7374",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "The tools.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/tools/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/tools/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 7,
+      "declaring_none": 0,
+      "needing_attention": 1,
+      "problems": 1,
+      "warnings": 1,
+      "notes": 3
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "1 problem found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+

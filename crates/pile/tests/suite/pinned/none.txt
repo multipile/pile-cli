@@ -1,0 +1,132 @@
+$ pile doctor
+exit 0
+no pile in <top>
+
+$ pile doctor --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [],
+    "in_no_pile": [],
+    "total": {
+      "piles": 0,
+      "declaring_none": 0,
+      "needing_attention": 0,
+      "problems": 0,
+      "warnings": 0,
+      "notes": 0
+    }
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+no pile in <top>
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    }
+  ]
+}
+
+$ pile which src/main.rs
+exit 0
+in no pile
+   paths     :/src/main.rs
+
+$ pile which src/main.rs --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile which src/main.rs --format json",
+  "result": {
+    "piles": [],
+    "in_no_pile": [
+      ":/src/main.rs"
+    ]
+  },
+  "next": []
+}
+
+$ pile status
+exit 1
+--- stderr
+pile: no pile in <top>
+  pile init         declares the directory you are in a pile
+  pile guide adopt  brings piles to a project that declares none, step by step
+
+$ pile status --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile status --format json",
+  "error": {
+    "code": "no-piles",
+    "message": "no pile in <top>",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
+$ pile files
+exit 1
+--- stderr
+pile: no pile in <top>
+  pile init         declares the directory you are in a pile
+  pile guide adopt  brings piles to a project that declares none, step by step
+
+$ pile files --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile files --format json",
+  "error": {
+    "code": "no-piles",
+    "message": "no pile in <top>",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
