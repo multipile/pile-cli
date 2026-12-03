@@ -30,8 +30,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use piles::config::{AUX, KEY_ID, KEY_NAME};
 use piles::doctor::{Finding, Severity, Survey};
-use piles::{Pile, Position, Structure, intent, is_toml, shown, structure};
-use storage::{Content, FileKind, State, Storage};
+use piles::{Pile, Position, Structure, intent, is_toml, shown};
+use storage::{Content, FileKind};
 
 pub mod checks;
 pub mod toml;
@@ -396,18 +396,10 @@ impl Relations {
     }
 }
 
-/// Every row the repository declares at a state: its piles, and what their
-/// `.toml` files declare that checks. It fails when the piles cannot be read,
-/// as [`piles::discover`] does. What does not check is left out, and
-/// `pile doctor` reports it ([`check`]).
-pub fn read(storage: &dyn Storage, at: &State) -> Result<Relations, piles::Error> {
-    let found = storage.declarations(at)?;
-    Ok(relations(&structure(&found)?, &found))
-}
-
-/// The rows [`read`] gives, of declaration files already read and the piles
-/// they declare: for a caller that needs the files or the piles too, and
-/// asks the storage for them once.
+/// Every row these declaration files declare: their piles, and what the
+/// piles' `.toml` files declare that checks. What does not check is left
+/// out, and `pile doctor` reports it ([`check`]). The piles are what
+/// crates/layout located among the same files.
 pub fn relations(s: &Structure, files: &[Content]) -> Relations {
     let mut r = piles(s);
     r.extend(declarations(&s.ordered(), files).relations);
@@ -517,7 +509,7 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
 ///
 /// It returns the rows it built on the way: those piles, and what their
 /// `.toml` files declare that checks. When every config reads, they are the
-/// rows [`read`] gives of the same files.
+/// rows [`relations`] gives of the same files.
 pub fn check(survey: &mut Survey, files: &[Content]) -> Relations {
     let piles: Vec<Pile> = survey.rows.iter().filter_map(|r| r.pile()).collect();
     let refs: Vec<&Pile> = piles.iter().collect();
@@ -642,8 +634,3 @@ fn add_pile(r: &mut Relations, pile: &Pile) {
         prop(HEADLINE, Value::Text(headline), written);
     }
 }
-
-#[cfg(test)]
-mod declared_tests;
-#[cfg(test)]
-mod tests;

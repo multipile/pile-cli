@@ -306,6 +306,7 @@ dependencies = [
  "diagram-html",
  "diagram-render",
  "graph",
+ "layout",
  "piles",
  "query",
  "serde_json",
@@ -447,6 +448,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 name = "graph"
 version = "0.0.0"
 dependencies = [
+ "layout",
  "piles",
  "storage",
  "tempfile",
@@ -689,6 +691,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "layout"
+version = "0.0.0"
+dependencies = [
+ "piles",
+ "storage",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -847,6 +857,7 @@ dependencies = [
  "diagrams",
  "graph",
  "guide",
+ "layout",
  "piles",
  "query",
  "serde_json",
@@ -921,6 +932,7 @@ version = "0.0.0"
 dependencies = [
  "datalog",
  "graph",
+ "layout",
  "piles",
  "storage",
 ]

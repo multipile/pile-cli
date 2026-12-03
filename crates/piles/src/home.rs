@@ -6,15 +6,15 @@
 //! and its diagrams. Every reader of a declaration file finds the file's
 //! pile through its home, and never from a path of its own making.
 //!
-//! A layout says where homes are, and which path each covers. There is one
-//! so far, the in-tree layout ([`in_tree`]): a home is a `.pile/` folder,
-//! and it covers the folder it is in, so `/lib/.pile/` is the home of
-//! `/lib`. The first `.pile` in a file's path decides which home holds it,
-//! so a `.pile/` inside another is part of the outer one's home.
+//! A layout says where homes are, and which path each covers. Here a home
+//! is plain data: which layout keeps it, its folder, the path it covers and
+//! the files it holds. Where a repository keeps its homes, and which of its
+//! files each one holds, is crates/layout's to say, and nothing here reads
+//! a repository to find them.
 
 use storage::Content;
 
-use crate::{CONFIG_FILE, DIAGRAM, DIAGRAMS_DIR, PILE_DIR, ROOT, join};
+use crate::{DIAGRAM, DIAGRAMS_DIR, join};
 
 /// How a repository keeps a pile's declarations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,17 +37,6 @@ pub struct Home {
 }
 
 impl Home {
-    /// The in-tree home of the folder at path, with no files yet:
-    /// `/lib/.pile` for `/lib`, and `/.pile` for the top.
-    pub fn in_tree(path: &str) -> Home {
-        Home {
-            layout: Layout::InTree,
-            dir: join(path, &[PILE_DIR]),
-            path: path.to_string(),
-            files: Vec::new(),
-        }
-    }
-
     /// Where a file of this name is, from the top: `file("intent.md")` is
     /// `/lib/.pile/intent.md`.
     pub fn file(&self, name: &str) -> String {
@@ -94,11 +83,15 @@ fn diagram_named(name: &str) -> Option<&str> {
 }
 
 /// The homes of a repository's declaration files, in the order of the
-/// paths they cover, and the configs that declare nothing because they are
-/// inside a home.
+/// paths they cover, the order their configs were found in, and the configs
+/// that declare nothing because they are inside a home.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Homes {
     pub homes: Vec<Home>,
+    /// Each home's config, from the top, in the order the layout found
+    /// them: when more than one cannot be read, the first is the one
+    /// [`structure`](crate::structure) names.
+    pub configs: Vec<String>,
     /// Each config in a `.pile/` folder inside a home, such as
     /// `/a/.pile/b/.pile/config`. It is one of its home's files too: a pile
     /// is a folder of the repository, and a `.pile/` is not one.
@@ -119,43 +112,4 @@ impl Homes {
     pub fn is_diagram(&self, file: &str) -> bool {
         self.of(file).and_then(|h| h.diagram(file)).is_some()
     }
-}
-
-/// The in-tree homes of these declaration files: one for each `.pile/`
-/// folder that holds one, with a config or without. A file in no `.pile/`
-/// is in no home.
-pub fn in_tree(found: &[Content]) -> Homes {
-    let mut homes: Vec<Home> = Vec::new();
-    let mut nested = Vec::new();
-    for c in found {
-        let Some((path, rest)) = split(&c.path) else {
-            continue;
-        };
-        if rest.ends_with(&format!("/{PILE_DIR}/{CONFIG_FILE}")) {
-            nested.push(c.clone());
-        }
-        match homes.iter_mut().find(|h| h.path == path) {
-            Some(home) => home.files.push(c.clone()),
-            None => {
-                let mut home = Home::in_tree(&path);
-                home.files.push(c.clone());
-                homes.push(home);
-            }
-        }
-    }
-    homes.sort_by(|a, b| a.path.cmp(&b.path));
-    Homes { homes, nested }
-}
-
-/// The folder whose `.pile/` holds a declaration file, and what is after
-/// it: `/a/.pile/b/c` is in `/a`, as `b/c`. The first `.pile` decides, so a
-/// `.pile/` inside another belongs to the outer one.
-fn split(path: &str) -> Option<(String, String)> {
-    let at = path.find(&format!("/{PILE_DIR}/"))?;
-    let dir = if at == 0 {
-        ROOT.to_string()
-    } else {
-        path[..at].to_string()
-    };
-    Some((dir, path[at + PILE_DIR.len() + 2..].to_string()))
 }

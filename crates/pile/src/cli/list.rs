@@ -69,7 +69,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let piles = s.ordered();
     let ids = s.duplicate_ids();
     let names = s.duplicate_names();
-    let rows = graph::read(r.storage(), &State::Working)?;
+    let rows = r.relations(&State::Working)?;
     let linked: Vec<Vec<links::Link>> = piles.iter().map(|p| links::of(&rows, &s, p)).collect();
     let value = |p: &Pile| {
         let i = piles

@@ -117,7 +117,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         }
     }
 
-    let rows = graph::read(r.storage(), &State::Working)?;
+    let rows = r.relations(&State::Working)?;
     let mut blocks = Vec::new();
     for pile in s.ordered() {
         let Some(paths) = given.get(pile.path.as_str()) else {

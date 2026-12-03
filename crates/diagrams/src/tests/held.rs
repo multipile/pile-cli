@@ -103,8 +103,8 @@ struct Built {
 impl Built {
     fn of(m: &Memory) -> Built {
         let found = m.declarations(&State::Working).unwrap();
-        let s = piles::structure(&found).unwrap();
-        let rows = graph::read(m, &State::Working).unwrap();
+        let s = layout::locate(&found).unwrap().structure;
+        let rows = graph::relations(&s, &found);
         let db = query::database(&rows, &s);
         Built { rows, db }
     }

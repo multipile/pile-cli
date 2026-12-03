@@ -1,9 +1,15 @@
 //! What the `.toml` files declare: the rows each one becomes, and the
 //! finding each mistake gives.
 
-use storage::memory::Memory;
+mod common;
 
-use super::*;
+use std::collections::BTreeSet;
+
+use common::read;
+use graph::*;
+use piles::Position;
+use storage::memory::Memory;
+use storage::{State, Storage};
 
 const TOP: &str = "11111111111111111111111111111111";
 const WORDS: &str = "22222222222222222222222222222222";
@@ -76,7 +82,7 @@ fn repository(files: &[(&str, &str)]) -> Memory {
 
 fn declared(m: &Memory) -> Declared {
     let found = m.declarations(&State::Working).unwrap();
-    let s = piles::structure(&found).unwrap();
+    let s = layout::locate(&found).unwrap().structure;
     declarations(&s.ordered(), &found)
 }
 
@@ -716,7 +722,7 @@ fn doctor_s_check_returns_the_rows_a_read_gives() {
         ("/app/.pile/nodes.toml", &format!("{V}{GIT}")),
     ]);
     let found = m.declarations(&State::Working).unwrap();
-    let mut survey = piles::doctor::survey_of(&m, &found).unwrap();
+    let mut survey = layout::survey(&m, &found).unwrap();
     let r = check(&mut survey, &found);
     assert_eq!(r, read(&m, &State::Working).unwrap());
     assert!(r.edge(&pile(APP), "uses", &pile(API)).is_some());

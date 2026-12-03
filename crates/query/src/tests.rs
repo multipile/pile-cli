@@ -77,8 +77,8 @@ fn repository() -> Memory {
 
 fn built(m: &Memory) -> (Database, Relations) {
     let found = m.declarations(&State::Working).unwrap();
-    let s = piles::structure(&found).unwrap();
-    let rows = graph::read(m, &State::Working).unwrap();
+    let s = layout::locate(&found).unwrap().structure;
+    let rows = graph::relations(&s, &found);
     (database(&rows, &s), rows)
 }
 

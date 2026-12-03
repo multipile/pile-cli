@@ -33,7 +33,7 @@ fn a_diagram_is_a_file_directly_in_a_homes_diagrams_directory() {
     };
     // Only /.pile/ declares a pile: a home with no config keeps its
     // diagrams too.
-    let all = found(&piles::home::in_tree(&[
+    let all = found(&layout::homes(&[
         file("/a/.pile/diagrams/flow.diagram"),
         file("/.pile/config"),
         file("/.pile/diagrams/crates.diagram"),

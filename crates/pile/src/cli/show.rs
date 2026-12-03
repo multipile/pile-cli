@@ -134,7 +134,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     };
     let s = match &at {
         Some(_) => {
-            let s = piles::discover(r.storage(), &state)?;
+            let s = layout::discover(r.storage(), &state)?.structure;
             if s.is_empty() {
                 return Err(target::no_piles(&r));
             }
@@ -241,7 +241,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     }
     result.insert("written".into(), written);
 
-    let rows = graph::read(r.storage(), &state)?;
+    let rows = r.relations(&state)?;
     let me = Node::Pile(pile.id.clone());
     let mut values = Map::new();
     for (property, said) in pile_values(&rows, &me) {

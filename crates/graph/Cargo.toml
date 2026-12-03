@@ -7,7 +7,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-# Every declaration is read through the storage interface.
+# Only the storage interface's plain types: a declaration file's content and
+# kind. Nothing here asks a storage anything: the files are handed in, with
+# the piles crates/layout located among them.
 storage = { path = "../storage" }
 # What a pile is: its config, its intent, and where it sits. Its rows are
 # read off what this finds.
@@ -19,5 +21,9 @@ piles = { path = "../piles" }
 toml_edit = { version = "0.25.17", default-features = false, features = ["parse"] }
 
 [dev-dependencies]
+# The tests in tests/ read repositories held in memory, and real git
+# repositories, and locate their piles as a command does before it asks for
+# rows. So nothing in src/ asks a storage anything, not even a test.
+layout = { path = "../layout" }
 # A fresh git repository for each test in tests/.
 tempfile = "3.27.0"

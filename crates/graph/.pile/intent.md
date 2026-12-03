@@ -13,7 +13,8 @@ it is a row, and give doctor a finding for each thing that does not check.
 What makes a subtree a pile, where a pile's home is, which pile a path is
 in and which pile holds which do not belong here: the rows are read off
 them as they are found.
-Neither does how a repository is read, how a query is evaluated over the
+Neither does how a repository is read: the files are handed here with the
+piles located among them. Nor does how a query is evaluated over the
 rows, or how an answer is printed. Nothing here knows git, and nothing
 here writes.
 

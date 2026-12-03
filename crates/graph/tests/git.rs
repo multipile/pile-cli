@@ -9,7 +9,10 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
-use graph::{HEADLINE, NAME, Node, PATH, Value, read};
+mod common;
+
+use common::read;
+use graph::{HEADLINE, NAME, Node, PATH, Value};
 use piles::Position;
 use storage::git::Git;
 use storage::{State, Storage};

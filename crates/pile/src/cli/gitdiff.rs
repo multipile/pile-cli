@@ -204,7 +204,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         Some(rev) => State::At(rev.clone()),
         None => State::Working,
     };
-    let s = piles::discover(storage, &state)?;
+    let s = layout::discover(storage, &state)?.structure;
     if s.is_empty() {
         return Err(target::no_piles(&r));
     }

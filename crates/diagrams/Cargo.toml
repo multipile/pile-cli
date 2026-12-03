@@ -7,8 +7,6 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-# Every declaration is read through the storage interface.
-storage = { path = "../storage" }
 # What a pile is, and doctor's findings, which a diagram's are added to.
 piles = { path = "../piles" }
 # The nodes and the edges a repository declares, which a diagram's boxes and
@@ -28,3 +26,8 @@ diagram-render = { git = "https://github.com/multipile/diagrams", rev = "92420ba
 [dev-dependencies]
 # The tests read the manifest of the diagrams' cases.
 serde_json = "1.0.151"
+# The repositories the tests read are held in memory, and their homes and
+# piles are located as a command locates them. Nothing here reads a
+# repository: a diagram is found among the homes it is handed.
+storage = { path = "../storage" }
+layout = { path = "../layout" }

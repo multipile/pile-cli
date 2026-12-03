@@ -1,10 +1,14 @@
-//! What every `.pile/` directory in a repository is, and what is wrong with
-//! any of them: the verdict `pile doctor` gives.
+//! What every home in a repository is, and what is wrong with any of them:
+//! the shape of the verdict `pile doctor` gives, and the checks of a pile
+//! on its own.
 //!
-//! Where [`discover`](crate::discover) refuses the whole repository over one
-//! config it cannot read, [`survey`] reports it beside every other, because
-//! reporting a broken pile is what a verdict is for. It reads the working
-//! copy, and the head revision to say whether a clone would have each pile.
+//! Where [`structure`](crate::structure) refuses the whole repository over
+//! one config it cannot read, [`examine_pile`] reports it beside every
+//! other, because reporting a broken pile is what a verdict is for. Every
+//! check here reads only the files a home holds, so it is the same in every
+//! layout. What is wrong with where a home is, and whether a clone would
+//! have it, is crates/layout's to find: it examines each home with
+//! [`examine_pile`], adds its own findings, and [`gather`]s the rows.
 //!
 //! Each finding has a severity:
 //!
@@ -22,15 +26,13 @@
 //! `.pile/`: crates/graph reads those, and adds its findings to the same
 //! survey.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
-use storage::{Content, FileKind, State, Storage, Subtree};
+use storage::{Content, FileKind};
 
 use crate::config::{self, Config};
 use crate::home::{self, Home, Layout};
-use crate::{
-    CONFIG_FILE, INTENT_FILE, PILE_DIR, Pile, Position, intent, is_toml, shown, typed, under,
-};
+use crate::{CONFIG_FILE, INTENT_FILE, Pile, Position, intent, shown, typed, under};
 
 /// How much a finding weighs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,7 +71,7 @@ pub struct Finding {
     pub fix: String,
 }
 
-/// What a `.pile/` directory is.
+/// What a home is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Is {
     /// A pile, with a config that reads.
@@ -93,11 +95,10 @@ impl Is {
     }
 }
 
-/// One `.pile/` directory, and what doctor found in it.
+/// One home, and what doctor found in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
-    /// The directory the `.pile/` is in, from the top: the subtree its home
-    /// covers.
+    /// The subtree its home covers, from the top: `/lib`.
     pub path: String,
     /// The home itself, from the top: `/lib/.pile`.
     pub home: String,
@@ -150,7 +151,7 @@ impl Row {
     }
 }
 
-/// Every `.pile/` directory, in path order.
+/// Every home, in path order.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Survey {
     pub rows: Vec<Row>,
@@ -253,52 +254,12 @@ fn finding(
     }
 }
 
-/// Reads the working copy's `.pile/` directories and says what is wrong with
-/// each. It fails only when the storage cannot answer.
-pub fn survey(storage: &dyn Storage) -> Result<Survey, storage::Error> {
-    let found = storage.declarations(&State::Working)?;
-    survey_of(storage, &found)
-}
-
-/// [`survey`], of declaration files already read from the working copy.
-pub fn survey_of(storage: &dyn Storage, found: &[Content]) -> Result<Survey, storage::Error> {
-    let head = match storage.head()? {
-        Some(head) => storage.declarations(&State::At(head))?,
-        None => Vec::new(),
-    };
-
-    let found = home::in_tree(found);
-    let mut homes: BTreeMap<String, &Home> =
-        found.homes.iter().map(|h| (h.path.clone(), h)).collect();
-    // A pile unmade in the working copy, and not yet in a commit: a home
-    // whose config is committed, with no file left of it here.
-    let unmade: Vec<Home> = home::in_tree(&head)
-        .homes
-        .into_iter()
-        .filter(|h| h.get(CONFIG_FILE).is_some() && !homes.contains_key(&h.path))
-        .map(|h| Home {
-            files: Vec::new(),
-            ..h
-        })
-        .collect();
-    for home in &unmade {
-        homes.insert(home.path.clone(), home);
-    }
-    let committed: BTreeMap<String, Vec<u8>> =
-        head.into_iter().map(|c| (c.path, c.bytes)).collect();
-
-    let mut rows: Vec<Row> = homes
-        .into_values()
-        .map(|home| {
-            let nested: Vec<&Content> = found
-                .nested
-                .iter()
-                .filter(|c| home.holds(&c.path))
-                .collect();
-            examine(home, &nested, &committed)
-        })
-        .collect();
-
+/// The survey of these rows, each from [`examine_pile`] and whatever its
+/// layout found of it: the nearest pile above each, and an id or a name two
+/// of them claim. Each row's findings stay in the order found, the claims
+/// last: whoever gathers the rows adds what it finds after, and puts each
+/// row's problems first once, when all are in.
+pub fn gather(mut rows: Vec<Row>) -> Survey {
     // A pile whose config is refused is still a pile above the ones under it.
     let piles: Vec<String> = rows
         .iter()
@@ -314,16 +275,20 @@ pub fn survey_of(storage: &dyn Storage, found: &[Content]) -> Result<Survey, sto
     }
 
     claimed_twice(&mut rows);
-    let in_no_pile = other_repositories(storage, &mut rows)?;
-    for row in &mut rows {
-        row.findings.sort_by_key(|f| f.severity);
+    Survey {
+        rows,
+        in_no_pile: Vec::new(),
     }
-    Ok(Survey { rows, in_no_pile })
 }
 
-/// One home on its own: its config, its intent, the configs inside it that
-/// declare nothing, and the files it holds that nothing reads.
-fn examine(home: &Home, nested: &[&Content], committed: &BTreeMap<String, Vec<u8>>) -> Row {
+/// One home on its own, from the files it holds: what it is, what its
+/// config and its intent say, and what is wrong with them.
+///
+/// It knows nothing of where the home is kept or of any revision: a row
+/// is not committed here, and a home with no config is not a pile. Which
+/// of its files nothing reads, and whether a clone would have it, are its
+/// layout's to say.
+pub fn examine_pile(home: &Home) -> Row {
     let dir = home.path.as_str();
     let config_file = home.file(CONFIG_FILE);
     let intent_file = home.file(INTENT_FILE);
@@ -335,71 +300,12 @@ fn examine(home: &Home, nested: &[&Content], committed: &BTreeMap<String, Vec<u8
         config: None,
         intent: None,
         headline: String::new(),
-        committed: committed.contains_key(&config_file),
+        committed: false,
         parent: None,
         findings: Vec::new(),
     };
-    let config = home.get(CONFIG_FILE);
     let intent = home.get(INTENT_FILE);
-
-    let unmade = || {
-        finding(
-            "unmade",
-            Severity::Note,
-            &config_file,
-            At::File,
-            "the config is in the last commit and gone from the working copy, so this pile is \
-             being unmade",
-            "commit the removal to finish unmaking it, or restore the config to keep the pile",
-        )
-    };
-
-    for c in &home.files {
-        if nested.iter().any(|n| n.path == c.path) {
-            row.findings.push(finding(
-                "pile-in-pile-directory",
-                Severity::Problem,
-                &c.path,
-                At::File,
-                format!(
-                    "this config is inside {}, a pile's own directory, and declares nothing: a \
-                     pile is a directory of the repository",
-                    shown(&home.dir)
-                ),
-                "move the directory out of the .pile/ directory, then run pile init in it",
-            ));
-        } else if c.path != config_file
-            && c.path != intent_file
-            && !is_toml(&c.path)
-            && home.diagram(&c.path).is_none()
-        {
-            row.findings.push(finding(
-                "unread-file",
-                Severity::Note,
-                &c.path,
-                At::File,
-                "pile does not read this file, and refuses nothing for it. Another program may \
-                 keep it here",
-                "nothing, unless nothing uses it: deleting the .pile/ directory to unmake the \
-                 pile would delete it too",
-            ));
-        }
-    }
-
-    let Some(config) = config else {
-        if row.committed {
-            row.is = Is::Unmade;
-            row.findings.push(unmade());
-            return row;
-        }
-        row.findings.push(finding(
-            "not-a-pile",
-            Severity::Note,
-            &config_file,
-            At::File,
-            "this .pile/ directory has no config, so nothing declares the directory a pile",
-            "run pile init in the directory to declare it one, or remove the .pile/ directory",
-        ));
+    let Some(config) = home.get(CONFIG_FILE) else {
         return row;
     };
 
@@ -443,16 +349,6 @@ fn examine(home: &Home, nested: &[&Content], committed: &BTreeMap<String, Vec<u8
         ));
     }
     row.config = Some(cfg);
-    if !row.committed {
-        row.findings.push(finding(
-            "not-committed",
-            Severity::Note,
-            &config_file,
-            At::File,
-            "the config is not in the last commit, so a clone would not have this pile",
-            format!("commit {} to carry the pile to a clone", shown(&home.dir)),
-        ));
-    }
     intent_findings(&mut row, &intent_file, intent);
     row.intent = intent
         .filter(|c| c.kind != FileKind::Symlink)
@@ -601,58 +497,6 @@ fn claimed_twice(rows: &mut [Row]) {
             }
         }
     }
-}
-
-/// A repository inside the working copy, and a `.pile` that is a file: both
-/// read off the files git can see, since neither is a declaration file.
-fn other_repositories(
-    storage: &dyn Storage,
-    rows: &mut [Row],
-) -> Result<Vec<Finding>, storage::Error> {
-    let mut loose = Vec::new();
-    let files = storage.files(&State::Working, &Subtree::whole())?;
-    let piles: BTreeSet<String> = rows
-        .iter()
-        .filter(|r| r.config.is_some())
-        .map(|r| r.path.clone())
-        .collect();
-    let owner = |path: &str| -> Option<String> {
-        piles
-            .iter()
-            .filter(|p| under(p, path))
-            .max_by_key(|p| p.len())
-            .cloned()
-    };
-    for f in files {
-        let finding = if f.kind == FileKind::Submodule {
-            finding(
-                "holds-repository",
-                Severity::Note,
-                &f.path,
-                At::File,
-                "this is another repository inside this one. pile reads none of it, so a pile it \
-                 declares is not this repository's",
-                "nothing, unless its piles were meant to be this repository's: then make it a \
-                 directory of this repository",
-            )
-        } else if f.path.rsplit('/').next() == Some(PILE_DIR) {
-            finding(
-                "pile-directory-is-a-file",
-                Severity::Problem,
-                &f.path,
-                At::File,
-                "this .pile is a file, and a pile's .pile is a directory, so it declares nothing",
-                "remove it, and run pile init in its directory if that is to be a pile",
-            )
-        } else {
-            continue;
-        };
-        match owner(&f.path).and_then(|pile| rows.iter_mut().find(|r| r.path == pile)) {
-            Some(row) => row.findings.push(finding),
-            None => loose.push(finding),
-        }
-    }
-    Ok(loose)
 }
 
 #[cfg(test)]

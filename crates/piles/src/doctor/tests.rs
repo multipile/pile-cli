@@ -1,62 +1,133 @@
-//! The survey, read from repositories held in memory.
+//! The checks of a pile on its own, of homes made by hand, and the rows
+//! gathered into a survey. The survey of a repository, which finds its
+//! homes and adds what only their layout can see, is tested in
+//! crates/layout.
 
 use storage::FileKind;
-use storage::memory::Memory;
 
 use super::*;
 use crate::config::render;
-use crate::join;
+use crate::{intent, join};
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
-fn declare(m: &mut Memory, path: &str, id: &str, name: &str, intent: Option<&str>) {
-    m.write(&join(path, &[PILE_DIR, CONFIG_FILE]), render(id, name));
-    if let Some(text) = intent {
-        m.write(&join(path, &[PILE_DIR, INTENT_FILE]), text);
+/// The in-tree home of path, holding these files, each named in the home.
+fn home(path: &str, files: &[(&str, FileKind, String)]) -> Home {
+    let dir = join(path, &[crate::PILE_DIR]);
+    Home {
+        layout: Layout::InTree,
+        files: files
+            .iter()
+            .map(|(name, kind, text)| Content {
+                path: join(&dir, &[name]),
+                kind: *kind,
+                bytes: text.clone().into_bytes(),
+            })
+            .collect(),
+        dir,
+        path: path.to_string(),
     }
 }
 
-fn codes(s: &Survey, path: &str) -> Vec<&'static str> {
-    s.find(path)
-        .unwrap()
-        .findings
-        .iter()
-        .map(|f| f.code)
-        .collect()
+fn file(name: &str, text: impl Into<String>) -> (&str, FileKind, String) {
+    (name, FileKind::File, text.into())
 }
 
-/// A repository whose piles are all well, committed.
-fn well() -> Memory {
-    let mut m = Memory::new();
-    declare(&mut m, "/", A, "top", Some("The whole of it.\n"));
-    declare(&mut m, "/lib", B, "lib", Some("The parser.\n"));
-    m.commit("declare");
-    m
+fn codes(row: &Row) -> Vec<&'static str> {
+    row.findings.iter().map(|f| f.code).collect()
+}
+
+/// The row of a pile at path, with this id and name, and this intent.
+fn pile(path: &str, id: &str, name: &str, intent: &str) -> Row {
+    examine_pile(&home(
+        path,
+        &[
+            file(CONFIG_FILE, render(id, name)),
+            file(INTENT_FILE, intent),
+        ],
+    ))
+}
+
+/// The rows gathered, with each row's problems first, as a survey's are.
+fn gathered(rows: Vec<Row>) -> Survey {
+    let mut s = gather(rows);
+    for row in &mut s.rows {
+        row.findings.sort_by_key(|f| f.severity);
+    }
+    s
 }
 
 #[test]
-fn a_repository_whose_piles_are_well_has_nothing_to_report() {
-    let s = survey(&well()).unwrap();
-    assert_eq!(s.rows.len(), 2);
-    assert!(s.rows.iter().all(|r| r.findings.is_empty()), "{s:?}");
-    assert!(!s.failed());
-    let lib = s.find("/lib").unwrap();
-    assert_eq!((lib.is, lib.headline.as_str()), (Is::Pile, "The parser."));
-    assert_eq!(lib.parent.as_deref(), Some("/"));
-    assert!(lib.committed);
+fn a_pile_on_its_own_is_read_from_its_config_and_its_intent() {
+    let row = examine_pile(&home(
+        "/lib",
+        &[
+            file(CONFIG_FILE, render(A, "")),
+            file(INTENT_FILE, "# /lib\n\nThe parser.\n"),
+        ],
+    ));
+    assert_eq!((row.is, row.headline.as_str()), (Is::Pile, "The parser."));
+    assert_eq!(codes(&row), ["no-name", "intent-heading"]);
+    // Whether a clone would have it is its layout's to say.
+    assert!(!row.committed);
 }
 
 #[test]
-fn a_config_that_cannot_be_read_is_a_problem_naming_its_line_and_the_rest_is_still_read() {
-    let mut m = well();
-    m.write(
-        "/bad/.pile/config",
-        format!("kind = gitpile\nversion = 1\nid = {A}\ncolour = x\n"),
+fn a_home_with_no_config_is_no_pile_and_has_nothing_of_its_own_to_report() {
+    let row = examine_pile(&home("/x", &[file(INTENT_FILE, "Why.\n")]));
+    assert_eq!((row.is, row.intent.as_deref()), (Is::NotAPile, None));
+    assert!(row.findings.is_empty());
+}
+
+#[test]
+fn a_config_that_cannot_be_read_or_is_a_link_is_refused() {
+    let bad = examine_pile(&home("/bad", &[file(CONFIG_FILE, "kind = gitpile\n")]));
+    assert_eq!(
+        (bad.is, codes(&bad)),
+        (Is::Refused, vec!["unreadable-config"])
     );
-    let s = survey(&m).unwrap();
-    let bad = s.find("/bad").unwrap();
-    assert_eq!(bad.is, Is::Refused);
+    let link = examine_pile(&home(
+        "/link",
+        &[(CONFIG_FILE, FileKind::Symlink, "../config".into())],
+    ));
+    assert_eq!(codes(&link), ["config-not-a-file"]);
+}
+
+#[test]
+fn gathered_rows_know_their_parent_and_what_two_of_them_claim() {
+    let pile = |path: &str, id: &str, name: &str| {
+        examine_pile(&home(
+            path,
+            &[
+                file(CONFIG_FILE, render(id, name)),
+                file(INTENT_FILE, "Why.\n"),
+            ],
+        ))
+    };
+    let s = gather(vec![
+        pile("/", A, "top"),
+        pile("/lib", B, "lib"),
+        pile("/copy", B, "lib"),
+    ]);
+    assert_eq!(s.find("/lib").unwrap().parent.as_deref(), Some("/"));
+    assert_eq!(
+        codes(s.find("/copy").unwrap()),
+        ["id-claimed-twice", "name-claimed-twice"]
+    );
+    assert!(s.find("/").unwrap().findings.is_empty());
+    assert!(s.failed());
+}
+
+#[test]
+fn a_config_that_cannot_be_read_names_its_line_and_is_still_a_pile_above_others() {
+    let bad = examine_pile(&home(
+        "/bad",
+        &[file(
+            CONFIG_FILE,
+            format!("kind = gitpile\nversion = 1\nid = {A}\ncolour = x\n"),
+        )],
+    ));
     let f = &bad.findings[0];
     assert_eq!(
         (f.code, f.severity, f.line, f.column),
@@ -69,17 +140,14 @@ fn a_config_that_cannot_be_read_is_a_problem_naming_its_line_and_the_rest_is_sti
         "{}",
         f.message
     );
+    let s = gathered(vec![
+        pile("/", A, "top", "The whole of it.\n"),
+        bad,
+        pile("/bad/inner", &"7".repeat(32), "inner", "Inner.\n"),
+    ]);
     // A refused config claims no id, so the top's id is still its own.
     assert!(s.find("/").unwrap().findings.is_empty());
     // And it is still the pile above the piles under it.
-    declare(
-        &mut m,
-        "/bad/inner",
-        "7".repeat(32).as_str(),
-        "inner",
-        Some("Inner.\n"),
-    );
-    let s = survey(&m).unwrap();
     assert_eq!(
         s.find("/bad/inner").unwrap().parent.as_deref(),
         Some("/bad")
@@ -89,173 +157,70 @@ fn a_config_that_cannot_be_read_is_a_problem_naming_its_line_and_the_rest_is_sti
 
 #[test]
 fn an_id_or_a_name_claimed_twice_is_a_problem_in_each_pile() {
-    let mut m = well();
-    declare(&mut m, "/copy", B, "lib", Some("A copy.\n"));
-    m.commit("copy");
-    let s = survey(&m).unwrap();
-    assert_eq!(
-        codes(&s, "/copy"),
-        ["id-claimed-twice", "name-claimed-twice"]
-    );
-    assert_eq!(
-        codes(&s, "/lib"),
-        ["id-claimed-twice", "name-claimed-twice"]
-    );
-    assert!(
-        s.find("/lib").unwrap().findings[0]
-            .message
-            .contains(":/copy")
-    );
+    let s = gathered(vec![
+        pile("/", A, "top", "The whole of it.\n"),
+        pile("/copy", B, "lib", "A copy.\n"),
+        pile("/lib", B, "lib", "The parser.\n"),
+    ]);
+    for path in ["/copy", "/lib"] {
+        assert_eq!(
+            codes(s.find(path).unwrap()),
+            ["id-claimed-twice", "name-claimed-twice"]
+        );
+    }
+    let lib = &s.find("/lib").unwrap().findings[0];
+    assert!(lib.message.contains(":/copy"), "{}", lib.message);
+    assert_eq!(lib.file, "/lib/.pile/config");
 }
 
 #[test]
-fn an_intent_missing_empty_unanswered_or_unclosed_is_a_problem() {
-    let mut m = Memory::new();
-    declare(&mut m, "/none", A, "none", None);
-    declare(
-        &mut m,
-        "/empty",
-        "1".repeat(32).as_str(),
-        "empty",
-        Some("  \n"),
+fn an_intent_missing_empty_unanswered_unclosed_or_a_link_is_a_problem() {
+    let none = examine_pile(&home("/none", &[file(CONFIG_FILE, render(A, "none"))]));
+    assert_eq!(codes(&none), ["no-intent"]);
+    assert_eq!(codes(&pile("/empty", A, "empty", "  \n")), ["intent-empty"]);
+    assert_eq!(
+        codes(&pile("/asked", A, "asked", intent::template())),
+        ["intent-unanswered"]
     );
-    declare(
-        &mut m,
-        "/asked",
-        "2".repeat(32).as_str(),
-        "asked",
-        Some(intent::template()),
+    let open = pile("/open", A, "open", "A claim.\n<!-- never\nclosed\n");
+    assert_eq!(codes(&open), ["intent-comment-unclosed"]);
+    assert_eq!(
+        (open.findings[0].line, open.findings[0].column),
+        (Some(2), Some(1))
     );
-    declare(
-        &mut m,
-        "/open",
-        "3".repeat(32).as_str(),
-        "open",
-        Some("A claim.\n<!-- never\nclosed\n"),
-    );
-    m.write_kind(
-        "/link/.pile/config",
-        FileKind::File,
-        render(&"4".repeat(32), "link"),
-    );
-    m.write_kind("/link/.pile/intent.md", FileKind::Symlink, "../../x");
-    m.commit("declare");
-    let s = survey(&m).unwrap();
-    assert_eq!(codes(&s, "/none"), ["no-intent"]);
-    assert_eq!(codes(&s, "/empty"), ["intent-empty"]);
-    assert_eq!(codes(&s, "/asked"), ["intent-unanswered"]);
-    assert_eq!(codes(&s, "/open"), ["intent-comment-unclosed"]);
-    let open = &s.find("/open").unwrap().findings[0];
-    assert_eq!((open.line, open.column), (Some(2), Some(1)));
-    assert_eq!(codes(&s, "/link"), ["intent-not-a-file"]);
+    let link = examine_pile(&home(
+        "/link",
+        &[
+            file(CONFIG_FILE, render(A, "link")),
+            (INTENT_FILE, FileKind::Symlink, "../../x".into()),
+        ],
+    ));
+    assert_eq!(codes(&link), ["intent-not-a-file"]);
+    assert_eq!(link.intent, None);
+    let s = gathered(vec![none]);
+    assert!(s.failed());
 }
 
 #[test]
 fn a_heading_or_no_name_is_a_warning_and_does_not_fail() {
-    let mut m = Memory::new();
-    declare(&mut m, "/", A, "", Some("# /\n\nThe whole of it.\n"));
-    m.commit("declare");
-    let s = survey(&m).unwrap();
-    assert_eq!(codes(&s, "/"), ["no-name", "intent-heading"]);
-    let heading = &s.find("/").unwrap().findings[1];
+    let s = gathered(vec![pile("/", A, "", "# /\n\nThe whole of it.\n")]);
+    let top = s.find("/").unwrap();
+    assert_eq!(codes(top), ["no-name", "intent-heading"]);
+    let heading = &top.findings[1];
     assert_eq!(
         (heading.severity, heading.line, heading.column),
         (Severity::Warning, Some(1), Some(1))
     );
-    assert_eq!(s.find("/").unwrap().headline, "The whole of it.");
+    assert_eq!(top.headline, "The whole of it.");
     assert!(!s.failed());
 }
 
 #[test]
-fn unread_files_an_uncommitted_pile_and_a_pile_directory_with_no_config_are_notes() {
-    let mut m = well();
-    // A .toml file is crates/graph's to read, and to report on.
-    m.write("/lib/.pile/links.toml", "");
-    m.write("/lib/.pile/notes.md", "");
-    m.write("/lib/.pile/guide/one.md", "");
-    m.write("/stray/.pile/notes.txt", "");
-    declare(
-        &mut m,
-        "/new",
-        "5".repeat(32).as_str(),
-        "new",
-        Some("New.\n"),
-    );
-    let s = survey(&m).unwrap();
-    assert_eq!(codes(&s, "/lib"), ["unread-file", "unread-file"]);
-    assert_eq!(
-        s.find("/lib").unwrap().findings[0].file,
-        "/lib/.pile/guide/one.md"
-    );
-    assert_eq!(codes(&s, "/stray"), ["unread-file", "not-a-pile"]);
-    assert_eq!(s.find("/stray").unwrap().is, Is::NotAPile);
-    assert_eq!(codes(&s, "/new"), ["not-committed"]);
-    assert!(!s.failed());
-    assert_eq!((s.piles(), s.declaring_none()), (3, 1));
-}
-
-#[test]
-fn a_pile_whose_config_is_gone_from_the_working_copy_is_being_unmade() {
-    let mut m = well();
-    m.remove("/lib/.pile/config");
-    let s = survey(&m).unwrap();
-    let lib = s.find("/lib").unwrap();
-    assert_eq!((lib.is, codes(&s, "/lib")), (Is::Unmade, vec!["unmade"]));
-    m.remove("/lib/.pile/intent.md");
-    assert_eq!(survey(&m).unwrap().find("/lib").unwrap().is, Is::Unmade);
-}
-
-#[test]
-fn a_config_inside_a_pile_directory_declares_nothing_and_is_a_problem() {
-    let mut m = well();
-    declare(
-        &mut m,
-        "/lib/.pile/inner",
-        "6".repeat(32).as_str(),
-        "inner",
-        Some("Inner.\n"),
-    );
-    let s = survey(&m).unwrap();
-    assert!(s.find("/lib/.pile/inner").is_none());
-    let lib = codes(&s, "/lib");
-    assert!(lib.contains(&"pile-in-pile-directory"), "{lib:?}");
-    assert!(s.failed());
-    let piles = crate::discover(&m, &State::Working).unwrap();
-    assert!(piles.find("/lib/.pile/inner").is_none());
-}
-
-#[test]
-fn a_symbolic_link_for_a_config_is_a_problem() {
-    let mut m = well();
-    m.write_kind(
-        "/link/.pile/config",
-        FileKind::Symlink,
-        "../../lib/.pile/config",
-    );
-    let s = survey(&m).unwrap();
-    assert_eq!(codes(&s, "/link"), ["config-not-a-file"]);
-}
-
-#[test]
-fn another_repository_inside_one_is_a_note_and_a_pile_file_a_problem() {
-    let mut m = well();
-    m.write_kind("/lib/vendor/other", FileKind::Submodule, "");
-    m.write("/lib/docs/.pile", "not a directory");
-    m.write("/loose/.pile", "");
-    let s = survey(&m).unwrap();
-    let lib = codes(&s, "/lib");
-    assert_eq!(lib, ["pile-directory-is-a-file", "holds-repository"]);
-    // With no pile above it, the finding is kept on its own.
-    let mut bare = Memory::new();
-    bare.write("/x/.pile", "");
-    let s = survey(&bare).unwrap();
-    assert_eq!(s.in_no_pile[0].code, "pile-directory-is-a-file");
-    assert!(s.failed());
-}
-
-#[test]
-fn findings_added_from_elsewhere_join_the_row_of_their_pile() {
-    let mut s = survey(&well()).unwrap();
+fn findings_added_from_elsewhere_join_the_row_of_their_pile_problems_first() {
+    let mut s = gathered(vec![
+        pile("/", A, "top", "The whole of it.\n"),
+        pile("/lib", B, "lib", "The parser.\n"),
+    ]);
     let f = |file: &str, severity| Finding {
         code: "x",
         severity,
@@ -275,44 +240,4 @@ fn findings_added_from_elsewhere_join_the_row_of_their_pile() {
     assert_eq!(files, ["/lib/.pile/b.toml", "/lib/.pile/a.toml"]);
     assert_eq!(s.find("/").unwrap().findings.len(), 1);
     assert!(s.failed());
-}
-
-#[test]
-fn a_finding_added_joins_the_row_whose_home_holds_its_file() {
-    let mut m = well();
-    m.write("/lib/.pile/inner/.pile/notes.md", "");
-    let mut s = survey(&m).unwrap();
-    let before = |path: &str| s.find(path).unwrap().findings.len();
-    let (top, lib) = (before("/"), before("/lib"));
-    let f = |file: &str| Finding {
-        code: "x",
-        severity: Severity::Note,
-        file: file.to_string(),
-        line: None,
-        column: None,
-        message: String::new(),
-        fix: String::new(),
-    };
-    s.add(vec![
-        f("/.pile/a.toml"),
-        f("/lib/.pile/b.toml"),
-        f("/lib/.pile/inner/.pile/c.toml"),
-        f("/lib/.pile-old/d.toml"),
-    ]);
-    let added = |path: &str, already: usize| -> Vec<String> {
-        s.by_home(&s.find(path).unwrap().home).unwrap().findings[already..]
-            .iter()
-            .map(|f| f.file.clone())
-            .collect()
-    };
-    assert_eq!(added("/", top), ["/.pile/a.toml"]);
-    // A .pile/ inside a home is part of it.
-    assert_eq!(
-        added("/lib", lib),
-        ["/lib/.pile/b.toml", "/lib/.pile/inner/.pile/c.toml"]
-    );
-    // A folder named like a home is in none.
-    let loose: Vec<&str> = s.in_no_pile.iter().map(|f| f.file.as_str()).collect();
-    assert_eq!(loose, ["/lib/.pile-old/d.toml"]);
-    assert!(s.by_home("/lib/.pile-old").is_none());
 }

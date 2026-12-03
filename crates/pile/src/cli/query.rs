@@ -169,7 +169,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let (program, file) = program(m)?;
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
+    let s = layout::locate(&found)?.structure;
     if s.is_empty() {
         return Err(target::no_piles(&r));
     }

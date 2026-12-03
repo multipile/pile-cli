@@ -4,7 +4,9 @@
 //! A command that reads a repository calls [`Repository::open`] with the
 //! directory it was run in, and asks every question of
 //! [`Repository::storage`]. It never asks git itself. What the storage can
-//! be asked is crates/storage/src/lib.rs.
+//! be asked is crates/storage/src/lib.rs. Where the piles are, it asks of
+//! crates/layout, which locates them through the same storage
+//! ([`Repository::piles`], [`Repository::relations`]).
 //!
 //! Each way a backend fails becomes a refusal here, with a code of its own,
 //! and so does a config that cannot be read. So every command refuses one
@@ -12,6 +14,7 @@
 
 use std::path::Path;
 
+use graph::Relations;
 use piles::Structure;
 use storage::{Error, State, Storage};
 
@@ -58,7 +61,15 @@ impl Repository {
 
     /// Every pile the working copy declares.
     pub fn piles(&self) -> Result<Structure, Refusal> {
-        Ok(piles::discover(self.storage(), &State::Working)?)
+        Ok(layout::discover(self.storage(), &State::Working)?.structure)
+    }
+
+    /// Every row the repository declares at a state: its piles, located,
+    /// and what their `.toml` files declare that checks.
+    pub fn relations(&self, at: &State) -> Result<Relations, Refusal> {
+        let found = self.storage().declarations(at)?;
+        let located = layout::locate(&found)?;
+        Ok(graph::relations(&located.structure, &found))
     }
 }
 
@@ -81,8 +92,16 @@ pub(crate) fn path_in(top: &Path, dir: &Path) -> String {
 impl From<piles::Error> for Refusal {
     fn from(e: piles::Error) -> Refusal {
         match e {
-            piles::Error::Storage(e) => e.into(),
             piles::Error::Config { .. } => Refusal::new(Code::UnreadableConfig, e.to_string()),
+        }
+    }
+}
+
+impl From<layout::Error> for Refusal {
+    fn from(e: layout::Error) -> Refusal {
+        match e {
+            layout::Error::Storage(e) => e.into(),
+            layout::Error::Piles(e) => e.into(),
         }
     }
 }

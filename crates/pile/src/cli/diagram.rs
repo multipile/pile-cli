@@ -216,7 +216,7 @@ fn changed_since(
     let storage = r.storage();
     let at = State::At(since.revision.clone());
     let found = storage.declarations(&at)?;
-    let then = diagrams::found(&piles::home::in_tree(&found));
+    let then = diagrams::found(&layout::homes(&found));
     let mut changed = storage.changes(Some(&since.revision), &State::Working)?;
     // A pile whose diagrams alone changed did not change what it holds. A
     // diagram is one at the revision or now: one added is only there now,
@@ -234,8 +234,8 @@ fn changed_since(
     // A node that is not a pile, and an edge, is touched by what it
     // declares. Where the revision's declarations do not read, nothing says
     // what they were, so none is.
-    let touched = piles::structure(&found)
-        .map(|s| graph::touched(&graph::relations(&s, &found), &declared.rows))
+    let touched = layout::locate(&found)
+        .map(|then| graph::touched(&graph::relations(&then.structure, &found), &declared.rows))
         .unwrap_or_default();
     Ok(Changed {
         then,
@@ -288,8 +288,9 @@ fn list(m: &ArgMatches, out: &mut Out) -> Result {
     super::no_args("diagram list", m)?;
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
-    let now = diagrams::found(&piles::home::in_tree(&found));
+    let located = layout::locate(&found)?;
+    let s = located.structure;
+    let now = diagrams::found(&located.homes);
     let since = since_of(&r, m)?;
     let listed: Vec<Listed> = match &since {
         Some(since) => changes_since(&r, &s, &now, since, &Declared::of(&found, &s))?,
@@ -414,8 +415,9 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
 
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
-    let all = diagrams::found(&piles::home::in_tree(&found));
+    let located = layout::locate(&found)?;
+    let s = located.structure;
+    let all = diagrams::found(&located.homes);
     let since = since_of(&r, m)?;
     let diagram = match which(&r, &s, &all, arg) {
         Ok(diagram) => diagram,
@@ -505,7 +507,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             let then = r
                 .storage()
                 .declarations(&State::At(since.revision.clone()))?;
-            let before = diagrams::found(&piles::home::in_tree(&then))
+            let before = diagrams::found(&layout::homes(&then))
                 .into_iter()
                 .find(|d| d.path == diagram.path)
                 .filter(|d| d.source.is_some())
@@ -517,7 +519,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             // revision's declarations do not read there is no graph to
             // hold the first version to, and only what is drawn is
             // compared.
-            let swapped = match (piles::structure(&then), graph) {
+            let swapped = match (layout::locate(&then).map(|then| then.structure), graph) {
                 (Ok(s_then), Some(graph)) => {
                     let declared_then = Declared::of(&then, &s_then);
                     diagrams::swapped(

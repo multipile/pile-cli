@@ -1,19 +1,20 @@
-//! What a pile is, read from a repository: its config, its id, name and
+//! What a pile is, read from its declarations: its config, its id, name and
 //! path, which piles it sits in and holds, and its intent.
 //!
 //! A pile is declared by the config in its home ([`home`]), the folder that
-//! holds its declarations, and by nothing else. So [`discover`] asks the
-//! storage for every declaration file, finds the homes they are in, and
-//! builds the [`Structure`] from the configs it finds. Nothing lists the
-//! piles, and nothing records which pile holds which: both are worked out
-//! again on every read.
+//! holds its declarations, and by nothing else. crates/layout finds the
+//! homes in a repository, and [`structure`] builds the [`Structure`] from
+//! the configs they hold. Nothing lists the piles, and nothing records which
+//! pile holds which: both are worked out again on every read.
 //!
 //! A path is in the nearest pile at or above it ([`Structure::owner`]).
 //! Every question about piles rests on that one rule: which pile a file is
 //! in, which pile holds which, what a pile's own files are, and where a
 //! change landed ([`changes`]).
 //!
-//! Nothing here writes, and nothing here knows how a repository is stored.
+//! Nothing here writes, and nothing here reads a repository: it is handed
+//! the homes and their files. It takes only the plain types of the storage
+//! interface, such as a file's content and a change, and asks it nothing.
 //! The command line writes `.pile/` files with what [`config`] and
 //! [`intent`] render.
 
@@ -21,7 +22,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::ops::Deref;
 
-use storage::{Content, FileKind, State, Storage, Subtree};
+use storage::{Content, FileKind, Subtree};
 
 pub mod changes;
 pub mod config;
@@ -35,11 +36,13 @@ pub use home::{Home, Homes, Layout};
 
 /// The path of the pile at the top of a repository.
 pub const ROOT: &str = "/";
-/// The directory that makes a subtree a pile.
+/// The name of the folder a layout keeps piles' declarations in. The
+/// in-tree layout puts one in the folder a pile covers, as its home:
+/// `/lib/.pile` for `/lib`.
 pub const PILE_DIR: &str = ".pile";
-/// The file in it that declares the pile.
+/// The file in a home that declares its pile.
 pub const CONFIG_FILE: &str = "config";
-/// The file in it that says why the pile exists.
+/// The file in a home that says why its pile exists.
 pub const INTENT_FILE: &str = "intent.md";
 /// How a name is typed when it must be read as a name: `@lib`.
 pub const SIGIL: &str = "@";
@@ -66,11 +69,11 @@ pub struct Position {
     pub column: usize,
 }
 
-/// What stops the piles being read.
+/// What stops the piles being read from their homes. That the storage
+/// could not hand the homes over is crates/layout's error, which holds
+/// this one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
-    /// The storage could not answer.
-    Storage(storage::Error),
     /// A pile's config could not be read. `file` is where it is, from the
     /// top of the repository, and `why` says which line is wrong and how.
     Config { file: String, why: config::Refused },
@@ -79,19 +82,12 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Storage(e) => e.fmt(f),
             Error::Config { file, why } => write!(f, "{}: {why}", shown(file)),
         }
     }
 }
 
 impl std::error::Error for Error {}
-
-impl From<storage::Error> for Error {
-    fn from(e: storage::Error) -> Error {
-        Error::Storage(e)
-    }
-}
 
 /// One pile: the subtree it covers, its home, what its config says, and
 /// its intent.
@@ -232,6 +228,13 @@ pub struct Structure {
     /// Every file in a home that is not a pile's config, its intent or a
     /// `.toml` file, such as `notes.md`, sorted. Each is skipped,
     /// and nothing is refused for it.
+    ///
+    /// This is what `pile show` lists as a pile's unread files. It is not
+    /// the rule of doctor's `unread-file` finding, which crates/layout's
+    /// survey applies to each home: that one leaves out a home's diagrams,
+    /// which crates/diagrams reads from the homes, and this one counts them,
+    /// since nothing that reads a structure reads a diagram. Both answers
+    /// are pinned as they are, so neither rule changes on its own.
     pub unread: Vec<String>,
 }
 
@@ -407,26 +410,20 @@ fn claimed_twice(
     by
 }
 
-/// Every pile the repository declares at a state: the working copy, where a
-/// pile declared a minute ago counts, or a revision.
+/// The piles these homes declare: one for each home with a config.
 ///
-/// It fails whole when one config cannot be read. Read as no config, that
-/// pile's paths would go to the pile above it without a word.
-pub fn discover(storage: &dyn Storage, at: &State) -> Result<Structure, Error> {
-    structure(&storage.declarations(at)?)
-}
-
-/// The piles these declaration files declare, as [`discover`] reads them. A
-/// reader that needs the files too asks the storage for them once, and
-/// passes them here.
-pub fn structure(found: &[Content]) -> Result<Structure, Error> {
-    let homes = home::in_tree(found);
+/// It fails whole when one config cannot be read, and names the first
+/// such config in the order the layout found the configs
+/// ([`Homes::configs`]). Read as no config, that pile's paths would go to
+/// the pile above it without a word.
+pub fn structure(homes: &Homes) -> Result<Structure, Error> {
     // A config that cannot be read refuses the rest, and the first such
     // config in the order the files were found is the one named.
-    let order: BTreeMap<&str, usize> = found
+    let order: BTreeMap<&str, usize> = homes
+        .configs
         .iter()
         .enumerate()
-        .map(|(i, c)| (c.path.as_str(), i))
+        .map(|(i, c)| (c.as_str(), i))
         .collect();
     let mut configs: Vec<(&Home, &Content)> = homes
         .homes

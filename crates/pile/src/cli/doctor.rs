@@ -1,7 +1,7 @@
 use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use piles::doctor::{Finding, Is, Row, Severity, Survey, survey_of};
+use piles::doctor::{Finding, Is, Row, Severity, Survey};
 use piles::shown;
 use storage::State;
 
@@ -135,16 +135,16 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let full = m.get_flag("full");
     let r = open()?;
     let found = r.storage().declarations(&State::Working)?;
-    let mut s = survey_of(r.storage(), &found)?;
+    let mut s = layout::survey(r.storage(), &found)?;
     let rows = graph::check(&mut s, &found);
     // A diagram is held to the graph only when every pile's config reads:
     // a node declared in a pile whose config does not is not in the rows,
     // and would be reported missing by mistake. With no diagram to hold,
     // the graph is not built.
-    let homes = piles::home::in_tree(&found);
+    let homes = layout::homes(&found);
     let kept = found.iter().any(|c| homes.is_diagram(&c.path));
-    let declared = (kept.then(|| piles::structure(&found).ok()).flatten())
-        .map(|piles| Declared::of_rows(rows, &piles));
+    let declared = (kept.then(|| layout::locate(&found).ok()).flatten())
+        .map(|located| Declared::of_rows(rows, &located.structure));
     let graph = declared.as_ref().map(Declared::graph);
     if m.get_flag("diagrams") {
         return only_diagrams(out, &s, &homes, graph);

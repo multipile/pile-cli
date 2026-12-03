@@ -2,7 +2,7 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
 use piles::config::{self, AUX, KEY_KIND, KIND};
-use piles::{CONFIG_FILE, Home, INTENT_FILE, intent};
+use piles::{CONFIG_FILE, INTENT_FILE, intent};
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
@@ -150,7 +150,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         )
     })?;
     // A pile declared here is kept in its own folder, in the tree.
-    let home = Home::in_tree(&path);
+    let home = layout::gitpile::home(&path);
     let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
     let rendered = config::render_kind(kind, &id, &name);
     if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
