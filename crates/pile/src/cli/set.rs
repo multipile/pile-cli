@@ -138,19 +138,19 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     }
 
     let r = open()?;
-    let s = target::declared(&r)?;
-    let pile = target::chosen(&r, &s, rest.first().map(String::as_str))?;
+    let reading = r.read(&State::Working)?;
+    let s = target::declared(&r, &reading)?;
+    let pile = target::chosen(&r, s, rest.first().map(String::as_str))?;
     if !forget {
-        name_free(&s, &value, Some(&pile.path))?;
+        name_free(s, &value, Some(&pile.path))?;
     }
     let file = pile.config_path();
-    let content = r
-        .storage()
-        .read(&State::Working, &[file.as_str()])?
-        .pop()
-        .flatten()
+    // The config as the reading found it: the one the pile was read from.
+    let content = (reading.homes().homes.iter())
+        .find(|h| h.dir == pile.home)
+        .and_then(|h| h.get(piles::CONFIG_FILE))
         .ok_or_else(|| Refusal::new(Code::Failed, format!("{file} is not there to rewrite")))?;
-    let content = String::from_utf8_lossy(&content);
+    let content = String::from_utf8_lossy(&content.bytes);
     let git_file = file.trim_start_matches('/').to_string();
     let config = piles::shown(&file);
     let changed = match config::set_line(&content, KEY_NAME, &value, &[KEY_ID]) {

@@ -804,3 +804,130 @@ fn a_repository_with_no_pile_is_answered_as_pinned() {
     s.ask(&["files"]);
     hold("none", &s.out);
 }
+
+/// A diagram of the top pile and `@lib`, titled.
+fn both(title: &str) -> String {
+    format!(
+        r#"diagram dependency version=1 {{
+  title "{title}"
+  desc "The top pile and the library."
+  box top pile:id="{}"
+  box lib pile:id="{}"
+  line top lib
+}}
+"#,
+        id_of("a"),
+        id_of("c")
+    )
+}
+
+/// A config that does not read: it takes no key `colour`.
+fn refused_config() -> String {
+    format!(
+        "kind = gitpile\nversion = 1\nid = {}\ncolour = blue\n",
+        id_of("c")
+    )
+}
+
+/// A repository whose `lib` config was refused at the last commit, and
+/// reads in the working copy: every command that reads the revision too
+/// is answered with it refused there. One diagram is edited since, and one
+/// is not.
+fn mended() -> Repo {
+    let r = fresh();
+    r.declare(".", "a", "top");
+    r.intent(".", "The whole repository.\n");
+    r.write("lib/.pile/config", &refused_config());
+    r.intent("lib", "The library.\n");
+    r.write("lib/a.txt", "a\n");
+    r.write(".pile/diagrams/both.diagram", &both("Before"));
+    r.write(".pile/diagrams/still.diagram", &both("Still"));
+    commit(&r, 1, "declare");
+    r.declare("lib", "c", "lib");
+    r.write("lib/a.txt", "b\n");
+    r.write(".pile/diagrams/both.diagram", &both("After"));
+    r
+}
+
+#[test]
+fn a_repository_refused_at_a_revision_and_read_now_is_answered_as_pinned() {
+    let r = mended();
+    let mut s = Session::new(&r);
+    s.ask(&["show", "@lib"]);
+    s.ask(&["show", "--at", "HEAD", "@top"]);
+    s.ask(&["show", "--at", "HEAD", ":/lib"]);
+    s.ask(&["gitdiff", "HEAD"]);
+    s.ask(&["diagram", "list", "--since", "HEAD"]);
+    s.ask(&[
+        "diagram",
+        "render",
+        "--since",
+        "HEAD",
+        "-o",
+        "out/both.html",
+        "both",
+    ]);
+    s.ask(&[
+        "diagram",
+        "render",
+        "--since",
+        "HEAD",
+        "-o",
+        "out/still.html",
+        "still",
+    ]);
+    hold("mended", &s.out);
+}
+
+/// A repository whose `lib` config reads at the last commit, and is
+/// refused in the working copy.
+fn spoiled() -> Repo {
+    let r = fresh();
+    r.declare(".", "a", "top");
+    r.intent(".", "The whole repository.\n");
+    r.declare("lib", "c", "lib");
+    r.intent("lib", "The library.\n");
+    r.write(".pile/diagrams/both.diagram", &both("Before"));
+    commit(&r, 1, "declare");
+    r.write("lib/.pile/config", &refused_config());
+    r.write(".pile/diagrams/both.diagram", &both("After"));
+    r
+}
+
+#[test]
+fn a_repository_read_at_a_revision_and_refused_now_is_answered_as_pinned() {
+    let r = spoiled();
+    let mut s = Session::new(&r);
+    s.ask(&["show", "--at", "HEAD", "@lib"]);
+    s.ask(&[
+        "diagram",
+        "render",
+        "--since",
+        "HEAD",
+        "-o",
+        "out/both.html",
+        "both",
+    ]);
+    s.ask_in("lib", &["set", "name", "other"]);
+    r.write("fresh/a.txt", "a\n");
+    s.ask_in("fresh", &["init"]);
+    hold("spoiled", &s.out);
+}
+
+/// A repository with no commit at all, then a pile declared in it. It is
+/// declared below the top, whose name the temporary directory chooses.
+#[test]
+fn a_repository_with_no_commit_is_answered_as_pinned() {
+    let r = Repo::empty();
+    r.write("src/main.rs", "fn main() {}\n");
+    let mut s = Session::new(&r);
+    s.ask(&["doctor"]);
+    s.ask(&["list"]);
+    s.ask(&["status"]);
+    s.ask_in("src", &["init"]);
+    s.ask(&["doctor"]);
+    s.ask(&["list"]);
+    s.ask(&["status"]);
+    s.minted("src/.pile/config");
+    hold("uncommitted", &s.out);
+}

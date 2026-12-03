@@ -14,8 +14,9 @@
 //! under the owner `pile` ([`meta`]): which node a box stands for, which
 //! edge a line does, what the diagram should show, as Datalog programs, and
 //! what it leaves out on purpose. Held to the graph, that gives doctor's
-//! findings ([`findings`]), what a change touched of what a diagram stands
-//! for ([`changes`]), what an edited diagram stands for that it did not
+//! findings ([`findings`] of one, [`findings_in`] of every one the homes
+//! hold), what a change touched of what a diagram stands for
+//! ([`changes`]), what an edited diagram stands for that it did not
 //! ([`swapped`]), and what it should show and does not ([`misses`]).
 //!
 //! multipile's diagrams also hint where a file's own choice draws worse
@@ -28,7 +29,7 @@ use diagram_document::{Report, Subject};
 pub use diagram_format as format;
 use diagram_format::finding::locate;
 use piles::Homes;
-use piles::doctor::{Finding, Severity, Survey};
+use piles::doctor::{Finding, Severity};
 
 mod checks;
 pub mod meta;
@@ -74,16 +75,15 @@ pub fn found(homes: &Homes) -> Vec<Diagram> {
     all
 }
 
-/// Adds what is wrong with each diagram the homes hold to the survey, each
-/// finding to the row of the home it is in. `graph` is the graph of the
+/// What is wrong with each diagram the homes hold, diagram by diagram in
+/// path order, for `pile doctor` to report. `graph` is the graph of the
 /// same files, given only when every pile's config reads: without it, a
 /// diagram is held to what its file alone shows.
-pub fn check(survey: &mut Survey, homes: &Homes, graph: Option<Graph>) {
-    let findings = found(homes)
+pub fn findings_in(homes: &Homes, graph: Option<Graph>) -> Vec<Finding> {
+    found(homes)
         .iter()
         .flat_map(|d| findings(d, graph))
-        .collect();
-    survey.add(findings);
+        .collect()
 }
 
 /// What is wrong with one diagram, in the order of the file: each rule of

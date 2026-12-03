@@ -241,3 +241,38 @@ fn findings_added_from_elsewhere_join_the_row_of_their_pile_problems_first() {
     assert_eq!(s.find("/").unwrap().findings.len(), 1);
     assert!(s.failed());
 }
+
+#[test]
+fn a_finding_within_a_subtree_joins_the_nearest_pile_whose_config_reads() {
+    let mut s = gathered(vec![
+        pile("/lib", B, "lib", "The parser.\n"),
+        examine_pile(&home("/lib/x", &[file(INTENT_FILE, "Why.\n")])),
+    ]);
+    let f = |file: &str, severity| Finding {
+        code: "x",
+        severity,
+        file: file.to_string(),
+        line: None,
+        column: None,
+        message: String::new(),
+        fix: String::new(),
+    };
+    s.add_in_subtree(vec![
+        f("/lib/x/vendor", Severity::Note),
+        f("/lib/docs/.pile", Severity::Problem),
+        f("/other/.pile", Severity::Problem),
+    ]);
+    let files = |path: &str| -> Vec<String> {
+        s.find(path)
+            .unwrap()
+            .findings
+            .iter()
+            .map(|f| f.file.clone())
+            .collect()
+    };
+    // A home with no config is no pile to hold it, and problems come first.
+    assert_eq!(files("/lib"), ["/lib/docs/.pile", "/lib/x/vendor"]);
+    assert!(files("/lib/x").is_empty());
+    let loose: Vec<&str> = s.in_no_pile.iter().map(|f| f.file.as_str()).collect();
+    assert_eq!(loose, ["/other/.pile"]);
+}

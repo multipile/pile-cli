@@ -716,14 +716,16 @@ fn a_node_is_at_home_in_the_pile_that_declares_it_and_a_pile_in_itself() {
 }
 
 #[test]
-fn doctor_s_check_returns_the_rows_a_read_gives() {
+fn doctor_s_findings_come_with_the_rows_a_read_gives() {
     let m = repository(&[
         ("/app/.pile/links.toml", &format!("{V}{USES_API}")),
         ("/app/.pile/nodes.toml", &format!("{V}{GIT}")),
     ]);
     let found = m.declarations(&State::Working).unwrap();
-    let mut survey = layout::survey(&m, &found).unwrap();
-    let r = check(&mut survey, &found);
+    let structure = layout::locate(&found).unwrap().structure;
+    let piles: Vec<piles::Pile> = structure.ordered().into_iter().cloned().collect();
+    let (r, wrong) = findings(&piles, &found);
+    assert_eq!(wrong, vec![]);
     assert_eq!(r, read(&m, &State::Working).unwrap());
     assert!(r.edge(&pile(APP), "uses", &pile(API)).is_some());
     assert!(r.edge(&pile(API), "uses", &pile(APP)).is_none());

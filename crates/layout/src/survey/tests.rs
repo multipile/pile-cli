@@ -1,16 +1,19 @@
-//! The survey, read from repositories held in memory: what only the layout
-//! can see, where a home is and what history says of it. The checks of a
-//! pile on its own are tested in crates/piles, on homes made by hand.
+//! The layout's survey, read from repositories held in memory: what only
+//! the layout can see, where a home is and what history says of it. The
+//! checks of a pile on its own are tested in crates/piles, on homes made by
+//! hand, and the report doctor puts together from both is pinned in the
+//! suite of crates/pile.
 
 use piles::config::render;
+use piles::doctor::{Is, Survey, examine_pile, gather};
 use piles::{INTENT_FILE, join};
 use storage::memory::Memory;
 
 use super::*;
 
-/// The survey of the working copy's declarations.
-fn surveyed(m: &Memory) -> Result<Survey, storage::Error> {
-    survey(m, &m.declarations(&State::Working)?)
+/// What the layout finds of the working copy's homes.
+fn surveyed(m: &Memory) -> Result<Sites, storage::Error> {
+    survey(m, &crate::homes(&m.declarations(&State::Working)?))
 }
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -23,13 +26,24 @@ fn declare(m: &mut Memory, path: &str, id: &str, name: &str, intent: Option<&str
     }
 }
 
-fn codes(s: &Survey, path: &str) -> Vec<&'static str> {
-    s.find(path)
-        .unwrap()
-        .findings
-        .iter()
-        .map(|f| f.code)
-        .collect()
+/// The site of the home that covers path.
+fn site<'a>(s: &'a Sites, path: &str) -> &'a Site {
+    s.homes.iter().find(|h| h.home.path == path).unwrap()
+}
+
+/// What its history says of the home at path, once the checks of a pile
+/// on its own have said whether its config reads.
+fn history(s: &Sites, path: &str) -> Option<Finding> {
+    let site = site(s, path);
+    site.history(examine_pile(&site.home).is == Is::Pile)
+}
+
+/// What the layout finds of the home at path: where it is, the files it
+/// holds and what a home with no config is, then its history.
+fn codes(s: &Sites, path: &str) -> Vec<&'static str> {
+    let mut codes: Vec<&'static str> = site(s, path).findings.iter().map(|f| f.code).collect();
+    codes.extend(history(s, path).map(|f| f.code));
+    codes
 }
 
 /// A repository whose piles are all well, committed.
@@ -44,13 +58,13 @@ fn well() -> Memory {
 #[test]
 fn a_repository_whose_piles_are_well_has_nothing_to_report() {
     let s = surveyed(&well()).unwrap();
-    assert_eq!(s.rows.len(), 2);
-    assert!(s.rows.iter().all(|r| r.findings.is_empty()), "{s:?}");
-    assert!(!s.failed());
-    let lib = s.find("/lib").unwrap();
-    assert_eq!((lib.is, lib.headline.as_str()), (Is::Pile, "The parser."));
-    assert_eq!(lib.parent.as_deref(), Some("/"));
-    assert!(lib.committed);
+    assert_eq!(s.homes.len(), 2);
+    assert!(s.loose.is_empty());
+    for path in ["/", "/lib"] {
+        assert!(codes(&s, path).is_empty(), "{s:?}");
+        assert!(site(&s, path).committed);
+        assert!(!site(&s, path).unmade);
+    }
 }
 
 #[test]
@@ -70,15 +84,13 @@ fn unread_files_an_uncommitted_pile_and_a_pile_directory_with_no_config_are_note
     );
     let s = surveyed(&m).unwrap();
     assert_eq!(codes(&s, "/lib"), ["unread-file", "unread-file"]);
-    assert_eq!(
-        s.find("/lib").unwrap().findings[0].file,
-        "/lib/.pile/guide/one.md"
-    );
+    assert_eq!(site(&s, "/lib").findings[0].file, "/lib/.pile/guide/one.md");
     assert_eq!(codes(&s, "/stray"), ["unread-file", "not-a-pile"]);
-    assert_eq!(s.find("/stray").unwrap().is, Is::NotAPile);
+    assert!(!site(&s, "/stray").unmade);
     assert_eq!(codes(&s, "/new"), ["not-committed"]);
-    assert!(!s.failed());
-    assert_eq!((s.piles(), s.declaring_none()), (3, 1));
+    assert!(!site(&s, "/new").committed);
+    let every = s.homes.iter().flat_map(|h| &h.findings);
+    assert!(every.into_iter().all(|f| f.severity == Severity::Note));
 }
 
 #[test]
@@ -86,10 +98,24 @@ fn a_pile_whose_config_is_gone_from_the_working_copy_is_being_unmade() {
     let mut m = well();
     m.remove("/lib/.pile/config");
     let s = surveyed(&m).unwrap();
-    let lib = s.find("/lib").unwrap();
-    assert_eq!((lib.is, codes(&s, "/lib")), (Is::Unmade, vec!["unmade"]));
+    assert!(site(&s, "/lib").unmade);
+    assert_eq!(codes(&s, "/lib"), ["unmade"]);
     m.remove("/lib/.pile/intent.md");
-    assert_eq!(surveyed(&m).unwrap().find("/lib").unwrap().is, Is::Unmade);
+    let s = surveyed(&m).unwrap();
+    assert!(site(&s, "/lib").home.files.is_empty());
+    assert!(site(&s, "/lib").unmade);
+    assert_eq!(codes(&s, "/lib"), ["unmade"]);
+}
+
+#[test]
+fn a_config_whose_pile_does_not_read_is_left_to_the_pile_s_checks() {
+    let mut m = Memory::new();
+    m.write("/.pile/config", "not a config");
+    let s = surveyed(&m).unwrap();
+    // A config refused is a config: no finding of history is made of it,
+    // and it is not being unmade.
+    assert_eq!(codes(&s, "/"), Vec::<&str>::new());
+    assert!(!site(&s, "/").unmade);
 }
 
 #[test]
@@ -103,11 +129,16 @@ fn a_config_inside_a_pile_directory_declares_nothing_and_is_a_problem() {
         Some("Inner.\n"),
     );
     let s = surveyed(&m).unwrap();
-    assert!(s.find("/lib/.pile/inner").is_none());
-    let lib = codes(&s, "/lib");
-    assert!(lib.contains(&"pile-in-pile-directory"), "{lib:?}");
-    assert!(s.failed());
-    let piles = crate::discover(&m, &State::Working).unwrap().structure;
+    assert!(s.homes.iter().all(|h| h.home.path != "/lib/.pile/inner"));
+    let inside = site(&s, "/lib")
+        .findings
+        .iter()
+        .find(|f| f.code == "pile-in-pile-directory")
+        .unwrap();
+    assert_eq!(inside.severity, Severity::Problem);
+    let piles = crate::locate(&m.declarations(&State::Working).unwrap())
+        .unwrap()
+        .structure;
     assert!(piles.find("/lib/.pile/inner").is_none());
 }
 
@@ -118,21 +149,33 @@ fn another_repository_inside_one_is_a_note_and_a_pile_file_a_problem() {
     m.write("/lib/docs/.pile", "not a directory");
     m.write("/loose/.pile", "");
     let s = surveyed(&m).unwrap();
-    let lib = codes(&s, "/lib");
-    assert_eq!(lib, ["pile-directory-is-a-file", "holds-repository"]);
-    // With no pile above it, the finding is kept on its own.
-    let mut bare = Memory::new();
-    bare.write("/x/.pile", "");
-    let s = surveyed(&bare).unwrap();
-    assert_eq!(s.in_no_pile[0].code, "pile-directory-is-a-file");
-    assert!(s.failed());
+    // In no home: which pile each is in is for the piles to say.
+    assert!(site(&s, "/lib").findings.is_empty());
+    let loose: Vec<(&str, &str)> = s.loose.iter().map(|f| (f.code, f.file.as_str())).collect();
+    assert_eq!(
+        loose,
+        [
+            ("pile-directory-is-a-file", "/lib/docs/.pile"),
+            ("holds-repository", "/lib/vendor/other"),
+            ("pile-directory-is-a-file", "/loose/.pile"),
+        ]
+    );
+    let problem = |f: &Finding| f.severity == Severity::Problem;
+    assert_eq!(s.loose.iter().filter(|f| problem(f)).count(), 2);
 }
 
 #[test]
 fn a_finding_added_joins_the_row_whose_home_holds_its_file() {
     let mut m = well();
     m.write("/lib/.pile/inner/.pile/notes.md", "");
-    let mut s = surveyed(&m).unwrap();
+    // The rows of the homes, as doctor gathers them.
+    let rows = surveyed(&m)
+        .unwrap()
+        .homes
+        .iter()
+        .map(|h| examine_pile(&h.home))
+        .collect();
+    let mut s: Survey = gather(rows);
     let before = |path: &str| s.find(path).unwrap().findings.len();
     let (top, lib) = (before("/"), before("/lib"));
     let f = |file: &str| Finding {

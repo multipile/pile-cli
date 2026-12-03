@@ -204,10 +204,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         Some(rev) => State::At(rev.clone()),
         None => State::Working,
     };
-    let s = layout::discover(storage, &state)?.structure;
-    if s.is_empty() {
-        return Err(target::no_piles(&r));
-    }
+    let reading = r.read(&state)?;
+    let s = target::declared(&r, &reading)?;
     let ends = Ends {
         named,
         from,
@@ -216,7 +214,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     };
     let mut changes = storage.changes(Some(ends.start()), &state)?;
     changes.retain(|c| c.kind != ChangeKind::Untracked);
-    let view = arrange(&s, piles::ROOT, &changes);
+    let view = arrange(s, piles::ROOT, &changes);
     report(out, &ends, &view, all);
     out.markdown = Some(markdown(&ends, &view));
     out.result(result(&ends, &view, all));

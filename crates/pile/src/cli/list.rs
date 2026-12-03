@@ -65,12 +65,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let full = m.get_flag("full");
     let tree = m.get_flag("tree");
     let r = open()?;
-    let s = r.piles()?;
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
     let piles = s.ordered();
     let ids = s.duplicate_ids();
     let names = s.duplicate_names();
-    let rows = r.relations(&State::Working)?;
-    let linked: Vec<Vec<links::Link>> = piles.iter().map(|p| links::of(&rows, &s, p)).collect();
+    let rows = reading.relations()?;
+    let linked: Vec<Vec<links::Link>> = piles.iter().map(|p| links::of(rows, s, p)).collect();
     let value = |p: &Pile| {
         let i = piles
             .iter()
@@ -87,10 +88,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         })
     };
     let listed: Vec<Value> = if tree {
-        s.tops()
-            .into_iter()
-            .map(|p| nested(&s, p, &value))
-            .collect()
+        s.tops().into_iter().map(|p| nested(s, p, &value)).collect()
     } else {
         piles.iter().map(|p| value(p)).collect()
     };
@@ -138,7 +136,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let lines: Vec<(String, String, usize)> = if tree {
         let mut lines = Vec::new();
         for top in s.tops() {
-            branches(&s, top, "", "", &mut |p, lead| {
+            branches(s, top, "", "", &mut |p, lead| {
                 let path = match s.mount(&p.path) {
                     Some((_, at)) => at,
                     None => shown(&p.path),

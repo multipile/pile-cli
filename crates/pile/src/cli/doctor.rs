@@ -1,8 +1,8 @@
 use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use piles::doctor::{Finding, Is, Row, Severity, Survey};
-use piles::shown;
+use piles::doctor::{self, Finding, Is, Row, Severity, Survey};
+use piles::{Pile, shown};
 use storage::State;
 
 use super::{Declared, Out, Result, name_of, no_args, no_positional, open, plural, say, switch};
@@ -134,22 +134,26 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     no_args("doctor", m)?;
     let full = m.get_flag("full");
     let r = open()?;
-    let found = r.storage().declarations(&State::Working)?;
-    let mut s = layout::survey(r.storage(), &found)?;
-    let rows = graph::check(&mut s, &found);
+    let reading = r.read(&State::Working)?;
+    let mut s = assemble(layout::survey(r.storage(), reading.homes())?);
+    // The .toml files of every pile whose config reads: a pile whose config
+    // is refused has its own finding already.
+    let piles: Vec<Pile> = s.rows.iter().filter_map(Row::pile).collect();
+    let (rows, declared) = graph::findings(&piles, reading.files());
+    s.add(declared);
     // A diagram is held to the graph only when every pile's config reads:
     // a node declared in a pile whose config does not is not in the rows,
     // and would be reported missing by mistake. With no diagram to hold,
     // the graph is not built.
-    let homes = layout::homes(&found);
-    let kept = found.iter().any(|c| homes.is_diagram(&c.path));
-    let declared = (kept.then(|| layout::locate(&found).ok()).flatten())
-        .map(|located| Declared::of_rows(rows, &located.structure));
+    let homes = reading.homes();
+    let kept = reading.files().iter().any(|c| homes.is_diagram(&c.path));
+    let declared = (kept.then(|| reading.structure().ok()).flatten())
+        .map(|structure| Declared::of_rows(&rows, structure));
     let graph = declared.as_ref().map(Declared::graph);
     if m.get_flag("diagrams") {
-        return only_diagrams(out, &s, &homes, graph);
+        return only_diagrams(out, &s, homes, graph);
     }
-    diagrams::check(&mut s, &homes, graph);
+    s.add(diagrams::findings_in(homes, graph));
     if s.rows.is_empty() && s.in_no_pile.is_empty() {
         let top = r.top()?;
         putln!(out, "no pile in {}", top.display());
@@ -178,6 +182,37 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         ));
     }
     Ok(())
+}
+
+/// Doctor's survey, gathered from what the layout found of each home and
+/// the checks of a pile on its own: for each home, the layout's findings
+/// of where it is, the files it holds and what a home with no config is,
+/// then the pile's own, then whether a clone would have a pile whose
+/// config reads. A home the layout says is being unmade is unmade. The
+/// rows are gathered, which finds an id or a name
+/// claimed twice, and what the layout found among the files in no home
+/// joins the pile whose path holds it. What every later stage finds is
+/// added after, each to the row of the home that holds its file.
+fn assemble(sites: layout::Sites) -> Survey {
+    let rows = sites
+        .homes
+        .iter()
+        .map(|site| {
+            let mut row = doctor::examine_pile(&site.home);
+            let mut findings = site.findings.clone();
+            findings.append(&mut row.findings);
+            row.findings = findings;
+            row.committed = site.committed;
+            row.findings.extend(site.history(row.is == Is::Pile));
+            if site.unmade {
+                row.is = Is::Unmade;
+            }
+            row
+        })
+        .collect();
+    let mut s = doctor::gather(rows);
+    s.add_in_subtree(sites.loose);
+    s
 }
 
 fn report(out: &mut Out, s: &Survey, full: bool) {

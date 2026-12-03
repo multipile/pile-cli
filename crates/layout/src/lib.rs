@@ -4,20 +4,24 @@
 //! A layout says where a repository keeps its homes, the folders that hold
 //! its piles' declarations, and which path each home covers. There is one
 //! so far, the in-tree layout of a git repository ([`gitpile`]). [`homes`]
-//! finds the homes among the declaration files, and [`locate`] hands them
-//! to crates/piles, which builds the piles from what they hold. Everything
-//! after this stage reads only the homes and their files, never the
-//! storage, and never a `.pile/` path of its own making.
+//! finds the homes among the declaration files. Everything after this
+//! stage reads only the homes and their files, never the storage, and
+//! never a `.pile/` path of its own making.
+//!
+//! [`read`] asks the storage for a state's declaration files once, and
+//! finds their homes: a command reads a state with it, and hands the homes
+//! to crates/piles ([`piles::structure`]), which builds the piles from what
+//! they hold, and to each later stage it needs. [`locate`] does both of
+//! the steps after the storage at once, for declaration files already in
+//! hand.
 //!
 //! What is wrong with where a home is belongs here too, and so do the
-//! checks that need a revision: [`survey`] examines every home with the
-//! checks of a pile on its own, from crates/piles, and adds what only the
-//! layout can see.
+//! checks that need a revision: [`survey`] says what only the layout can
+//! see of each home. It returns its own findings, and runs none of the
+//! checks of a pile on its own, which are crates/piles'.
 //!
 //! Nothing here writes, and nothing here reads what a config, an intent or
 //! a `.toml` file says.
-
-use std::fmt;
 
 use piles::{Homes, Structure};
 use storage::{Content, State, Storage};
@@ -25,7 +29,7 @@ use storage::{Content, State, Storage};
 pub mod gitpile;
 mod survey;
 
-pub use survey::survey;
+pub use survey::{Site, Sites, survey};
 
 /// Where a repository's piles are: their homes, and the piles they declare.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,6 +40,25 @@ pub struct Located {
     pub structure: Structure,
 }
 
+/// A state's declaration files, and their homes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Declarations {
+    /// Every declaration file, from the top, in the order the storage
+    /// found them.
+    pub files: Vec<Content>,
+    /// Their homes, in every layout there is, as [`homes`] finds them.
+    pub homes: Homes,
+}
+
+/// Asks the storage once for the declaration files at a state, and finds
+/// their homes. It reads no config: the piles are built from the homes
+/// later, by whoever needs them ([`piles::structure`]).
+pub fn read(storage: &dyn Storage, at: &State) -> Result<Declarations, storage::Error> {
+    let files = storage.declarations(at)?;
+    let homes = homes(&files);
+    Ok(Declarations { files, homes })
+}
+
 /// The homes of these declaration files, in every layout there is.
 pub fn homes(found: &[Content]) -> Homes {
     gitpile::in_tree(found)
@@ -43,51 +66,12 @@ pub fn homes(found: &[Content]) -> Homes {
 
 /// The homes of these declaration files, and the piles they declare. It
 /// fails whole when one config cannot be read, as
-/// [`piles::structure`] does. A reader that needs the files too asks the
-/// storage for them once, and passes them here.
+/// [`piles::structure`] does. A reader that needs the files too asks
+/// [`read`] for them once, and passes them here.
 pub fn locate(found: &[Content]) -> Result<Located, piles::Error> {
     let homes = homes(found);
     let structure = piles::structure(&homes)?;
     Ok(Located { homes, structure })
-}
-
-/// Every pile the repository declares at a state: the working copy, where a
-/// pile declared a minute ago counts, or a revision.
-pub fn discover(storage: &dyn Storage, at: &State) -> Result<Located, Error> {
-    Ok(locate(&storage.declarations(at)?)?)
-}
-
-/// What stops a repository's piles being read: the storage could not hand
-/// over the declaration files, or a pile's config cannot be read.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Error {
-    /// The storage could not answer.
-    Storage(storage::Error),
-    /// The piles could not be read from their homes.
-    Piles(piles::Error),
-}
-
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Error::Storage(e) => e.fmt(f),
-            Error::Piles(e) => e.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for Error {}
-
-impl From<storage::Error> for Error {
-    fn from(e: storage::Error) -> Error {
-        Error::Storage(e)
-    }
-}
-
-impl From<piles::Error> for Error {
-    fn from(e: piles::Error) -> Error {
-        Error::Piles(e)
-    }
 }
 
 #[cfg(test)]

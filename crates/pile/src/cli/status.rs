@@ -65,16 +65,17 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     no_args("status", m)?;
     let brief = m.get_flag("brief");
     let r = open()?;
-    let s = target::declared(&r)?;
+    let reading = r.read(&State::Working)?;
+    let s = target::declared(&r, &reading)?;
     let scope = if m.get_flag("all") {
         piles::ROOT.to_string()
     } else {
-        target::standing(&r, &s)?.path.clone()
+        target::standing(&r, s)?.path.clone()
     };
     let storage = r.storage();
     let head = storage.head()?;
     let changes = storage.changes(head.as_ref(), &State::Working)?;
-    let view = arrange(&s, &scope, &changes);
+    let view = arrange(s, &scope, &changes);
     report(out, &view, brief);
     out.result(result(&view, brief));
     Ok(())

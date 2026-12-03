@@ -1,23 +1,73 @@
-//! doctor's survey of a repository: every home in the working copy, and
-//! every pile the head revision has that the working copy is unmaking.
+//! What the layout finds for doctor: every home in the working copy, and
+//! every home the head revision has that the working copy is unmaking,
+//! each with what is wrong with where it is, which of its files nothing
+//! reads, and whether a clone would have it.
 //!
-//! Each home is examined with the checks of a pile on its own
-//! ([`piles::doctor::examine_pile`]). What is added here is what only the
-//! layout can see: where a home is, which of its files nothing reads, and
-//! whether a clone would have it. A clone has what the head revision has,
-//! so the last of these is a check of history, and differs from layout to
-//! layout.
+//! A clone has what the head revision has, so the last of these is a check
+//! of history, and differs from layout to layout. The checks of a pile on
+//! its own are crates/piles' ([`piles::doctor::examine_pile`]), and none
+//! is run here: the command line puts the layout's findings and theirs
+//! together into one report.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use piles::doctor::{self, Finding, Is, Row, Severity, Survey};
-use piles::{CONFIG_FILE, Home, INTENT_FILE, PILE_DIR, is_toml, shown, under};
+use piles::doctor::{Finding, Severity};
+use piles::{CONFIG_FILE, Home, Homes, INTENT_FILE, PILE_DIR, is_toml, shown};
 use storage::{Content, FileKind, State, Storage, Subtree};
 
-/// Reads the head revision and the files git sees, and says what every home
-/// among these declaration files, read from the working copy, is, and what
-/// is wrong with any of them. It fails only when the storage cannot answer.
-pub fn survey(storage: &dyn Storage, found: &[Content]) -> Result<Survey, storage::Error> {
+/// What the layout finds of a repository's homes, for doctor.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Sites {
+    /// Every home doctor reports on, in the order of the paths they cover,
+    /// two homes of one path by their folders.
+    pub homes: Vec<Site>,
+    /// What is wrong among the files git sees that are in no home: another
+    /// repository, and a `.pile` that is a file. Each belongs to the pile
+    /// whose path holds it, or to none, which only the piles can say.
+    pub loose: Vec<Finding>,
+}
+
+/// One home, and what the layout finds of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Site {
+    /// The home, with the files it holds. A home being unmade holds none.
+    pub home: Home,
+    /// The head revision has its config, so a clone would have it.
+    pub committed: bool,
+    /// It has no config, and the head revision has one: the pile is being
+    /// unmade, and the removal is not committed yet.
+    pub unmade: bool,
+    /// What is wrong with where the home is and with the files it holds,
+    /// in the order found, then what its history says of a home with no
+    /// config: that it is being unmade, or is not a pile. Doctor reports
+    /// them before the checks of the pile on its own.
+    pub findings: Vec<Finding>,
+}
+
+impl Site {
+    /// What the home's history says of a pile whose config reads, which
+    /// only the checks of a pile on its own can say: that a clone would
+    /// not have it, when its config is not committed.
+    pub fn history(&self, config_reads: bool) -> Option<Finding> {
+        (config_reads && !self.committed).then(|| {
+            finding(
+                "not-committed",
+                Severity::Note,
+                &self.home.file(CONFIG_FILE),
+                "the config is not in the last commit, so a clone would not have this pile",
+                format!(
+                    "commit {} to carry the pile to a clone",
+                    shown(&self.home.dir)
+                ),
+            )
+        })
+    }
+}
+
+/// Reads the head revision and the files git sees, and says what the
+/// layout finds of the working copy's homes, as [`crate::read`] found them
+/// at [`State::Working`]. It fails only when the storage cannot answer.
+pub fn survey(storage: &dyn Storage, working: &Homes) -> Result<Sites, storage::Error> {
     let head = match storage.head()? {
         Some(head) => storage.declarations(&State::At(head))?,
         None => Vec::new(),
@@ -25,9 +75,8 @@ pub fn survey(storage: &dyn Storage, found: &[Content]) -> Result<Survey, storag
 
     // Each home by its folder, never by the path it covers: two homes may
     // cover one path, and each is a row of its own.
-    let found = crate::homes(found);
     let mut homes: BTreeMap<String, &Home> =
-        found.homes.iter().map(|h| (h.dir.clone(), h)).collect();
+        working.homes.iter().map(|h| (h.dir.clone(), h)).collect();
     // A pile unmade in the working copy, and not yet in a commit: a home
     // whose config is committed, with no file left of it here. It is the
     // home that is gone, so it is matched by its folder: a pile moved
@@ -49,25 +98,29 @@ pub fn survey(storage: &dyn Storage, found: &[Content]) -> Result<Survey, storag
     // In the order of the paths they cover, as a survey is.
     let mut homes: Vec<&Home> = homes.into_values().collect();
     homes.sort_by(|a, b| a.path.cmp(&b.path).then_with(|| a.dir.cmp(&b.dir)));
-    let rows: Vec<Row> = homes
+    let homes = homes
         .into_iter()
         .map(|home| {
-            let nested: Vec<&Content> = found
+            let nested: Vec<&Content> = working
                 .nested
                 .iter()
                 .filter(|c| home.holds(&c.path))
                 .collect();
-            examine(home, &nested, &committed)
+            let committed = committed.contains(&home.file(CONFIG_FILE));
+            let mut findings = examine(home, &nested);
+            findings.extend(unconfigured(home, committed));
+            Site {
+                home: home.clone(),
+                committed,
+                unmade: committed && home.get(CONFIG_FILE).is_none(),
+                findings,
+            }
         })
         .collect();
-
-    let mut survey = doctor::gather(rows);
-    survey.in_no_pile = other_repositories(storage, &mut survey.rows)?;
-    // Problems first, once every finding is in.
-    for row in &mut survey.rows {
-        row.findings.sort_by_key(|f| f.severity);
-    }
-    Ok(survey)
+    Ok(Sites {
+        homes,
+        loose: other_repositories(storage)?,
+    })
 }
 
 /// A finding about a whole file, which is what every finding here is.
@@ -89,16 +142,15 @@ fn finding(
     }
 }
 
-/// One home: the configs inside it that declare nothing, the files it holds
-/// that nothing reads, the checks of a pile on its own, and whether the
-/// head revision has its config.
+/// One home: the configs inside it that declare nothing, and the files it
+/// holds that nothing reads.
 ///
 /// A file nothing reads, an `unread-file`, is one no part of pile reads: not
 /// the config, the intent, a `.toml` file or a diagram. That is not the rule
 /// of [`piles::Structure::unread`], which `pile show` lists and which counts
 /// a diagram as unread, since nothing that reads a structure reads one.
 /// Both answers are pinned as they are, so neither rule changes on its own.
-fn examine(home: &Home, nested: &[&Content], committed: &BTreeSet<String>) -> Row {
+fn examine(home: &Home, nested: &[&Content]) -> Vec<Finding> {
     let config_file = home.file(CONFIG_FILE);
     let intent_file = home.file(INTENT_FILE);
 
@@ -132,65 +184,44 @@ fn examine(home: &Home, nested: &[&Content], committed: &BTreeSet<String>) -> Ro
             ));
         }
     }
+    findings
+}
 
-    let mut row = doctor::examine_pile(home);
-    findings.append(&mut row.findings);
-    row.findings = findings;
-    row.committed = committed.contains(&config_file);
-    match row.is {
-        Is::NotAPile if row.committed => {
-            row.is = Is::Unmade;
-            row.findings.push(finding(
-                "unmade",
-                Severity::Note,
-                &config_file,
-                "the config is in the last commit and gone from the working copy, so this pile \
-                 is being unmade",
-                "commit the removal to finish unmaking it, or restore the config to keep the pile",
-            ));
-        }
-        Is::NotAPile => row.findings.push(finding(
+/// What a home with no config is: being unmade when its config is
+/// committed, and not a pile when it never was. A home with a config has
+/// nothing said of it here.
+fn unconfigured(home: &Home, committed: bool) -> Option<Finding> {
+    if home.get(CONFIG_FILE).is_some() {
+        return None;
+    }
+    let config_file = home.file(CONFIG_FILE);
+    Some(if committed {
+        finding(
+            "unmade",
+            Severity::Note,
+            &config_file,
+            "the config is in the last commit and gone from the working copy, so this pile is \
+             being unmade",
+            "commit the removal to finish unmaking it, or restore the config to keep the pile",
+        )
+    } else {
+        finding(
             "not-a-pile",
             Severity::Note,
             &config_file,
             "this .pile/ directory has no config, so nothing declares the directory a pile",
             "run pile init in the directory to declare it one, or remove the .pile/ directory",
-        )),
-        Is::Pile if !row.committed => row.findings.push(finding(
-            "not-committed",
-            Severity::Note,
-            &config_file,
-            "the config is not in the last commit, so a clone would not have this pile",
-            format!("commit {} to carry the pile to a clone", shown(&home.dir)),
-        )),
-        _ => {}
-    }
-    row
+        )
+    })
 }
 
 /// A repository inside the working copy, and a `.pile` that is a file: both
 /// read off the files git can see, since neither is a declaration file.
-fn other_repositories(
-    storage: &dyn Storage,
-    rows: &mut [Row],
-) -> Result<Vec<Finding>, storage::Error> {
+fn other_repositories(storage: &dyn Storage) -> Result<Vec<Finding>, storage::Error> {
     let mut loose = Vec::new();
-    let files = storage.files(&State::Working, &Subtree::whole())?;
-    let piles: BTreeSet<String> = rows
-        .iter()
-        .filter(|r| r.config.is_some())
-        .map(|r| r.path.clone())
-        .collect();
-    let owner = |path: &str| -> Option<String> {
-        piles
-            .iter()
-            .filter(|p| under(p, path))
-            .max_by_key(|p| p.len())
-            .cloned()
-    };
-    for f in files {
-        let finding = if f.kind == FileKind::Submodule {
-            finding(
+    for f in storage.files(&State::Working, &Subtree::whole())? {
+        if f.kind == FileKind::Submodule {
+            loose.push(finding(
                 "holds-repository",
                 Severity::Note,
                 &f.path,
@@ -198,21 +229,15 @@ fn other_repositories(
                  declares is not this repository's",
                 "nothing, unless its piles were meant to be this repository's: then make it a \
                  directory of this repository",
-            )
+            ));
         } else if f.path.rsplit('/').next() == Some(PILE_DIR) {
-            finding(
+            loose.push(finding(
                 "pile-directory-is-a-file",
                 Severity::Problem,
                 &f.path,
                 "this .pile is a file, and a pile's .pile is a directory, so it declares nothing",
                 "remove it, and run pile init in its directory if that is to be a pile",
-            )
-        } else {
-            continue;
-        };
-        match owner(&f.path).and_then(|pile| rows.iter_mut().find(|r| r.path == pile)) {
-            Some(row) => row.findings.push(finding),
-            None => loose.push(finding),
+            ));
         }
     }
     Ok(loose)

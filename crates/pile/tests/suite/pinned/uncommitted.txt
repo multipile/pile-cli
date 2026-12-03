@@ -1,0 +1,264 @@
+$ pile doctor
+exit 0
+no pile in <top>
+
+$ pile doctor --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [],
+    "in_no_pile": [],
+    "total": {
+      "piles": 0,
+      "declaring_none": 0,
+      "needing_attention": 0,
+      "problems": 0,
+      "warnings": 0,
+      "notes": 0
+    }
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+no pile in <top>
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    }
+  ]
+}
+
+$ pile status
+exit 1
+--- stderr
+pile: no pile in <top>
+  pile init         declares the directory you are in a pile
+  pile guide adopt  brings piles to a project that declares none, step by step
+
+$ pile status --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile status --format json",
+  "error": {
+    "code": "no-piles",
+    "message": "no pile in <top>",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile init",
+      "why": "declares the directory you are in a pile"
+    },
+    {
+      "command": "pile guide adopt",
+      "why": "brings piles to a project that declares none, step by step"
+    }
+  ]
+}
+
+$ (src) pile init
+exit 0
+pile      :/src
+id        <minted>
+
+:/src/.pile is new, and should be committed: it is what says this
+subtree is a pile, and git is what carries it to a clone.
+
+:/src/.pile/intent.md is a question so far. Answer it: say why this pile
+exists. pile doctor reports the pile until you do.
+pile guide write-an-intent says how to answer it.
+
+it has no name yet:
+  pile set name src :/src   gives it a name to be typed and shown by
+
+$ (src) pile init --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile init --format json",
+  "error": {
+    "code": "already-a-pile",
+    "message": ":/src is a pile already",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile show :/src",
+      "why": "prints what its config says"
+    }
+  ]
+}
+
+$ pile doctor
+exit 1
+:/src  <minted>  gitpile/1
+   clone     will not have this pile until its config is committed
+   problem   :/src/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   warning   :/src/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/src gives it one
+   note      :/src/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/src/.pile to carry the pile to a clone
+
+1 pile, 1 needing attention: 1 problem, 1 warning, 1 note
+--- stderr
+pile: 1 problem found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": null,
+        "path": ":/src",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "is": "pile",
+        "parent": null,
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/src/.pile/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "no-name",
+            "file": ":/src/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the pile has no name, so it is typed and shown by its path",
+            "fix": "pile set name <name> :/src gives it one"
+          }
+        ],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/src/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/src/.pile to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 1,
+      "declaring_none": 0,
+      "needing_attention": 1,
+      "problems": 1,
+      "warnings": 1,
+      "notes": 1
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "1 problem found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+:/src  <minted>
+
+1 pile
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": null,
+        "path": ":/src",
+        "id": "<minted>",
+        "mount": null,
+        "mounted_in": null,
+        "links": []
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile status
+exit 1
+--- stderr
+pile: no pile here or above
+  pile list          lists the piles there are
+  pile status --all  reports every pile, from anywhere
+  pile init          declares this directory a pile
+
+$ pile status --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile status --format json",
+  "error": {
+    "code": "no-pile-here",
+    "message": "no pile here or above",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile list",
+      "why": "lists the piles there are"
+    },
+    {
+      "command": "pile status --all",
+      "why": "reports every pile, from anywhere"
+    },
+    {
+      "command": "pile init",
+      "why": "declares this directory a pile"
+    }
+  ]
+}
+

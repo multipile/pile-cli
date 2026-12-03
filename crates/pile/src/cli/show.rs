@@ -132,17 +132,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         Some((_, rev)) => State::At(rev.clone()),
         None => State::Working,
     };
-    let s = match &at {
-        Some(_) => {
-            let s = layout::discover(r.storage(), &state)?.structure;
-            if s.is_empty() {
-                return Err(target::no_piles(&r));
-            }
-            s
-        }
-        None => target::declared(&r)?,
-    };
-    let pile = target::chosen(&r, &s, arg.as_deref())?;
+    let reading = r.read(&state)?;
+    let s = target::declared(&r, &reading)?;
+    let pile = target::chosen(&r, s, arg.as_deref())?;
     let id = |p: &Pile| {
         if full {
             p.id.clone()
@@ -235,21 +227,21 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
 
     let mut written = Value::Null;
     if pile.intent.is_some() && at.is_none() {
-        let (said, value) = written_line(&r, &s, pile)?;
+        let (said, value) = written_line(&r, s, pile)?;
         say(out, "written", &said);
         written = value;
     }
     result.insert("written".into(), written);
 
-    let rows = r.relations(&state)?;
+    let rows = reading.relations()?;
     let me = Node::Pile(pile.id.clone());
     let mut values = Map::new();
-    for (property, said) in pile_values(&rows, &me) {
+    for (property, said) in pile_values(rows, &me) {
         say(out, &property, &said.join(", "));
         values.insert(property, json!(said));
     }
     result.insert("values".into(), Value::Object(values));
-    let types = shown_types(&rows, &me);
+    let types = shown_types(rows, &me);
     if !types.is_empty() {
         let names = types.iter().map(|t| t.name.len()).max().unwrap_or(0);
         let mut lines: Vec<String> = Vec::new();
@@ -296,7 +288,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             })
             .collect(),
     );
-    let nodes = at_home(&rows, &me);
+    let nodes = at_home(rows, &me);
     if !nodes.is_empty() {
         let lines: Vec<String> = nodes
             .iter()
@@ -312,7 +304,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         nodes.iter().map(|n| n.value.clone()).collect(),
     );
 
-    let linked = links::of(&rows, &s, pile);
+    let linked = links::of(rows, s, pile);
     if !linked.is_empty() {
         let types = linked.iter().map(|l| l.of_type.len()).max().unwrap_or(0);
         let others = linked.iter().map(|l| l.other.len()).max().unwrap_or(0);

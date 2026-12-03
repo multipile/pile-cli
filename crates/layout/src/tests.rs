@@ -31,13 +31,25 @@ fn repository() -> Memory {
     m
 }
 
+/// The homes and piles at a state, read as a command reads them: the
+/// declaration files once, then the piles from their homes.
+fn located(m: &Memory, at: &State) -> Result<Located, piles::Error> {
+    let found = read(m, at).unwrap();
+    let structure = piles::structure(&found.homes)?;
+    assert_eq!(locate(&found.files)?.structure, structure);
+    Ok(Located {
+        homes: found.homes,
+        structure,
+    })
+}
+
 fn paths(piles: &[&Pile]) -> Vec<String> {
     piles.iter().map(|p| p.path.clone()).collect()
 }
 
 #[test]
 fn every_config_is_a_pile_and_every_file_but_a_toml_one_is_unread() {
-    let s = discover(&repository(), &State::Working).unwrap().structure;
+    let s = located(&repository(), &State::Working).unwrap().structure;
     assert_eq!(paths(&s.ordered()), ["/", "/lib", "/lib-v2", "/lib/sub"]);
     // A .toml file is a declaration crates/graph reads, so it is not unread.
     assert_eq!(s.unread, ["/.pile/tasks.json", "/lib/.pile/notes.md"]);
@@ -53,19 +65,19 @@ fn every_config_is_a_pile_and_every_file_but_a_toml_one_is_unread() {
 }
 
 #[test]
-fn a_config_that_cannot_be_read_refuses_the_whole_discovery() {
+fn a_config_that_cannot_be_read_refuses_every_pile() {
     let mut m = repository();
     m.write("/lib/.pile/config", "kind = gitpile\n");
-    let err = discover(&m, &State::Working).unwrap_err();
+    let err = located(&m, &State::Working).unwrap_err();
     assert_eq!(
         err,
-        Error::Piles(piles::Error::Config {
+        piles::Error::Config {
             file: "/lib/.pile/config".into(),
             why: config::Refused {
                 line: None,
                 why: "it names no version".into()
             }
-        })
+        }
     );
     assert_eq!(err.to_string(), ":/lib/.pile/config: it names no version");
 }
@@ -74,7 +86,7 @@ fn a_config_that_cannot_be_read_refuses_the_whole_discovery() {
 fn a_pile_directory_with_no_config_declares_nothing() {
     let mut m = Memory::new();
     m.write("/x/.pile/intent.md", "Why.\n");
-    let s = discover(&m, &State::Working).unwrap().structure;
+    let s = located(&m, &State::Working).unwrap().structure;
     assert!(s.is_empty());
     assert_eq!(s.unread, ["/x/.pile/intent.md"]);
 }
@@ -85,8 +97,8 @@ fn piles_are_read_at_a_revision_as_it_recorded_them() {
     let r = m.commit("declare");
     m.remove("/lib-v2/.pile/config");
     declare(&mut m, "/new", A, "new");
-    let then = discover(&m, &State::At(r)).unwrap().structure;
-    let now = discover(&m, &State::Working).unwrap().structure;
+    let then = located(&m, &State::At(r)).unwrap().structure;
+    let now = located(&m, &State::Working).unwrap().structure;
     assert!(then.find("/lib-v2").is_some() && then.find("/new").is_none());
     assert!(now.find("/lib-v2").is_none() && now.find("/new").is_some());
 }

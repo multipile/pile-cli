@@ -7,8 +7,10 @@
 //! other, because reporting a broken pile is what a verdict is for. Every
 //! check here reads only the files a home holds, so it is the same in every
 //! layout. What is wrong with where a home is, and whether a clone would
-//! have it, is crates/layout's to find: it examines each home with
-//! [`examine_pile`], adds its own findings, and [`gather`]s the rows.
+//! have it, is crates/layout's to find. The command line puts the two
+//! together: it examines each home with [`examine_pile`], puts the
+//! layout's findings around them, [`gather`]s the rows, and [`Survey::add`]s
+//! what every later stage finds.
 //!
 //! Each finding has a severity:
 //!
@@ -23,7 +25,7 @@
 //! no column. Only structure is checked: what a pile is, where
 //! it sits, and what its config and intent say. Nothing here reads what the
 //! files a pile holds say, and nothing here reads a `.toml` file in a
-//! `.pile/`: crates/graph reads those, and adds its findings to the same
+//! `.pile/`: crates/graph reads those, and its findings join the same
 //! survey.
 
 use std::collections::BTreeMap;
@@ -197,6 +199,30 @@ impl Survey {
                 .iter_mut()
                 .filter(|r| r.holds(&f.file))
                 .max_by_key(|r| r.home.len());
+            match row {
+                Some(row) => row.findings.push(f),
+                None => self.in_no_pile.push(f),
+            }
+        }
+        for row in &mut self.rows {
+            row.findings.sort_by_key(|f| f.severity);
+        }
+    }
+
+    /// Adds findings about files in a pile's subtree and in no home, such
+    /// as another repository inside it, each to the row of the nearest pile
+    /// whose config reads and whose path holds its file, and keeps each
+    /// row's problems first. A finding no such pile holds is in no pile.
+    /// Of two piles of one path, the first takes it.
+    pub fn add_in_subtree(&mut self, findings: Vec<Finding>) {
+        for f in findings {
+            // Reversed, so the first of two equally deep wins.
+            let row = self
+                .rows
+                .iter_mut()
+                .filter(|r| r.config.is_some() && under(&r.path, &f.file))
+                .rev()
+                .max_by_key(|r| r.path.len());
             match row {
                 Some(row) => row.findings.push(f),
                 None => self.in_no_pile.push(f),

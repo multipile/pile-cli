@@ -29,7 +29,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use piles::config::{AUX, KEY_ID, KEY_NAME};
-use piles::doctor::{Finding, Severity, Survey};
+use piles::doctor::{Finding, Severity};
 use piles::{Pile, Position, Structure, intent, is_toml, shown};
 use storage::{Content, FileKind};
 
@@ -398,7 +398,7 @@ impl Relations {
 
 /// Every row these declaration files declare: their piles, and what the
 /// piles' `.toml` files declare that checks. What does not check is left
-/// out, and `pile doctor` reports it ([`check`]). The piles are what
+/// out, and `pile doctor` reports it ([`findings`]). The piles are what
 /// crates/layout located among the same files.
 pub fn relations(s: &Structure, files: &[Content]) -> Relations {
     let mut r = piles(s);
@@ -502,25 +502,21 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
     }
 }
 
-/// Adds what is wrong with the `.toml` files of the working copy to a survey
-/// `pile doctor` made of its piles, so doctor gives one report. Only the
-/// piles whose config reads are read: a pile whose config is refused has its
-/// own finding first.
-///
-/// It returns the rows it built on the way: those piles, and what their
-/// `.toml` files declare that checks. When every config reads, they are the
-/// rows [`relations`] gives of the same files.
-pub fn check(survey: &mut Survey, files: &[Content]) -> Relations {
-    let piles: Vec<Pile> = survey.rows.iter().filter_map(|r| r.pile()).collect();
+/// What is wrong with the `.toml` files of these piles, for `pile doctor`
+/// to report, and the rows built on the way: the piles, and what their
+/// `.toml` files declare that checks. Doctor passes the piles whose config
+/// reads, so a pile whose config is refused has its own finding first, and
+/// its files are not read. When every config reads, the rows are the ones
+/// [`relations`] gives of the same files.
+pub fn findings(piles: &[Pile], files: &[Content]) -> (Relations, Vec<Finding>) {
     let refs: Vec<&Pile> = piles.iter().collect();
     let declared = declarations(&refs, files);
-    survey.add(declared.findings);
     let mut r = Relations::default();
     for pile in &refs {
         add_pile(&mut r, pile);
     }
     r.extend(declared.relations);
-    r
+    (r, declared.findings)
 }
 
 /// What differs between the rows of two states of a repository.

@@ -3,6 +3,7 @@ use serde_json::json;
 
 use piles::config::{self, AUX, KEY_KIND, KIND};
 use piles::{CONFIG_FILE, INTENT_FILE, intent};
+use storage::State;
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
@@ -126,7 +127,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     }
 
     let r = open()?;
-    let s = r.piles()?;
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
     let top = r.top()?;
     let path = r.here().to_string();
     let dir = top.join(path.trim_start_matches('/'));
@@ -139,7 +141,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         return Err(already());
     }
     if !name.is_empty() {
-        name_free(&s, &name, None)?;
+        name_free(s, &name, None)?;
     }
     let inside = s.owner(&path);
 

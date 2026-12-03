@@ -4,7 +4,7 @@ use clap::{Arg, ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
 use piles::{Pile, Structure, shown};
-use storage::Touched;
+use storage::{State, Touched};
 
 use super::{Out, Result, name_of, one_path, open, path_arg, plural, target};
 use crate::exit::{Code, Refusal};
@@ -84,8 +84,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         .next("pile log -n 0", "lists every one")
     })?;
     let r = open()?;
-    let s = target::declared(&r)?;
-    let pile = target::chosen(&r, &s, arg.as_deref())?;
+    let reading = r.read(&State::Working)?;
+    let s = target::declared(&r, &reading)?;
+    let pile = target::chosen(&r, s, arg.as_deref())?;
     let limit = (count > 0).then_some(count);
     let history = r.storage().history(&s.own(&pile.path), None, limit)?;
 
@@ -122,7 +123,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         );
     }
     putln!(out);
-    commits(out, &mut result, &s, pile, &history.revisions);
+    commits(out, &mut result, s, pile, &history.revisions);
     out.result(Value::Object(result));
     Ok(())
 }
