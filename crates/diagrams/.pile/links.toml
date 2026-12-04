@@ -1,0 +1,6 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@cli"
+title = "each diagram, drawn, and what is wrong with it"

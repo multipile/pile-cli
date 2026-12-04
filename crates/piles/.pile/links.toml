@@ -1,0 +1,11 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@graph"
+title = "the piles, each with its home"
+
+[[edges]]
+type = "feeds"
+target = "@cli"
+title = "the tree of piles, and what is wrong with each pile on its own"

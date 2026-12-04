@@ -1,0 +1,42 @@
+diagram architecture version=1 {
+  title "Where piles are kept, and where they are read"
+  desc "Only layout knows where a repository keeps its piles' declarations. It hands every later stage the same homes, whichever layout they came from, so a new layout changes layout alone, and the stages after it are the same code for every layout."
+  note "A new way to keep piles is one more box inside layout. Nothing right of it changes."
+  flow right
+
+  box storage pile:id="3823eb7be13988395e3a856f282fc7dd" sub="the files of a state" as=store
+  box layout pile:id="99c649983005c5ab0680e66f3b4fb40f" sub="finds each pile's home" focal=#true {
+    box in-tree pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub=".pile/ in its folder"
+    box central pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub="/.pile/piles/<name>/"
+    box native pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub="planned" as=optional
+  }
+  box piles pile:id="92239a4779e8b2ebe4cab353d47a5d44" sub="the tree of piles"
+  box graph pile:id="d63075c58a7176eebec88b84b2d3e461" sub="nodes and links"
+  box diagrams pile:id="125737518c254c6d5adbb4953a946779" sub="what they draw"
+  box cli pile:id="42498648a7753fb45d2ec5d33b97376b" sub="reads once, gathers, prints"
+
+  tier storage
+  tier layout zone="knows where piles are kept"
+  tier diagrams graph piles zone="the same for every layout"
+  tier cli
+
+  line storage layout label="files" pile:edge="feeds"
+  line layout piles label="homes" pile:edge="feeds"
+  line piles graph label="piles" pile:edge="feeds"
+  line graph diagrams label="rows" pile:edge="feeds"
+  line layout cli label="findings" pile:edge="feeds"
+  line piles cli pile:edge="feeds"
+  line graph cli pile:edge="feeds"
+  line diagrams cli pile:edge="feeds"
+
+  meta pile {
+    boxes {
+      include #"?- node(Node, layout, _)."#
+      include #"?- edge(_, Node, "feeds", _)."#
+      include #"?- edge(_, _, "feeds", Node)."#
+    }
+    lines {
+      include #"?- edge(Edge, _, "feeds", _)."#
+    }
+  }
+}

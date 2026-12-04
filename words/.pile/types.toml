@@ -1,0 +1,13 @@
+version = "gitpile/1"
+
+[[node-types]]
+name = "layout"
+title = "a way a repository keeps its piles' declarations, which @layout reads"
+
+[[edge-types]]
+name = "feeds"
+title = "one stage of reading a repository's piles hands what it worked out to the next"
+source = ["pile"]
+target = ["pile"]
+do = "say what the source hands over"
+dont = "list functions or files"

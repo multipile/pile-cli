@@ -1,0 +1,16 @@
+version = "gitpile/1"
+
+[[nodes]]
+type = "layout"
+name = "in-tree"
+title = "a pile's declarations in a .pile/ in the folder it covers"
+
+[[nodes]]
+type = "layout"
+name = "central"
+title = "a pile's declarations in /.pile/piles/<name>/, naming the folder it covers with in-repo-path"
+
+[[nodes]]
+type = "layout"
+name = "native"
+title = "planned: a native pile's own .pile/, at the root of its fileset"

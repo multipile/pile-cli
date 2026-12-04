@@ -1,0 +1,11 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@diagrams"
+title = "the nodes and the links a diagram stands for"
+
+[[edges]]
+type = "feeds"
+target = "@cli"
+title = "the nodes and the links, and what is wrong with each declaration"
