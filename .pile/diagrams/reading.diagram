@@ -1,26 +1,29 @@
 diagram architecture version=1 {
   title "Where piles are kept, and where they are read"
-  desc "Only layout knows where a repository keeps its piles' declarations. It hands every later stage the same homes, whichever layout they came from, so a new layout changes layout alone, and the stages after it are the same code for every layout."
-  note "A new way to keep piles is one more box inside layout. Nothing right of it changes."
+  desc "Layout reads the declaration files and asks each layout plugged into it for the homes kept its way, so only the layout piles know where a repository keeps its piles, and every later stage is handed the same homes whichever layout they came from. Git commons is a library both git layouts use, so no line reaches it."
+  note "A new way to keep piles is one more pile plugged into layout. Nothing from layout rightwards changes."
   flow right
 
   box storage pile:id="3823eb7be13988395e3a856f282fc7dd" sub="the files of a state" as=store
-  box layout pile:id="99c649983005c5ab0680e66f3b4fb40f" sub="finds each pile's home" focal=#true {
-    box in-tree pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub=".pile/ in its folder"
-    box central pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub="/.pile/piles/<name>/"
-    box native pile:id="99c649983005c5ab0680e66f3b4fb40f" pile:node-type=layout sub="planned" as=optional
-  }
+  box layout-in-tree "in-tree" pile:name="layout-in-tree" pile:id="5ee1d11c5d66676f1b5e4aded68f616a" sub=".pile/ in its folder" focal=#true
+  box layout-central "central" pile:name="layout-central" pile:id="9811ce77f965bfd6690a348a19dfddf0" sub="/.pile/piles/<name>/" focal=#true
+  box layout-git-commons "git commons" pile:name="layout-git-commons" pile:id="93c2e0509e1c9d5d5d5c7373998653aa" sub="what git layouts share"
+  box layout pile:id="99c649983005c5ab0680e66f3b4fb40f" sub="every layout's homes, together"
   box piles pile:id="92239a4779e8b2ebe4cab353d47a5d44" sub="the tree of piles"
   box graph pile:id="d63075c58a7176eebec88b84b2d3e461" sub="nodes and links"
   box diagrams pile:id="125737518c254c6d5adbb4953a946779" sub="what they draw"
   box cli pile:id="42498648a7753fb45d2ec5d33b97376b" sub="reads once, gathers, prints"
 
   tier storage
-  tier layout zone="knows where piles are kept"
+  tier layout-in-tree layout-central layout-git-commons zone="knows where piles are kept"
+  tier layout
   tier diagrams graph piles zone="the same for every layout"
   tier cli
 
   line storage layout label="files" pile:edge="feeds"
+  line storage layout-central label="moves" pile:edge="feeds"
+  line layout-in-tree layout label="plugs in" pile:edge="plugs-into"
+  line layout-central layout label="plugs in" pile:edge="plugs-into"
   line layout piles label="homes" pile:edge="feeds"
   line piles graph label="piles" pile:edge="feeds"
   line graph diagrams label="rows" pile:edge="feeds"
@@ -31,12 +34,13 @@ diagram architecture version=1 {
 
   meta pile {
     boxes {
-      include #"?- node(Node, layout, _)."#
       include #"?- edge(_, Node, "feeds", _)."#
       include #"?- edge(_, _, "feeds", Node)."#
+      include #"?- edge(_, Node, "plugs-into", @layout)."#
     }
     lines {
       include #"?- edge(Edge, _, "feeds", _)."#
+      include #"?- edge(Edge, _, "plugs-into", @layout)."#
     }
   }
 }
