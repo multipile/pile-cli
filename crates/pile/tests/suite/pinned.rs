@@ -1031,7 +1031,7 @@ fn a_repository_declared_centrally_is_answered_as_pinned() {
     s.ask_in("tools", &["init", "--central", "--set", "name=tools"]);
     s.ask(&["list"]);
 
-    // Declared twice, and then a path gone.
+    // Declared twice, then a path git moved, and then pointed at.
     r.declare("shared", "f", "");
     r.intent("shared", "Shared again.\n");
     s.ask(&["doctor"]);
@@ -1039,6 +1039,8 @@ fn a_repository_declared_centrally_is_answered_as_pinned() {
     std::fs::remove_dir_all(r.path().join("shared/.pile")).unwrap();
     r.git(&["mv", "shared", "common"]);
     r.write(".pile/piles/README", "The central piles.\n");
+    s.ask(&["doctor"]);
+    s.ask(&["set", "in-repo-path", "common", "@shared"]);
     s.ask(&["doctor"]);
     s.minted(".pile/piles/tools/config");
     hold("central", &s.out);

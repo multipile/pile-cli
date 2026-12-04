@@ -52,13 +52,16 @@ config and the intent together.
 
 Move a pile with `git mv` of its directory. Its id and name go with it,
 so every reference to it still holds. A central pile's home stays where
-it is, so point it at the new path in the same commit, with
-`pile set in-repo-path <new path> @<name>`: until then doctor reports
-`path-gone`. `pile guide gitpile-layouts` says how a pile moves between
-the tree and `.pile/piles/`. Never copy a `.pile/` to make a new
-pile: two piles with one id are both broken, and `pile doctor` reports
-`id-claimed-twice`. Give the copy a config of its own, with the id
-`pile id` prints.
+it is, so point it at the new path in the same commit: until then doctor
+reports `path-moved`, with where git saw the directory go and the
+`pile set in-repo-path <new path> @<name>` that points the pile there.
+Its other fix is to move the pile into the tree, at its new path, which
+`pile guide gitpile-layouts` says how to do. A directory split in two, or
+moved by `mv` and not yet `git add`ed, is `path-gone`.
+
+Never copy a `.pile/` to make a new pile: two piles with one id are both
+broken, and `pile doctor` reports `id-claimed-twice`. Give the copy a
+config of its own, with the id `pile id` prints.
 
 ## Unmake a pile
 

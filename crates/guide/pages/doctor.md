@@ -44,8 +44,10 @@ row holds its findings under `problems`, `warnings` and `notes`.
   read, two piles with one id or one name, a pile whose intent says
   nothing, or a declaration that is not read as it was written. Where a
   pile's home is can be one too: a path two homes declare
-  (`path-claimed-twice`), a central pile whose path is gone or no path,
-  or a key its layout does not allow (`pile guide gitpile-layouts`). Any
+  (`path-claimed-twice`), a central pile whose path is no path, is gone
+  (`path-gone`), or was moved by git (`path-moved`, whose fix names the
+  new path), or a key its layout does not allow
+  (`pile guide gitpile-layouts`). Any
   problem makes doctor exit 1, and its answer refuses as
   `problems-found`, with the whole report still its result.
 - A **warning** is something to put right that breaks nothing yet, such

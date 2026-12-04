@@ -25,8 +25,8 @@ pub(super) fn command() -> Command {
              the repository, written without :/, such as services/billing. It is\n    \
              never empty, never climbs with .., never points into a .pile/, and\n    \
              never names a file: a pile covers a directory. When git sees no file\n    \
-             under it yet, set writes it, and says so: doctor reports path-gone\n    \
-             until there is one.\n\n\
+             under it yet, set writes it, and says so: doctor reports path-gone,\n    \
+             or path-moved, until there is one.\n\n\
              A central pile's name is the name of its home's folder, so set refuses\n\
              to set it, and says the git mv that renames the folder. An in-tree pile\n\
              has no in-repo-path: its path is the folder its .pile/ is in.\n\n\
@@ -280,7 +280,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             putln!(
                 out,
                 "\nnote: git sees no file under {} yet, so pile doctor reports path-gone\n\
-                 until there is one.",
+                 or path-moved until there is one.",
                 piles::shown(&path)
             );
         }

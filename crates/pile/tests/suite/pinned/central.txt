@@ -1907,7 +1907,7 @@ exit 1
    home      :/.pile/piles/shared, central
    clone     has this pile
    intent    The shared.
-   problem   :/.pile/piles/shared/config:4: git sees no file under :/shared, the path its in-repo-path names, so the pile covers nothing: the folder was moved or removed, or git ignores it. Point it at the folder where it is now, with pile set in-repo-path <path> @shared, or move the pile into the tree, or remove :/.pile/piles/shared. pile guide gitpile-layouts says how a pile moves from one layout to the other
+   problem   :/.pile/piles/shared/config:4: git sees no file under :/shared, the path its in-repo-path names: git saw the folder move to :/common, and the pile covers nothing until its in-repo-path names it. Point it at the folder where it is now: pile set in-repo-path common @shared. Or move the pile into the tree, into common/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other
 
 @tools  :/tools  <minted>  gitpile/1
    parent    @top  :/  aaaaaaaa
@@ -2014,12 +2014,12 @@ exit 1
         "intent": "The shared.",
         "problems": [
           {
-            "code": "path-gone",
+            "code": "path-moved",
             "file": ":/.pile/piles/shared/config",
             "line": 4,
             "column": null,
-            "message": "git sees no file under :/shared, the path its in-repo-path names, so the pile covers nothing: the folder was moved or removed, or git ignores it",
-            "fix": "point it at the folder where it is now, with pile set in-repo-path <path> @shared, or move the pile into the tree, or remove :/.pile/piles/shared. pile guide gitpile-layouts says how a pile moves from one layout to the other"
+            "message": "git sees no file under :/shared, the path its in-repo-path names: git saw the folder move to :/common, and the pile covers nothing until its in-repo-path names it",
+            "fix": "point it at the folder where it is now: pile set in-repo-path common @shared. Or move the pile into the tree, into common/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other"
           }
         ],
         "warnings": [],
@@ -2086,6 +2086,238 @@ exit 1
   "error": {
     "code": "problems-found",
     "message": "2 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile set in-repo-path common @shared
+exit 0
+@shared  :/common  73686172
+   was       in-repo-path = shared
+
+:/.pile/piles/shared/config is changed, and should be committed: the path
+reaches a clone in the same file the id does.
+
+$ pile set in-repo-path common @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile set in-repo-path common @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/common",
+    "id": "73686172656473686172656473686172",
+    "key": "in-repo-path",
+    "value": "common",
+    "was": "common",
+    "written": false,
+    "path_gone": false,
+    "to_commit": []
+  },
+  "next": []
+}
+
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+@shared  :/common  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/shared, central
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/posts, central
+   clone     has this pile
+   intent    The posts, kept.
+   note      :/.pile/piles/posts/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@tools  :/tools  <minted>  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/tools, central
+   clone     will not have this pile until its config is committed
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
+
+in no pile
+   note      :/.pile/piles/README: pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them. Nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's
+
+5 piles, 1 needing attention: 1 problem, 3 notes
+--- stderr
+pile: 1 problem found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/common",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts, kept.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/piles/posts/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/tools",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/.pile/piles/tools/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/.pile/piles/tools/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/.pile/piles/tools to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [
+      {
+        "code": "unread-file",
+        "file": ":/.pile/piles/README",
+        "line": null,
+        "column": null,
+        "message": "pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them",
+        "fix": "nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's"
+      }
+    ],
+    "total": {
+      "piles": 5,
+      "declaring_none": 0,
+      "needing_attention": 1,
+      "problems": 1,
+      "warnings": 0,
+      "notes": 3
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "1 problem found, so doctor exits 1. Fix what the report lists",
     "usage": false
   },
   "next": [

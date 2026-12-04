@@ -69,6 +69,7 @@ pub(super) fn command() -> Command {
              key-not-in-layout        a key the pile's layout does not take: remove it\n  \
              path-invalid             a central pile's in-repo-path is no path: write one\n  \
              path-gone                git sees no file under a central pile's in-repo-path\n  \
+             path-moved               git moved a central pile's directory: set in-repo-path\n  \
              invalid-name             a central pile's folder is not a name: git mv it\n\
              In a .toml file in a .pile/, each at its line and column where it has\n\
              them, and at the file where it does not:\n  \

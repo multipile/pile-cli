@@ -5,14 +5,19 @@
 # a directory that is declared centrally already, and is refused, so they
 # write a config there by hand: doctor names the path declared twice, and
 # every other command refuses until they undo it. Last, billing's directory
-# moves, and set in-repo-path points the pile at it.
+# moves, and set in-repo-path points the pile at it. Then posts' directory
+# is moved with git mv, and doctor reports path-moved with the set that
+# points the pile at where git saw it go. They run it, and doctor passes.
+# Last, they move posts into the tree, as the guide says.
 #
 # init --central needs a name, which is its home's folder, and writes the
 # directory's path as its in-repo-path. A central pile is the same pile an
 # in-tree one is, and list and show say where its home is. A path is one
 # pile's: doctor reports path-claimed-twice, and every command but doctor
 # refuses with it. set in-repo-path refuses a file, and says when nothing
-# is under the path yet, which doctor reports as path-gone. A file beside
+# is under the path yet, which doctor reports as path-gone. A directory
+# git moved is path-moved, and its fix is the set to run, or a move of the
+# pile into the tree, which pile guide gitpile-layouts says. A file beside
 # the central homes is an unread file in no pile. (pile init --help, pile list --help, pile show --help,
 # pile doctor --help, pile set --help, pile guide gitpile-layouts)
 . "$JOURNEY_LIB"
@@ -121,5 +126,41 @@ write .pile/piles/README 'The central piles of the shop.
 pp doctor
 says "in no pile" "a file beside the central homes is in no pile"
 says "note      :/.pile/piles/README: pile does not read this file" "and is an unread file"
+rm .pile/piles/README
+commit "Move billing to services/payments"
+
+say "VI. posts' directory moves, and doctor says where it went"
+
+git mv services/posts services/blog
+refuses doctor --format json
+field -c '[.result.piles[] | select(.name == "posts") | .problems[].code]' '["path-moved"]' \
+	"doctor reports a central pile whose directory git moved"
+refuses doctor
+says "git saw the folder move to :/services/blog" "and says where git saw it go"
+says "pile set in-repo-path services/blog @posts" "its fix is the set that points the pile there"
+says "Or move the pile into the tree, into services/blog/.pile." "and moving the pile into the tree is the other"
+pp set in-repo-path services/blog @posts
+pp doctor
+says "4 piles, nothing wrong" "once the pile names the new directory, doctor exits 0"
+commit "Move posts to services/blog"
+
+say "VII. they move posts into the tree, as pile guide gitpile-layouts says"
+
+pp guide gitpile-layouts
+says "git mv .pile/piles/billing services/billing/.pile" "the guide gives the move from central to the tree"
+git mv .pile/piles/posts services/blog/.pile
+refuses doctor
+says "in-repo-path is a key of a central pile's config" "until the config is edited, doctor names the key out of place"
+grep -v '^in-repo-path' services/blog/.pile/config >config.tmp
+printf 'name = posts\n' >>config.tmp
+mv config.tmp services/blog/.pile/config
+pp doctor
+says "the config is in the last commit and gone from the working copy" "doctor notes the home the pile left"
+pp show @posts
+says "@posts  :/services/blog  " "the same pile, by its name, is in the tree now"
+lacks "home      :/.pile/piles/posts" "and its home is no longer central"
+commit "Move posts into the tree"
+pp doctor
+says "4 piles, nothing wrong" "committed, doctor exits 0 with nothing to note"
 
 verdict

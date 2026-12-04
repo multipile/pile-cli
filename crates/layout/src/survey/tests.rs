@@ -308,3 +308,254 @@ fn a_central_home_with_no_config_is_not_a_pile_and_says_how_to_declare_it() {
             .contains("pile init --central --set name=billing")
     );
 }
+
+#[test]
+fn a_folder_s_files_moved_together_say_where_the_folder_went() {
+    // Each file as far below the new folder as it was below the old.
+    assert_eq!(
+        moved_folder(
+            "/services/billing",
+            &[
+                ("/services/billing/pay.rs", "/apps/pay/pay.rs"),
+                ("/services/billing/src/a.rs", "/apps/pay/src/a.rs"),
+                ("/web/index.html", "/site/index.html"),
+            ]
+        )
+        .as_deref(),
+        Some("/apps/pay")
+    );
+    // A file renamed as it moved says no place, and is under the one the
+    // others say.
+    assert_eq!(
+        moved_folder(
+            "/a",
+            &[("/a/x/f.rs", "/b/x/f.rs"), ("/a/README", "/b/README.md")]
+        )
+        .as_deref(),
+        Some("/b")
+    );
+    // Not merely what the new paths have in common: one file moved deeper
+    // still says the folder, and not the folder below it.
+    assert_eq!(
+        moved_folder("/a", &[("/a/x/f.rs", "/b/c/x/f.rs")]).as_deref(),
+        Some("/b/c")
+    );
+    // A path that only begins as old does is not under it.
+    assert_eq!(moved_folder("/a", &[("/ab/f", "/c/f")]), None);
+}
+
+#[test]
+fn a_folder_split_moved_to_the_top_or_not_moved_says_no_place() {
+    // Split in two.
+    assert_eq!(
+        moved_folder("/a", &[("/a/f", "/b/f"), ("/a/g", "/c/g")]),
+        None
+    );
+    // One file says a place, and another moved outside it.
+    assert_eq!(
+        moved_folder("/a", &[("/a/f", "/b/f"), ("/a/g", "/c/h")]),
+        None
+    );
+    // To the top, which a central pile cannot cover.
+    assert_eq!(moved_folder("/a", &[("/a/f", "/f")]), None);
+    // Renamed as they moved, every one: nothing says where the folder is.
+    assert_eq!(moved_folder("/a", &[("/a/f", "/b/g")]), None);
+    assert_eq!(moved_folder("/a", &[]), None);
+}
+
+const C: &str = "cccccccccccccccccccccccccccccccc";
+const D: &str = "dddddddddddddddddddddddddddddddd";
+
+/// A repository with `@billing` declared centrally over `/billing`, its
+/// two files committed.
+fn billing() -> Memory {
+    let mut m = well();
+    central(
+        &mut m,
+        "billing",
+        &format!("kind = gitpile\nversion = 1\nid = {C}\nin-repo-path = billing\n"),
+    );
+    m.write("/billing/pay.rs", "fn pay() {}\n");
+    m.write("/billing/src/bill.rs", "fn bill() {}\n");
+    m.commit("billing");
+    m
+}
+
+fn finding_at<'a>(s: &'a Sites, dir: &str) -> &'a Finding {
+    &s.homes.iter().find(|h| h.home.dir == dir).unwrap().findings[0]
+}
+
+#[test]
+fn a_central_folder_moved_by_git_is_path_moved_committed_or_not() {
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/services/pay/pay.rs");
+    m.rename("/billing/src/bill.rs", "/services/pay/src/bill.rs");
+    for committed in [false, true] {
+        if committed {
+            m.commit("move billing");
+        }
+        let s = surveyed(&m).unwrap();
+        let f = finding_at(&s, "/.pile/piles/billing");
+        assert_eq!(f.code, "path-moved", "{committed}: {f:?}");
+        assert_eq!(f.line, Some(4));
+        assert!(
+            f.message.contains("move to :/services/pay"),
+            "{}",
+            f.message
+        );
+        assert!(
+            f.fix
+                .starts_with("point it at the folder where it is now: pile set in-repo-path services/pay @billing. Or move the pile into the tree, into services/pay/.pile."),
+            "{}",
+            f.fix
+        );
+    }
+}
+
+#[test]
+fn a_central_folder_removed_split_or_never_committed_is_path_gone() {
+    // Removed outright.
+    let mut m = billing();
+    m.remove("/billing/pay.rs");
+    m.remove("/billing/src/bill.rs");
+    assert_eq!(
+        codes_at(&surveyed(&m).unwrap(), "/.pile/piles/billing"),
+        ["path-gone"]
+    );
+
+    // Split in two.
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/pay/pay.rs");
+    m.rename("/billing/src/bill.rs", "/bill/src/bill.rs");
+    assert_eq!(
+        codes_at(&surveyed(&m).unwrap(), "/.pile/piles/billing"),
+        ["path-gone"]
+    );
+
+    // Moved to the top, which no central pile covers.
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/pay.rs");
+    m.rename("/billing/src/bill.rs", "/src/bill.rs");
+    assert_eq!(
+        codes_at(&surveyed(&m).unwrap(), "/.pile/piles/billing"),
+        ["path-gone"]
+    );
+
+    // Never committed, so there is no history to look in.
+    let mut m = well();
+    central(
+        &mut m,
+        "billing",
+        &format!("kind = gitpile\nversion = 1\nid = {C}\nin-repo-path = billing\n"),
+    );
+    m.write_untracked("/elsewhere/pay.rs", "fn pay() {}\n");
+    assert_eq!(
+        codes_at(&surveyed(&m).unwrap(), "/.pile/piles/billing"),
+        ["path-gone"]
+    );
+
+    // Moved, and part of it kept at the old path: the path is not gone.
+    let mut m = billing();
+    m.rename("/billing/src/bill.rs", "/bill/src/bill.rs");
+    assert!(codes_at(&surveyed(&m).unwrap(), "/.pile/piles/billing").is_empty());
+}
+
+/// Where the finding of `@billing` says its folder is now, and None when it
+/// is path-gone.
+fn billing_moved_to(m: &Memory) -> Option<String> {
+    let s = surveyed(m).unwrap();
+    let f = finding_at(&s, "/.pile/piles/billing");
+    match f.code {
+        "path-moved" => {
+            let fix = f
+                .fix
+                .strip_prefix("point it at the folder where it is now: pile set in-repo-path ")?;
+            let (path, rest) = fix.split_once(' ')?;
+            assert!(rest.starts_with("@billing."), "{}", f.fix);
+            Some(path.to_string())
+        }
+        "path-gone" => None,
+        code => panic!("{code}: {f:?}"),
+    }
+}
+
+#[test]
+fn a_central_folder_moved_onto_another_pile_s_path_or_into_a_folder_is_path_gone() {
+    // Into the folder another pile covers, which that pile emptied: a set
+    // that named it would refuse, as two piles would cover one path.
+    let mut m = billing();
+    central(
+        &mut m,
+        "other",
+        &format!("kind = gitpile\nversion = 1\nid = {D}\nin-repo-path = other\n"),
+    );
+    m.write("/other/o.rs", "fn o() {}\n");
+    m.commit("other");
+    m.remove("/other/o.rs");
+    m.commit("empty other");
+    m.rename("/billing/pay.rs", "/other/pay.rs");
+    m.rename("/billing/src/bill.rs", "/other/src/bill.rs");
+    assert_eq!(billing_moved_to(&m), None);
+    // Committed, the same.
+    m.commit("move billing into other");
+    assert_eq!(billing_moved_to(&m), None);
+
+    // Into a folder in the tree whose pile covers it: the same.
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/lib/pay.rs");
+    m.rename("/billing/src/bill.rs", "/lib/src/bill.rs");
+    assert_eq!(billing_moved_to(&m), None);
+
+    // Into a folder that had files of its own: the files moved into it,
+    // and the folder did not move.
+    let mut m = billing();
+    m.write("/web/index.html", "<p>\n");
+    m.commit("web");
+    m.rename("/billing/pay.rs", "/web/pay.rs");
+    m.rename("/billing/src/bill.rs", "/web/src/bill.rs");
+    assert_eq!(billing_moved_to(&m), None);
+    m.commit("move billing into web");
+    assert_eq!(billing_moved_to(&m), None);
+}
+
+#[test]
+fn a_committed_move_is_found_through_every_edit_after_it() {
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/b/pay.rs");
+    m.rename("/billing/src/bill.rs", "/b/src/bill.rs");
+    m.commit("move billing");
+    // Every file rewritten after the move: from the revision before it to
+    // the working copy, nothing is a move.
+    m.write("/b/pay.rs", "fn pay_everything() {}\n");
+    m.write("/b/src/bill.rs", "fn bill_everyone() {}\n");
+    m.commit("rewrite billing");
+    assert_eq!(billing_moved_to(&m).as_deref(), Some("b"));
+}
+
+#[test]
+fn a_folder_moved_twice_is_followed_to_where_it_is_now() {
+    // Moved in a commit, then again in the working copy.
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/b/pay.rs");
+    m.rename("/billing/src/bill.rs", "/b/src/bill.rs");
+    m.commit("to b");
+    m.write("/b/pay.rs", "fn pay_more() {}\n");
+    m.commit("edit b");
+    m.rename("/b/pay.rs", "/c/pay.rs");
+    m.rename("/b/src/bill.rs", "/c/src/bill.rs");
+    assert_eq!(billing_moved_to(&m).as_deref(), Some("c"));
+    // And committed.
+    m.commit("to c");
+    assert_eq!(billing_moved_to(&m).as_deref(), Some("c"));
+
+    // Moved, then removed: nowhere to point at.
+    let mut m = billing();
+    m.rename("/billing/pay.rs", "/b/pay.rs");
+    m.rename("/billing/src/bill.rs", "/b/src/bill.rs");
+    m.commit("to b");
+    m.remove("/b/pay.rs");
+    m.remove("/b/src/bill.rs");
+    assert_eq!(billing_moved_to(&m), None);
+    m.commit("remove b");
+    assert_eq!(billing_moved_to(&m), None);
+}

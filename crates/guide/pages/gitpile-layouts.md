@@ -51,11 +51,10 @@ in-repo-path = services/billing
 ## Choose a layout
 
 In the tree, a pile moves with its directory: `git mv` takes its `.pile/`
-along. Centrally, the directories hold no `.pile/`, and every pile is
-declared in one place, at a price: after a `git mv` of the directory the
-config names the old path, and doctor reports `path-gone` until
-`in-repo-path` names the new one. Choose the tree unless the team wants
-no `.pile/` in its directories.
+along. Centrally, the directories hold no `.pile/`, and every pile is declared
+in one place, at a price: after a `git mv` of the directory the config names
+the old path, and doctor reports `path-moved` until `in-repo-path` names the
+new one. Choose the tree unless the team wants no `.pile/` in its directories.
 
 ## What doctor reports
 
@@ -66,8 +65,9 @@ These are problems, and `pile doctor --help` lists them:
 - `key-not-in-layout`: `in-repo-path` in the tree, or `name` centrally.
 - `path-invalid`: an `in-repo-path` that is missing or is no path.
 - `invalid-name`: a central home's folder that is not a name.
-- `path-gone`: git sees no file under the `in-repo-path`: the directory
-  was moved or removed, or git ignores it.
+- `path-moved`: git saw the directory move. Run the `pile set` it prints.
+- `path-gone`: git sees no file there: removed, split, ignored, or moved
+  with `mv` and not staged, which `git add` turns into `path-moved`.
 
 ## Move a pile from one layout to the other
 

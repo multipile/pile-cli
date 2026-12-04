@@ -324,7 +324,7 @@ fn set_in_repo_path_points_a_central_pile_at_its_directory_after_a_move() {
         .find(|p| p["name"] == "billing")
         .unwrap()
         .clone();
-    assert_eq!(billing["problems"][0]["code"], "path-gone", "{billing}");
+    assert_eq!(billing["problems"][0]["code"], "path-moved", "{billing}");
     assert_eq!(billing["home"], ":/.pile/piles/billing");
     assert_eq!(billing["layout"], "central");
 
@@ -504,6 +504,148 @@ fn doctor_reports_each_way_a_central_declaration_is_wrong() {
     // command as a config that cannot be read does.
     let v = r.refused(&["list"], 1);
     assert_eq!(v["error"]["code"], "unreadable-config");
+}
+
+/// The finding of `@billing`'s home, the first of its problems.
+fn billing_problem(r: &Repo) -> Value {
+    let report = r.refused(&["doctor"], 1);
+    report["result"]["piles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["home"] == ":/.pile/piles/billing")
+        .unwrap()["problems"][0]
+        .clone()
+}
+
+#[test]
+fn doctor_says_where_git_moved_a_central_pile_s_directory_committed_or_not() {
+    let r = shop(true);
+    r.write("services/billing/src/invoice.rs", "fn invoice() {}\n");
+    r.commit("invoices");
+    std::fs::create_dir_all(r.path().join("apps")).unwrap();
+    r.git(&["mv", "services/billing", "apps/payments"]);
+    for committed in [false, true] {
+        if committed {
+            r.commit("move billing");
+        }
+        let f = billing_problem(&r);
+        assert_eq!(f["code"], "path-moved", "{committed}: {f}");
+        assert_eq!(f["file"], ":/.pile/piles/billing/config");
+        assert_eq!(f["line"], 4);
+        assert_eq!(
+            f["message"],
+            "git sees no file under :/services/billing, the path its in-repo-path names: git \
+             saw the folder move to :/apps/payments, and the pile covers nothing until its \
+             in-repo-path names it"
+        );
+        assert_eq!(
+            f["fix"],
+            "point it at the folder where it is now: pile set in-repo-path apps/payments \
+             @billing. Or move the pile into the tree, into apps/payments/.pile. pile guide \
+             gitpile-layouts says how a pile moves from one layout to the other"
+        );
+    }
+    let text = r.answered(&[], &["doctor", "--format", "text"]).stdout;
+    contains!(
+        text,
+        ":/.pile/piles/billing/config:4: git sees no file under :/services/billing",
+        "pile set in-repo-path apps/payments @billing",
+    );
+
+    // The fix it prints clears it.
+    r.result(&["set", "in-repo-path", "apps/payments", "@billing"]);
+    assert_eq!(r.answered(&[], &["doctor"]).code, 0);
+}
+
+#[test]
+fn a_central_pile_s_directory_removed_or_split_is_gone_and_not_moved() {
+    // Removed outright.
+    let r = shop(true);
+    r.git(&["rm", "-r", "-q", "services/billing"]);
+    let f = billing_problem(&r);
+    assert_eq!(f["code"], "path-gone", "{f}");
+    contains!(
+        f["fix"].as_str().unwrap(),
+        "pile set in-repo-path <path> @billing, or move the pile into the tree",
+        "pile guide gitpile-layouts",
+    );
+
+    // Split in two, so no one directory is where it went, committed.
+    let r = shop(true);
+    r.write("services/billing/src/invoice.rs", "fn invoice() {}\n");
+    r.commit("invoices");
+    for dir in ["apps/pay", "apps/invoices"] {
+        std::fs::create_dir_all(r.path().join(dir)).unwrap();
+    }
+    r.git(&["mv", "services/billing/pay.rs", "apps/pay/pay.rs"]);
+    r.git(&["mv", "services/billing/src", "apps/invoices/src"]);
+    r.commit("split billing");
+    assert_eq!(billing_problem(&r)["code"], "path-gone");
+}
+
+#[test]
+fn a_move_onto_another_pile_s_path_or_into_a_directory_is_gone_and_not_moved() {
+    // Onto the path @shared covers, which it emptied: the set a fix would
+    // print refuses, as two piles would cover one path.
+    let r = shop(true);
+    r.git(&["rm", "-r", "-q", "shared"]);
+    r.commit("empty shared");
+    r.git(&["mv", "services/billing", "shared"]);
+    assert_eq!(billing_problem(&r)["code"], "path-gone");
+    r.commit("move billing onto shared");
+    assert_eq!(billing_problem(&r)["code"], "path-gone");
+
+    // One file moved into a directory that had files of its own: the
+    // file moved, and the directory did not.
+    let r = shop(true);
+    r.write("web/index.html", "<p>shop</p>\n");
+    r.commit("web");
+    r.git(&["mv", "services/billing/pay.rs", "web/pay.rs"]);
+    assert_eq!(billing_problem(&r)["code"], "path-gone");
+    r.commit("move pay into web");
+    assert_eq!(billing_problem(&r)["code"], "path-gone");
+}
+
+/// The path the fix of `@billing`'s `path-moved` points it at.
+fn billing_moved_to(r: &Repo) -> String {
+    let f = billing_problem(r);
+    assert_eq!(f["code"], "path-moved", "{f}");
+    let fix = f["fix"].as_str().unwrap();
+    let rest = fix
+        .strip_prefix("point it at the folder where it is now: pile set in-repo-path ")
+        .unwrap();
+    rest.split(' ').next().unwrap().to_string()
+}
+
+#[test]
+fn a_committed_move_is_found_after_its_files_are_rewritten() {
+    let r = shop(true);
+    std::fs::create_dir_all(r.path().join("apps")).unwrap();
+    r.git(&["mv", "services/billing", "apps/payments"]);
+    r.commit("move billing");
+    // Rewritten whole after the move: from before it to now, git pairs
+    // nothing.
+    r.write(
+        "apps/payments/pay.rs",
+        "pub fn charge(amount: u64) -> Result<(), String> {\n    todo!()\n}\n",
+    );
+    r.commit("rewrite payments");
+    assert_eq!(billing_moved_to(&r), "apps/payments");
+}
+
+#[test]
+fn a_directory_moved_twice_is_followed_to_where_it_is_now() {
+    let r = shop(true);
+    std::fs::create_dir_all(r.path().join("apps")).unwrap();
+    r.git(&["mv", "services/billing", "apps/billing"]);
+    r.commit("move billing");
+    r.git(&["mv", "apps/billing", "apps/payments"]);
+    assert_eq!(billing_moved_to(&r), "apps/payments");
+    r.commit("rename billing");
+    assert_eq!(billing_moved_to(&r), "apps/payments");
+    r.result(&["set", "in-repo-path", "apps/payments", "@billing"]);
+    assert_eq!(r.answered(&[], &["doctor"]).code, 0);
 }
 
 #[test]
