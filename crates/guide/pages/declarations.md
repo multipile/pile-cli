@@ -1,14 +1,14 @@
 +++
 role = reference
-summary = the .toml files in a .pile/: their version, and what each table declares
-see = types aux links doctor piles diagrams
+summary = the .toml files in a pile's home: their version, and each table
+see = types aux links doctor piles diagrams gitpile-layouts
 +++
-Every `.toml` file in a pile's `.pile/` is a declaration file `pile` reads,
-whatever its name. A table says what it declares by its header, so the
-file it sits in decides nothing. By convention an aux pile writes its
-types in `types.toml`, and a pile writes its nodes in `nodes.toml`, its
-links in `links.toml` and its own values in `pile.toml`. Any other file in
-a `.pile/`, but the config, the intent and the diagrams, is an unread file.
+Every `.toml` file in a pile's home (`pile guide gitpile-layouts`) is a
+declaration file `pile` reads, whatever its name. A table says what it
+declares by its header, so its file decides nothing. By convention an aux
+pile writes its types in `types.toml`, and a pile its nodes in
+`nodes.toml`, its links in `links.toml` and its values in `pile.toml`. Any
+other file in a home, but the config, intent and diagrams, is unread.
 
 What a repository declares is a graph. Each pile is a **node**, and a pile
 may declare other nodes, such as something outside the repository it
@@ -57,7 +57,7 @@ title = "the database every invoice is kept in"
 port = 5432
 ```
 
-The pile whose `.pile/` holds the table is the node's home. A node is
+The pile whose home holds the table is the node's home. A node is
 declared once, in any pile. A node several piles rely on belongs in the
 top pile, which holds them all, or in an aux pile. A node table takes:
 

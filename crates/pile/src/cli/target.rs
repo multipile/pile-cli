@@ -25,7 +25,7 @@ use piles::{Pile, Structure};
 
 use super::Result;
 use crate::exit::{Code, Refusal};
-use crate::repository::Repository;
+use crate::repository::{Reading, Repository};
 
 /// What a command answers when it says which refusals any pile-taking
 /// command gives. The help of each such command prints it.
@@ -37,11 +37,13 @@ pub(super) const REFUSALS: &str =
   unknown-name             1  no pile claims the name: the message lists those that do
   name-claimed-twice       1  two piles claim the name, so it names neither
   invalid-name             2  the name could never be one
-  unreadable-config        1  a pile's config is wrong: the message names the line";
+  unreadable-config        1  a pile's config is wrong: the message names the line
+  path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one";
 
-/// The repository's piles, refused when it declares none.
-pub(super) fn declared(r: &Repository) -> Result<Structure> {
-    let s = r.piles()?;
+/// The piles of a reading of the repository, refused when it declares
+/// none.
+pub(super) fn declared<'a>(r: &Repository, reading: &'a Reading) -> Result<&'a Structure> {
+    let s = reading.structure()?;
     if s.is_empty() {
         return Err(no_piles(r));
     }

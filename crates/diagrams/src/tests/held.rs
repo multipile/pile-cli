@@ -103,8 +103,8 @@ struct Built {
 impl Built {
     fn of(m: &Memory) -> Built {
         let found = m.declarations(&State::Working).unwrap();
-        let s = piles::structure(&found).unwrap();
-        let rows = graph::read(m, &State::Working).unwrap();
+        let s = layout::locate(&found, super::LAYOUTS).unwrap().structure;
+        let rows = graph::relations(&s, &found);
         let db = query::database(&rows, &s);
         Built { rows, db }
     }
@@ -120,7 +120,8 @@ impl Built {
 fn diagram(source: &str) -> Diagram {
     Diagram {
         name: "deps".into(),
-        dir: "/".into(),
+        home: "/.pile".into(),
+        covers: "/".into(),
         path: "/.pile/diagrams/deps.diagram".into(),
         source: Some(source.into()),
     }
@@ -1058,7 +1059,8 @@ fn at_path(path: &str, source: &str) -> Diagram {
         .trim_end_matches(".diagram");
     Diagram {
         name: name.into(),
-        dir: "/".into(),
+        home: "/.pile".into(),
+        covers: "/".into(),
         path: path.into(),
         source: Some(source.into()),
     }

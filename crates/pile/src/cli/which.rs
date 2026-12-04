@@ -77,10 +77,11 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         ));
     }
     let r = open()?;
-    let s = r.piles()?;
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
     let asked = args
         .iter()
-        .map(|a| target::where_is(&r, &s, a))
+        .map(|a| target::where_is(&r, s, a))
         .collect::<Result<Vec<String>>>()?;
 
     if m.get_flag("path") {
@@ -117,7 +118,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         }
     }
 
-    let rows = graph::read(r.storage(), &State::Working)?;
+    let rows = reading.relations()?;
     let mut blocks = Vec::new();
     for pile in s.ordered() {
         let Some(paths) = given.get(pile.path.as_str()) else {
@@ -132,7 +133,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         if !headline.is_empty() {
             say(out, "intent", &headline);
         }
-        let linked = links::of(&rows, &s, pile);
+        let linked = links::of(rows, s, pile);
         say_all(out, "links", &links::ends(&linked));
         let whole = format!("pile show {}", pile.handle());
         say(out, "whole", &whole);

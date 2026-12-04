@@ -1,0 +1,19 @@
+[package]
+name = "layout-git-commons"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# What a layout is, and what it is handed to survey its homes: a layout kept
+# in a git repository asks this crate what history says of its homes, on the
+# ground crates/layout lays out for it.
+layout = { path = "../layout" }
+# The files git sees, as the storage interface names them. Nothing here asks
+# the storage anything itself: the head revision's declarations are read
+# once, for every layout, by crates/layout.
+storage = { path = "../storage" }
+# What a home is, and the shape of doctor's findings.
+piles = { path = "../piles" }

@@ -1,0 +1,2330 @@
+$ pile doctor
+exit 0
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/posts, central
+   clone     has this pile
+   intent    The posts, kept.
+   note      :/.pile/piles/posts/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/shared, central
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+4 piles, nothing wrong: 1 note
+
+$ pile doctor --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts, kept.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/piles/posts/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 4,
+      "declaring_none": 0,
+      "needing_attention": 0,
+      "problems": 0,
+      "warnings": 0,
+      "notes": 1
+    }
+  },
+  "next": []
+}
+
+$ pile doctor --diagrams
+exit 0
+services  :/.pile/piles/posts/diagrams/services.diagram
+   pile      @posts  :/services/posts  706f7374
+   ok        nothing to report
+
+1 diagram, nothing wrong
+
+$ pile doctor --diagrams --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile doctor --diagrams --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "path": ":/.pile/piles/posts/diagrams/services.diagram",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "problems": [],
+        "notes": []
+      }
+    ],
+    "total": {
+      "diagrams": 1,
+      "needing_attention": 0,
+      "problems": 0,
+      "notes": 0
+    }
+  },
+  "next": []
+}
+
+$ pile list
+exit 0
+@top     :/                      aaaaaaaa  -> 0  <- 0
+@posts   :/services/posts        706f7374  -> 2  <- 0  home :/.pile/piles/posts
+@db      :/services/posts/store  dbdbdbdb  -> 0  <- 1
+@shared  :/shared                73686172  -> 0  <- 1  home :/.pile/piles/shared
+
+4 piles
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "mount": null,
+        "mounted_in": null,
+        "links": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "mount": "services/posts",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "mount": "store",
+        "mounted_in": "@posts",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "mount": "shared",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile list --tree
+exit 0
+@top         :/              aaaaaaaa  -> 0  <- 0
+├── @posts   services/posts  706f7374  -> 2  <- 0  home :/.pile/piles/posts
+│   └── @db  store           dbdbdbdb  -> 0  <- 1
+└── @shared  shared          73686172  -> 0  <- 1  home :/.pile/piles/shared
+
+4 piles
+
+$ pile list --tree --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --tree --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "mount": null,
+        "mounted_in": null,
+        "links": [],
+        "piles": [
+          {
+            "name": "posts",
+            "path": ":/services/posts",
+            "id": "706f737473706f737473706f73747370",
+            "layout": "central",
+            "home": ":/.pile/piles/posts",
+            "mount": "services/posts",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@db",
+                "source": "@posts",
+                "target": "@db"
+              },
+              {
+                "direction": "to",
+                "type": "relies-on",
+                "other": "@shared",
+                "source": "@posts",
+                "target": "@shared"
+              }
+            ],
+            "piles": [
+              {
+                "name": "db",
+                "path": ":/services/posts/store",
+                "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+                "layout": "in-tree",
+                "home": ":/services/posts/store/.pile",
+                "mount": "store",
+                "mounted_in": "@posts",
+                "links": [
+                  {
+                    "direction": "from",
+                    "type": "relies-on",
+                    "other": "@posts",
+                    "source": "@posts",
+                    "target": "@db"
+                  }
+                ],
+                "piles": []
+              }
+            ]
+          },
+          {
+            "name": "shared",
+            "path": ":/shared",
+            "id": "73686172656473686172656473686172",
+            "layout": "central",
+            "home": ":/.pile/piles/shared",
+            "mount": "shared",
+            "mounted_in": "@top",
+            "links": [
+              {
+                "direction": "from",
+                "type": "relies-on",
+                "other": "@posts",
+                "source": "@posts",
+                "target": "@shared"
+              }
+            ],
+            "piles": []
+          }
+        ]
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile show @top
+exit 0
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   children  @posts   services/posts  706f7374
+             @shared  shared          73686172
+   home      :/.pile, in-tree
+   written   18404e32 2026-01-02, nothing to this pile since
+   types     node external   something outside the repository that a pile relies on
+             edge relies-on  pile -> external,pile  one cannot work without the other
+
+:/.pile/intent.md
+
+The whole repository.
+
+$ pile show @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "auxiliary-gitpile",
+    "version": 1,
+    "at": null,
+    "mount": null,
+    "parent": null,
+    "layout": "in-tree",
+    "home": ":/.pile",
+    "children": [
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "mount": "services/posts"
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "mount": "shared"
+      }
+    ],
+    "written": {
+      "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [
+      {
+        "name": "external",
+        "edge": false,
+        "source": [],
+        "target": [],
+        "title": "something outside the repository that a pile relies on",
+        "description": null,
+        "do": null,
+        "dont": null,
+        "at": ":/.pile/types.toml:3:1"
+      },
+      {
+        "name": "relies-on",
+        "edge": true,
+        "source": [
+          "pile"
+        ],
+        "target": [
+          "external",
+          "pile"
+        ],
+        "title": "one cannot work without the other",
+        "description": null,
+        "do": null,
+        "dont": null,
+        "at": ":/.pile/types.toml:7:1"
+      }
+    ],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/.pile/intent.md",
+        "text": "The whole repository.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show @posts
+exit 0
+@posts  :/services/posts  706f7374  gitpile/1
+   mounted   services/posts in @top
+   parent    @top  :/  aaaaaaaa
+   children  @db  store  dbdbdbdb
+   home      :/.pile/piles/posts, central
+   written   18404e32 2026-01-02, nothing to this pile since
+   links     -> relies-on  @db      keeps every post in
+             -> relies-on  @shared  takes its types from
+   unread    :/.pile/piles/posts/diagrams/services.diagram
+             :/.pile/piles/posts/notes.md
+
+:/.pile/piles/posts/intent.md
+
+The posts, kept.
+
+Read this pile to find out about posts. Change it when posts change.
+
+$ pile show @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "services/posts"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "layout": "central",
+    "home": ":/.pile/piles/posts",
+    "children": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "mount": "store"
+      }
+    ],
+    "written": {
+      "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@db",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/.pile/piles/posts/links.toml:3:1",
+        "written_in": "@posts"
+      },
+      {
+        "direction": "to",
+        "type": "relies-on",
+        "other": "@shared",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/.pile/piles/posts/links.toml:8:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [
+      ":/.pile/piles/posts/diagrams/services.diagram",
+      ":/.pile/piles/posts/notes.md"
+    ],
+    "files": [
+      {
+        "name": ":/.pile/piles/posts/intent.md",
+        "text": "The posts, kept.\n\nRead this pile to find out about posts. Change it when posts change.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @db",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @shared",
+      "why": "the pile this one links to: relies-on"
+    },
+    {
+      "command": "pile show @top",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @db
+exit 0
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   mounted   store in @posts
+   parent    @posts  :/services/posts  706f7374
+   children  none
+   home      :/services/posts/store/.pile, in-tree
+   written   18404e32 2026-01-02, nothing to this pile since
+   links     <- relies-on  @posts  keeps every post in  (written in @posts)
+
+:/services/posts/store/.pile/intent.md
+
+The db.
+
+Read this pile to find out about db. Change it when db changes.
+
+$ pile show @db --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @db --format json",
+  "result": {
+    "name": "db",
+    "path": ":/services/posts/store",
+    "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@posts",
+      "path": "store"
+    },
+    "parent": {
+      "name": "posts",
+      "path": ":/services/posts",
+      "id": "706f737473706f737473706f73747370"
+    },
+    "layout": "in-tree",
+    "home": ":/services/posts/store/.pile",
+    "children": [],
+    "written": {
+      "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "from",
+        "type": "relies-on",
+        "other": "@posts",
+        "source": "@posts",
+        "target": "@db",
+        "title": "keeps every post in",
+        "description": null,
+        "values": {},
+        "at": ":/.pile/piles/posts/links.toml:3:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/services/posts/store/.pile/intent.md",
+        "text": "The db.\n\nRead this pile to find out about db. Change it when db changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @posts",
+      "why": "the pile that links to this one: relies-on"
+    },
+    {
+      "command": "pile show @top",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile show @shared
+exit 0
+@shared  :/shared  73686172  gitpile/1
+   mounted   shared in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   home      :/.pile/piles/shared, central
+   written   18404e32 2026-01-02, nothing to this pile since
+   links     <- relies-on  @posts  takes its types from  (written in @posts)
+
+:/.pile/piles/shared/intent.md
+
+The shared.
+
+Read this pile to find out about shared. Change it when shared changes.
+
+$ pile show @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/shared",
+    "id": "73686172656473686172656473686172",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "shared"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "layout": "central",
+    "home": ":/.pile/piles/shared",
+    "children": [],
+    "written": {
+      "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [
+      {
+        "direction": "from",
+        "type": "relies-on",
+        "other": "@posts",
+        "source": "@posts",
+        "target": "@shared",
+        "title": "takes its types from",
+        "description": null,
+        "values": {},
+        "at": ":/.pile/piles/posts/links.toml:8:1",
+        "written_in": "@posts"
+      }
+    ],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/.pile/piles/shared/intent.md",
+        "text": "The shared.\n\nRead this pile to find out about shared. Change it when shared changes.\n"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile show @posts",
+      "why": "the pile that links to this one: relies-on"
+    },
+    {
+      "command": "pile show @top",
+      "why": "the aux pile that creates relies-on: what a link of it must say, and must not"
+    }
+  ]
+}
+
+$ pile which services/posts/src/main.rs :/.pile/piles/posts/links.toml shared/types.rs
+exit 0
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   paths     :/.pile/piles/posts/links.toml
+   intent    The whole repository.
+   whole     pile show @top
+
+@posts  :/services/posts  706f7374  gitpile/1
+   paths     :/services/posts/src/main.rs
+   intent    The posts, kept.
+   links     -> @db, @shared
+   whole     pile show @posts
+
+@shared  :/shared  73686172  gitpile/1
+   paths     :/shared/types.rs
+   intent    The shared.
+   links     <- @posts
+   whole     pile show @shared
+
+$ pile which services/posts/src/main.rs :/.pile/piles/posts/links.toml shared/types.rs --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile which services/posts/src/main.rs :/.pile/piles/posts/links.toml shared/types.rs --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "paths": [
+          ":/.pile/piles/posts/links.toml"
+        ],
+        "intent": "The whole repository.",
+        "links": [],
+        "whole": "pile show @top"
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/services/posts/src/main.rs"
+        ],
+        "intent": "The posts, kept.",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ],
+        "whole": "pile show @posts"
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "paths": [
+          ":/shared/types.rs"
+        ],
+        "intent": "The shared.",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ],
+        "whole": "pile show @shared"
+      }
+    ],
+    "in_no_pile": []
+  },
+  "next": []
+}
+
+$ pile files @top
+exit 0
+@top  :/  aaaaaaaa
+
+   lines   bytes  path
+       4      86  :/.pile/config
+       1      22  :/.pile/intent.md
+       4      95  :/.pile/piles/posts/config
+       7     283  :/.pile/piles/posts/diagrams/services.diagram
+       3      87  :/.pile/piles/posts/intent.md
+      11     177  :/.pile/piles/posts/links.toml
+       1      30  :/.pile/piles/posts/notes.md
+       4      87  :/.pile/piles/shared/config
+       3      85  :/.pile/piles/shared/intent.md
+      11     248  :/.pile/types.toml
+
+10 files, 49 lines, 1200 bytes
+not counted, being piles of their own: pile files @posts, pile files @shared
+
+$ pile files @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "files": [
+      {
+        "path": ":/.pile/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/intent.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/posts/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/posts/diagrams/services.diagram",
+        "lines": 7,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/posts/intent.md",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/posts/links.toml",
+        "lines": 11,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/posts/notes.md",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/shared/config",
+        "lines": 4,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/piles/shared/intent.md",
+        "lines": 3,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/.pile/types.toml",
+        "lines": 11,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 10,
+      "lines": 49,
+      "bytes": "<bytes>"
+    },
+    "not_counted": [
+      {
+        "name": "posts",
+        "path": ":/services/posts"
+      },
+      {
+        "name": "shared",
+        "path": ":/shared"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile files @posts",
+      "why": "a pile of its own"
+    },
+    {
+      "command": "pile files @shared",
+      "why": "a pile of its own"
+    }
+  ]
+}
+
+$ pile files @posts
+exit 0
+@posts  :/services/posts  706f7374
+
+   lines   bytes  path
+       1      13  :/services/posts/src/main.rs
+       1       7  :/services/posts/src/new.rs
+
+2 files, 2 lines, 20 bytes
+not counted, being piles of their own: pile files @db
+
+$ pile files @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile files @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "files": [
+      {
+        "path": ":/services/posts/src/main.rs",
+        "lines": 1,
+        "bytes": "<bytes>"
+      },
+      {
+        "path": ":/services/posts/src/new.rs",
+        "lines": 1,
+        "bytes": "<bytes>"
+      }
+    ],
+    "total": {
+      "files": 2,
+      "lines": 2,
+      "bytes": "<bytes>"
+    },
+    "not_counted": [
+      {
+        "name": "db",
+        "path": ":/services/posts/store"
+      }
+    ]
+  },
+  "next": [
+    {
+      "command": "pile files @db",
+      "why": "a pile of its own"
+    }
+  ]
+}
+
+$ pile status --all
+exit 0
+@top  :/  aaaaaaaa
+   (unchanged)
+
+@posts  :/services/posts  706f7374
+   M  :/.pile/piles/posts/intent.md
+   ?  :/services/posts/src/new.rs
+
+@db  :/services/posts/store  dbdbdbdb
+   (unchanged)
+
+@shared  :/shared  73686172
+   (unchanged)
+
+4 piles, 1 changed, 2 paths
+
+$ pile status --all --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile status --all --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "changed": 1,
+        "untracked": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/piles/posts/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "?",
+            "path": ":/services/posts/src/new.rs",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "changed": 0,
+        "untracked": 0,
+        "crossed": 0,
+        "entries": []
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 4,
+      "changed": 1,
+      "paths": 2,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile log @posts
+exit 0
+@posts  :/services/posts  706f7374   1 commit to it
+
+18404e32  2026-01-02  declare the piles
+          also   @top :/  @db :/services/posts/store  @shared :/shared
+          intent written here
+
+1 commit, 0 to this pile alone; also :/ 1, :/services/posts/store 1, :/shared 1
+by pile test 1
+
+$ pile log @posts --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log @posts --format json",
+  "result": {
+    "name": "posts",
+    "path": ":/services/posts",
+    "id": "706f737473706f737473706f73747370",
+    "total": 1,
+    "commits": [
+      {
+        "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "top",
+            "path": ":/"
+          },
+          {
+            "name": "db",
+            "path": ":/services/posts/store"
+          },
+          {
+            "name": "shared",
+            "path": ":/shared"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 0,
+    "together": [
+      {
+        "name": "top",
+        "path": ":/",
+        "count": 1
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "count": 1
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 1
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile log @top
+exit 0
+@top  :/  aaaaaaaa   1 commit to it
+
+18404e32  2026-01-02  declare the piles
+          also   @posts :/services/posts  @db :/services/posts/store  @shared :/shared
+          intent written here
+
+1 commit, 0 to this pile alone; also :/services/posts 1, :/services/posts/store 1, :/shared 1
+by pile test 1
+
+$ pile log @top --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile log @top --format json",
+  "result": {
+    "name": "top",
+    "path": ":/",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "total": 1,
+    "commits": [
+      {
+        "commit": "18404e32a331cb2e30d871c8fa15162697d47db6",
+        "date": "2026-01-02",
+        "subject": "declare the piles",
+        "also": [
+          {
+            "name": "posts",
+            "path": ":/services/posts"
+          },
+          {
+            "name": "db",
+            "path": ":/services/posts/store"
+          },
+          {
+            "name": "shared",
+            "path": ":/shared"
+          }
+        ],
+        "also_in_no_pile": false,
+        "intent_written": true
+      }
+    ],
+    "alone": 0,
+    "together": [
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "count": 1
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "count": 1
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "count": 1
+      }
+    ],
+    "in_no_pile": 0,
+    "by": [
+      {
+        "author": "pile test",
+        "count": 1
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD
+exit 0
+from  18404e32  HEAD
+to    the working copy
+
+@posts  :/services/posts  706f7374
+   intent    The posts, kept.  (intent rewritten)
+   M  :/.pile/piles/posts/intent.md
+
+1 of 4 piles changed, 1 path
+
+$ pile gitdiff HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff HEAD --format json",
+  "result": {
+    "from": {
+      "name": "HEAD",
+      "revision": "18404e32a331cb2e30d871c8fa15162697d47db6"
+    },
+    "merge_base": null,
+    "to": null,
+    "piles": [
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "headline": "The posts, kept.",
+        "intent_changed": true,
+        "declarations_changed": false,
+        "changed": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/piles/posts/intent.md",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 4,
+      "changed": 1,
+      "unchanged": 3,
+      "paths": 1,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile query ?- edge(E, Source, "relies-on", Target).
+exit 0
+?- edge(E, Source, "relies-on", Target).
+   E                         Source  Target
+   @posts relies-on @db      @posts  @db
+   @posts relies-on @shared  @posts  @shared
+   2 rows
+
+$ pile query ?- edge(E, Source, "relies-on", Target). --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile query '?- edge(E, Source, \"relies-on\", Target).' --format json",
+  "result": {
+    "answers": [
+      {
+        "query": "?- edge(E, Source, \"relies-on\", Target).",
+        "columns": [
+          "E",
+          "Source",
+          "Target"
+        ],
+        "rows": [
+          [
+            "@posts relies-on @db",
+            "@posts",
+            "@db"
+          ],
+          [
+            "@posts relies-on @shared",
+            "@posts",
+            "@shared"
+          ]
+        ]
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile diagram list
+exit 0
+services  :/.pile/piles/posts/diagrams/services.diagram
+   pile      @posts  :/services/posts  706f7374
+
+1 diagram
+
+$ pile diagram list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "services",
+        "handle": "services",
+        "pile": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "path": ":/.pile/piles/posts/diagrams/services.diagram"
+      }
+    ],
+    "total": {
+      "diagrams": 1
+    }
+  },
+  "next": []
+}
+
+$ complete pile show @
+exit 0
+@top
+@posts
+@db
+@shared
+
+$ pile set name articles @posts
+exit 1
+--- stderr
+pile: @posts is a central pile, whose name is its home's folder, :/.pile/piles/posts, and is never taken away. It is renamed by moving the folder
+  git mv .pile/piles/posts .pile/piles/articles  renames the pile: its id, and so every link to it, stays
+  pile guide gitpile-layouts                     says what each layout keeps where, and how a pile moves between them
+
+$ pile set name articles @posts --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile set name articles @posts --format json",
+  "error": {
+    "code": "not-in-layout",
+    "message": "@posts is a central pile, whose name is its home's folder, :/.pile/piles/posts, and is never taken away. It is renamed by moving the folder",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "git mv .pile/piles/posts .pile/piles/articles",
+      "why": "renames the pile: its id, and so every link to it, stays"
+    },
+    {
+      "command": "pile guide gitpile-layouts",
+      "why": "says what each layout keeps where, and how a pile moves between them"
+    }
+  ]
+}
+
+$ pile set in-repo-path shared @db
+exit 1
+--- stderr
+pile: @db is declared in the tree, so it has no in-repo-path: its path is the folder its .pile/ is in
+  pile guide gitpile-layouts  says what each layout keeps where, and how a pile moves between them
+
+$ pile set in-repo-path shared @db --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile set in-repo-path shared @db --format json",
+  "error": {
+    "code": "not-in-layout",
+    "message": "@db is declared in the tree, so it has no in-repo-path: its path is the folder its .pile/ is in",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide gitpile-layouts",
+      "why": "says what each layout keeps where, and how a pile moves between them"
+    }
+  ]
+}
+
+$ pile set in-repo-path shared/ @shared
+exit 0
+@shared covers :/shared already, and nothing was written
+
+$ pile set in-repo-path shared/ @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile set in-repo-path shared/ @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/shared",
+    "id": "73686172656473686172656473686172",
+    "key": "in-repo-path",
+    "value": "shared",
+    "was": "shared",
+    "written": false,
+    "path_gone": false,
+    "to_commit": []
+  },
+  "next": []
+}
+
+$ (tools) pile init --central
+exit 2
+--- stderr
+pile: a central pile's name is the name of the folder its declarations are kept in, so pile init --central needs one: --set name=<name>
+  pile init --central --set name=<name>  declares this directory centrally, by the name you choose
+
+$ (tools) pile init --central --format json
+exit 2
+{
+  "ok": false,
+  "command": "pile init --central --format json",
+  "error": {
+    "code": "name-required",
+    "message": "a central pile's name is the name of the folder its declarations are kept in, so pile init --central needs one: --set name=<name>",
+    "usage": true
+  },
+  "next": [
+    {
+      "command": "pile init --central --set name=<name>",
+      "why": "declares this directory centrally, by the name you choose"
+    }
+  ]
+}
+
+$ (tools) pile init --central --set name=tools
+exit 0
+pile      :/tools
+id        <minted>
+name      @tools
+home      :/.pile/piles/tools, central: the directory has no .pile/ of its own
+inside    :/, whose paths under :/tools are now this pile's
+
+:/.pile/piles/tools is new, and should be committed: it is what says this
+subtree is a pile, and git is what carries it to a clone.
+
+:/.pile/piles/tools/intent.md is a question so far. Answer it: say why this pile
+exists. pile doctor reports the pile until you do.
+pile guide write-an-intent says how to answer it.
+
+$ (tools) pile init --central --set name=tools --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile init --central --set name=tools --format json",
+  "error": {
+    "code": "already-a-pile",
+    "message": ":/tools is a pile already",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile show :/tools",
+      "why": "prints what its config says"
+    }
+  ]
+}
+
+$ pile list
+exit 0
+@top     :/                      aaaaaaaa  -> 0  <- 0
+@posts   :/services/posts        706f7374  -> 2  <- 0  home :/.pile/piles/posts
+@db      :/services/posts/store  dbdbdbdb  -> 0  <- 1
+@shared  :/shared                73686172  -> 0  <- 1  home :/.pile/piles/shared
+@tools   :/tools                 <minted>  -> 0  <- 0  home :/.pile/piles/tools
+
+5 piles
+
+$ pile list --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile list --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "mount": null,
+        "mounted_in": null,
+        "links": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "mount": "services/posts",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@db",
+            "source": "@posts",
+            "target": "@db"
+          },
+          {
+            "direction": "to",
+            "type": "relies-on",
+            "other": "@shared",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "mount": "store",
+        "mounted_in": "@posts",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@db"
+          }
+        ]
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "mount": "shared",
+        "mounted_in": "@top",
+        "links": [
+          {
+            "direction": "from",
+            "type": "relies-on",
+            "other": "@posts",
+            "source": "@posts",
+            "target": "@shared"
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "<minted>",
+        "layout": "central",
+        "home": ":/.pile/piles/tools",
+        "mount": "tools",
+        "mounted_in": "@top",
+        "links": []
+      }
+    ],
+    "duplicate_ids": [],
+    "duplicate_names": []
+  },
+  "next": []
+}
+
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/posts, central
+   clone     has this pile
+   intent    The posts, kept.
+   note      :/.pile/piles/posts/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/shared, central
+   clone     has this pile
+   intent    The shared.
+   problem   :/.pile/piles/shared/config: :/shared is declared by :/shared/.pile too, and a path is one pile's. Every command but doctor refuses until one declaration is removed. Keep one declaration. To keep this one, rm -r shared/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other
+
+:/shared  ffffffff  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   clone     will not have this pile until its config is committed
+   intent    Shared again.
+   problem   :/shared/.pile/config: :/shared is declared by :/.pile/piles/shared too, and a path is one pile's. Every command but doctor refuses until one declaration is removed. Keep one declaration. To keep this one, git rm -r .pile/piles/shared. pile guide gitpile-layouts says how a pile moves from one layout to the other
+   warning   :/shared/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/shared gives it one
+   note      :/shared/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/shared/.pile to carry the pile to a clone
+
+@tools  :/tools  <minted>  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/tools, central
+   clone     will not have this pile until its config is committed
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
+
+6 piles, 3 needing attention: 3 problems, 1 warning, 3 notes
+--- stderr
+pile: 3 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts, kept.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/piles/posts/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [
+          {
+            "code": "path-claimed-twice",
+            "file": ":/.pile/piles/shared/config",
+            "line": null,
+            "column": null,
+            "message": ":/shared is declared by :/shared/.pile too, and a path is one pile's. Every command but doctor refuses until one declaration is removed",
+            "fix": "keep one declaration. To keep this one, rm -r shared/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": null,
+        "path": ":/shared",
+        "id": "ffffffffffffffffffffffffffffffff",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/shared/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": "Shared again.",
+        "problems": [
+          {
+            "code": "path-claimed-twice",
+            "file": ":/shared/.pile/config",
+            "line": null,
+            "column": null,
+            "message": ":/shared is declared by :/.pile/piles/shared too, and a path is one pile's. Every command but doctor refuses until one declaration is removed",
+            "fix": "keep one declaration. To keep this one, git rm -r .pile/piles/shared. pile guide gitpile-layouts says how a pile moves from one layout to the other"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "no-name",
+            "file": ":/shared/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the pile has no name, so it is typed and shown by its path",
+            "fix": "pile set name <name> :/shared gives it one"
+          }
+        ],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/shared/.pile/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/shared/.pile to carry the pile to a clone"
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/tools",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/.pile/piles/tools/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/.pile/piles/tools/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/.pile/piles/tools to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 6,
+      "declaring_none": 0,
+      "needing_attention": 3,
+      "problems": 3,
+      "warnings": 1,
+      "notes": 3
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "3 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile list
+exit 1
+--- stderr
+pile: :/shared is declared twice, by :/.pile/piles/shared and :/shared/.pile, and a path is one pile's
+  pile doctor                 names each home, and how to keep one
+  pile guide gitpile-layouts  says how a pile is declared in the tree and centrally
+
+$ pile list --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile list --format json",
+  "error": {
+    "code": "path-claimed-twice",
+    "message": ":/shared is declared twice, by :/.pile/piles/shared and :/shared/.pile, and a path is one pile's",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile doctor",
+      "why": "names each home, and how to keep one"
+    },
+    {
+      "command": "pile guide gitpile-layouts",
+      "why": "says how a pile is declared in the tree and centrally"
+    }
+  ]
+}
+
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/posts, central
+   clone     has this pile
+   intent    The posts, kept.
+   note      :/.pile/piles/posts/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@shared  :/shared  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/shared, central
+   clone     has this pile
+   intent    The shared.
+   problem   :/.pile/piles/shared/config:4: git sees no file under :/shared, the path its in-repo-path names: git saw the folder move to :/common, and the pile covers nothing until its in-repo-path names it. Point it at the folder where it is now: pile set in-repo-path common @shared. Or move the pile into the tree, into common/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other
+
+@tools  :/tools  <minted>  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/tools, central
+   clone     will not have this pile until its config is committed
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
+
+in no pile
+   note      :/.pile/piles/README: pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them. Nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's
+
+5 piles, 2 needing attention: 2 problems, 3 notes
+--- stderr
+pile: 2 problems found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts, kept.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/piles/posts/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/shared",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [
+          {
+            "code": "path-moved",
+            "file": ":/.pile/piles/shared/config",
+            "line": 4,
+            "column": null,
+            "message": "git sees no file under :/shared, the path its in-repo-path names: git saw the folder move to :/common, and the pile covers nothing until its in-repo-path names it",
+            "fix": "point it at the folder where it is now: pile set in-repo-path common @shared. Or move the pile into the tree, into common/.pile. pile guide gitpile-layouts says how a pile moves from one layout to the other"
+          }
+        ],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/tools",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/.pile/piles/tools/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/.pile/piles/tools/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/.pile/piles/tools to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [
+      {
+        "code": "unread-file",
+        "file": ":/.pile/piles/README",
+        "line": null,
+        "column": null,
+        "message": "pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them",
+        "fix": "nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's"
+      }
+    ],
+    "total": {
+      "piles": 5,
+      "declaring_none": 0,
+      "needing_attention": 2,
+      "problems": 2,
+      "warnings": 0,
+      "notes": 3
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "2 problems found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+
+$ pile set in-repo-path common @shared
+exit 0
+@shared  :/common  73686172
+   was       in-repo-path = shared
+
+:/.pile/piles/shared/config is changed, and should be committed: the path
+reaches a clone in the same file the id does.
+
+$ pile set in-repo-path common @shared --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile set in-repo-path common @shared --format json",
+  "result": {
+    "name": "shared",
+    "path": ":/common",
+    "id": "73686172656473686172656473686172",
+    "key": "in-repo-path",
+    "value": "common",
+    "was": "common",
+    "written": false,
+    "path_gone": false,
+    "to_commit": []
+  },
+  "next": []
+}
+
+$ pile doctor
+exit 1
+@top  :/  aaaaaaaa  auxiliary-gitpile/1
+   clone     has this pile
+   intent    The whole repository.
+   ok        nothing to report
+
+@shared  :/common  73686172  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/shared, central
+   clone     has this pile
+   intent    The shared.
+   ok        nothing to report
+
+@posts  :/services/posts  706f7374  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/posts, central
+   clone     has this pile
+   intent    The posts, kept.
+   note      :/.pile/piles/posts/notes.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too
+
+@db  :/services/posts/store  dbdbdbdb  gitpile/1
+   parent    @posts  :/services/posts  706f7374
+   clone     has this pile
+   intent    The db.
+   ok        nothing to report
+
+@tools  :/tools  <minted>  gitpile/1
+   parent    @top  :/  aaaaaaaa
+   home      :/.pile/piles/tools, central
+   clone     will not have this pile until its config is committed
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
+
+in no pile
+   note      :/.pile/piles/README: pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them. Nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's
+
+5 piles, 1 needing attention: 1 problem, 3 notes
+--- stderr
+pile: 1 problem found, so doctor exits 1. Fix what the report lists
+  pile guide doctor  says what each severity means, and how to work through a report
+
+$ pile doctor --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile doctor --format json",
+  "result": {
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "auxiliary-gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/.pile",
+        "is": "pile",
+        "parent": null,
+        "clone": true,
+        "intent": "The whole repository.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "shared",
+        "path": ":/common",
+        "id": "73686172656473686172656473686172",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/shared",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The shared.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "posts",
+        "path": ":/services/posts",
+        "id": "706f737473706f737473706f73747370",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/posts",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": true,
+        "intent": "The posts, kept.",
+        "problems": [],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "unread-file",
+            "file": ":/.pile/piles/posts/notes.md",
+            "line": null,
+            "column": null,
+            "message": "pile does not read this file, and refuses nothing for it. Another program may keep it here",
+            "fix": "nothing, unless nothing uses it: deleting the pile's home to unmake the pile would delete it too"
+          }
+        ]
+      },
+      {
+        "name": "db",
+        "path": ":/services/posts/store",
+        "id": "dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "in-tree",
+        "home": ":/services/posts/store/.pile",
+        "is": "pile",
+        "parent": {
+          "name": "posts",
+          "path": ":/services/posts",
+          "id": "706f737473706f737473706f73747370"
+        },
+        "clone": true,
+        "intent": "The db.",
+        "problems": [],
+        "warnings": [],
+        "notes": []
+      },
+      {
+        "name": "tools",
+        "path": ":/tools",
+        "id": "<minted>",
+        "kind": "gitpile",
+        "version": 1,
+        "layout": "central",
+        "home": ":/.pile/piles/tools",
+        "is": "pile",
+        "parent": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "clone": false,
+        "intent": null,
+        "problems": [
+          {
+            "code": "intent-unanswered",
+            "file": ":/.pile/piles/tools/intent.md",
+            "line": null,
+            "column": null,
+            "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
+            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+          }
+        ],
+        "warnings": [],
+        "notes": [
+          {
+            "code": "not-committed",
+            "file": ":/.pile/piles/tools/config",
+            "line": null,
+            "column": null,
+            "message": "the config is not in the last commit, so a clone would not have this pile",
+            "fix": "commit :/.pile/piles/tools to carry the pile to a clone"
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [
+      {
+        "code": "unread-file",
+        "file": ":/.pile/piles/README",
+        "line": null,
+        "column": null,
+        "message": "pile does not read this file, and refuses nothing for it: it is in the folder that keeps central piles' homes, and in none of them",
+        "fix": "nothing, unless nothing uses it: each folder beside it is a central pile's home, and a file here is no pile's"
+      }
+    ],
+    "total": {
+      "piles": 5,
+      "declaring_none": 0,
+      "needing_attention": 1,
+      "problems": 1,
+      "warnings": 0,
+      "notes": 3
+    }
+  },
+  "error": {
+    "code": "problems-found",
+    "message": "1 problem found, so doctor exits 1. Fix what the report lists",
+    "usage": false
+  },
+  "next": [
+    {
+      "command": "pile guide doctor",
+      "why": "says what each severity means, and how to work through a report"
+    }
+  ]
+}
+

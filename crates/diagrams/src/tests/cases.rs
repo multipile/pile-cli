@@ -47,7 +47,8 @@ impl Case {
             .unwrap_or_else(|e| panic!("{}: {}: {e}", self.name, path.display()));
         Diagram {
             name: self.word("name").to_string(),
-            dir: "/".into(),
+            home: "/.pile".into(),
+            covers: "/".into(),
             path: format!("/.pile/diagrams/{}.diagram", self.word("name")),
             source: Some(source),
         }

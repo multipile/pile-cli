@@ -1,10 +1,10 @@
-The diagrams a repository keeps in its piles' `.pile/diagrams/`: which
-files they are, what each says of the graph, what doctor finds wrong with
-each, and how one is drawn as a page or a picture.
+The diagrams a repository keeps in the `diagrams/` of its piles' homes:
+which files they are, what each says of the graph, what doctor finds
+wrong with each, and how one is drawn as a page or a picture.
 
 What belongs here is what ties a diagram to the repository: finding the
-files among the declarations, and holding each to the rules of its format
-and to what its metadata says of the graph. That metadata is the words
+files among those the homes hold, and holding each to the rules of its
+format and to what its metadata says of the graph. That metadata is the words
 written under the owner `pile`, which this crate alone reads: the node a
 box stands for, the edge a line stands for, the Datalog programs that say
 what the diagram should show, and what it leaves out on purpose, with the

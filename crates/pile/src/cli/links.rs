@@ -116,11 +116,9 @@ fn typed(s: &Structure, node: &Node) -> String {
     }
 }
 
-/// The pile whose `.pile/` holds a file printed from the top.
+/// The pile whose home holds a file printed from the top.
 fn pile_of<'a>(s: &'a Structure, file: &str) -> Option<&'a Pile> {
-    let file = file.strip_prefix(':').unwrap_or(file);
-    let (dir, _) = piles::doctor::split(file)?;
-    s.find(&dir)
+    s.home_of(file.strip_prefix(':').unwrap_or(file))
 }
 
 /// The links of a pile: the edges from it, then the edges to it, then the

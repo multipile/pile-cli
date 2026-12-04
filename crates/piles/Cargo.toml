@@ -7,5 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-# Every declaration is read through the storage interface.
+# Only the storage interface's plain types: a file's content and kind, a
+# subtree, a change. Nothing here calls a method of storage::Storage: the
+# homes and their files are handed in, found by crates/layout.
 storage = { path = "../storage" }

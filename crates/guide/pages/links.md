@@ -40,7 +40,7 @@ title = "starts each monthly run"
   required. Every link is of an edge type an aux pile creates.
 - `source` and `target` each name a node, by a reference. A link gives at
   least one of them.
-- An end left out is the pile whose `.pile/` holds the link. So the first
+- An end left out is the pile whose home holds the link. So the first
   link is the edge from `@billing` to `@ledger`, and the last the edge
   from `external:cron` to `@billing`. It is the only thing a link takes
   from where it is written: before a link moves to another pile, write
@@ -97,7 +97,7 @@ either pile's intent untrue (`pile guide intent`).
 
 ## A pile's links
 
-A pile's links are every `[[edges]]` table in its `.pile/`, whatever its
+A pile's links are every `[[edges]]` table in its home, whatever its
 ends, and every link elsewhere whose end is the pile or a node at home in
 it. `pile show` prints them all: `->` for a link whose source is the pile,
 `<-` for one whose target is, and `--` for one with the pile at neither

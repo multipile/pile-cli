@@ -1,0 +1,17 @@
+version = "gitpile/1"
+
+[[edge-types]]
+name = "feeds"
+title = "one stage of reading a repository's piles hands what it worked out to the next"
+source = ["pile"]
+target = ["pile"]
+do = "say what the source hands over"
+dont = "list functions or files"
+
+[[edge-types]]
+name = "plugs-into"
+title = "a layout implements @layout's Layout trait, and @layout asks it for the homes kept its way"
+source = ["pile"]
+target = ["pile"]
+do = "say what the layout answers when asked"
+dont = "list the trait's methods"

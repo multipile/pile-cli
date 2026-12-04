@@ -58,7 +58,7 @@ pub(super) fn command() -> Command {
             target::REFUSALS
                 .lines()
                 .filter(|l| {
-                    ["no-piles", "unreadable-config"]
+                    ["no-piles", "unreadable-config", "path-claimed-twice"]
                         .iter()
                         .any(|code| l.trim_start().starts_with(code))
                 })
@@ -168,12 +168,9 @@ fn print(out: &mut Out, a: &Answer) {
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let (program, file) = program(m)?;
     let r = open()?;
-    let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
-    if s.is_empty() {
-        return Err(target::no_piles(&r));
-    }
-    let db = Declared::of(&found, &s).db;
+    let reading = r.read(&State::Working)?;
+    target::declared(&r, &reading)?;
+    let db = Declared::of(&reading)?.db;
     let answers = match query::ask(&db, &program, |name| db.pile_named(name)) {
         Ok(answers) => answers,
         Err(refused) => {

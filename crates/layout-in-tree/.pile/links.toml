@@ -1,0 +1,6 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "plugs-into"
+target = "@layout"
+title = "finds the homes kept in its layout, and what is wrong with where they are, when layout asks"

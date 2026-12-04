@@ -84,24 +84,28 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
 pub(super) fn piles() -> ArgValueCompleter {
     ArgValueCompleter::new(|current: &OsStr| {
         let typed = current.to_string_lossy();
-        let read = super::open()
-            .ok()
-            .and_then(|r| r.piles().ok().map(|s| (r, s)));
+        // Kept only where every config reads.
+        let read = super::open().ok().and_then(|r| {
+            let reading = r.read(&State::Working).ok()?;
+            reading.structure().ok()?;
+            Some((r, reading))
+        });
+        let s = (read.as_ref()).and_then(|(_, reading)| reading.structure().ok());
         if let Some(name) = typed.strip_prefix(piles::SIGIL) {
-            let Some((_, s)) = read else {
+            let Some(s) = s else {
                 return Vec::new();
             };
-            return named(&s, name, true);
+            return named(s, name, true);
         }
         if typed.starts_with(':') {
-            let Some((r, _)) = read else {
+            let Some((r, _)) = &read else {
                 return Vec::new();
             };
-            return from_top(&r, &typed);
+            return from_top(r, &typed);
         }
         let mut out = PathCompleter::any().complete(current);
-        if let Some((_, s)) = read {
-            out.extend(named(&s, &typed, false));
+        if let Some(s) = s {
+            out.extend(named(s, &typed, false));
         }
         out
     })

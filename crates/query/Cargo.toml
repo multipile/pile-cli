@@ -19,5 +19,10 @@ piles = { path = "../piles" }
 datalog = { git = "https://github.com/multipile/datalog", rev = "1c2b278c127ffc407ee1bbf7a479089e674b9b48" }
 
 [dev-dependencies]
-# The repositories the tests read are held in memory.
+# The repositories the tests read are held in memory, and their piles are
+# located as a command locates them.
 storage = { path = "../storage" }
+layout = { path = "../layout" }
+# The layouts of a git repository, which the tests read piles in.
+layout-in-tree = { path = "../layout-in-tree" }
+layout-central = { path = "../layout-central" }

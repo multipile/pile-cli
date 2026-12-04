@@ -51,8 +51,9 @@ pub(super) fn command() -> Command {
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let arg = one_path("files", m)?;
     let r = open()?;
-    let s = target::declared(&r)?;
-    let pile = target::chosen(&r, &s, arg.as_deref())?;
+    let reading = r.read(&State::Working)?;
+    let s = target::declared(&r, &reading)?;
+    let pile = target::chosen(&r, s, arg.as_deref())?;
     let storage = r.storage();
 
     let mut files = Vec::new();

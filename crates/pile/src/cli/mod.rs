@@ -15,7 +15,8 @@ use serde_json::{Value, json};
 
 use crate::answer::{self, Mode, Out};
 use crate::exit::{Code, Refusal};
-use crate::repository::Repository;
+use crate::repository::{Reading, Repository};
+use storage::State;
 
 /// Writes into a command's output. A String cannot refuse a write, so there
 /// is nothing to report.
@@ -262,7 +263,10 @@ fn orient(out: &mut Out, mode: Mode) -> Result<bool> {
     let Ok(r) = open() else {
         return Ok(false);
     };
-    if !r.piles().is_ok_and(|s| !s.is_empty()) {
+    let Ok(reading) = r.read(&State::Working) else {
+        return Ok(false);
+    };
+    if !reading.structure().is_ok_and(|s| !s.is_empty()) {
         return Ok(false);
     }
     let mut parts = Vec::new();
@@ -352,26 +356,29 @@ fn open() -> Result<Repository> {
 /// What a state of the repository declares, as a diagram is held to it and
 /// a program is asked of it: the graph's rows, and the database made of
 /// them.
-struct Declared {
-    rows: graph::Relations,
+struct Declared<'a> {
+    rows: &'a graph::Relations,
     db: ::query::Database,
 }
 
-impl Declared {
-    /// Of declaration files already read, and the piles they declare.
-    fn of(found: &[storage::Content], s: &piles::Structure) -> Declared {
-        Declared::of_rows(graph::relations(s, found), s)
+impl<'a> Declared<'a> {
+    /// Of one reading of the repository: its rows, and its piles.
+    fn of(reading: &'a Reading) -> Result<Declared<'a>> {
+        Ok(Declared::of_rows(
+            reading.relations()?,
+            reading.structure()?,
+        ))
     }
 
     /// Of rows already built, and the piles they are the rows of.
-    fn of_rows(rows: graph::Relations, s: &piles::Structure) -> Declared {
-        let db = ::query::database(&rows, s);
+    fn of_rows(rows: &'a graph::Relations, s: &piles::Structure) -> Declared<'a> {
+        let db = ::query::database(rows, s);
         Declared { rows, db }
     }
 
     fn graph(&self) -> diagrams::Graph<'_> {
         diagrams::Graph {
-            rows: &self.rows,
+            rows: self.rows,
             db: &self.db,
         }
     }

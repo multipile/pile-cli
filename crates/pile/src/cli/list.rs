@@ -4,8 +4,14 @@ use clap::{ArgMatches, Command};
 use serde_json::{Value, json};
 
 use super::{Out, Result, links, name_of, no_args, no_positional, open, switch};
+use crate::repository::layout_of;
 use piles::{Pile, shown};
 use storage::State;
+
+/// How a list says to repair an id that piles of more than one layout
+/// claim: in words that fit a copy in any layout.
+const ANY_COPY: &str = "copying a subtree or a pile's home copies its config: remove one copy's \
+                        config, and declare that pile again with pile init";
 
 pub(super) fn command() -> Command {
     Command::new("list")
@@ -21,7 +27,8 @@ pub(super) fn command() -> Command {
              Where the repository declares links, each pile then counts its own: ->\n\
              and how many edges go from it, <- and how many come to it. pile which\n\
              names the node at the other end of each, and pile show prints each link\n\
-             whole.\n\n\
+             whole. A pile declared centrally ends its line with home and the folder\n\
+             its declarations are in (pile guide gitpile-layouts).\n\n\
              After the piles, list names each id and each name that two or more piles\n\
              claim, with every pile that claims it. Copying a subtree copies its\n\
              config, which is how an id comes to be claimed twice. list judges\n\
@@ -51,7 +58,8 @@ pub(super) fn command() -> Command {
 }
 
 /// The result is `piles`, each as `name` (without its @, `null` for none),
-/// `path` and `id`, whole, `mount`, its path relative to the pile it is
+/// `path` and `id`, whole, `layout` (`in-tree` or `central`) and `home`, the
+/// folder of its declarations, `mount`, its path relative to the pile it is
 /// mounted in, and `mounted_in`, that pile as it is typed (both `null` for a
 /// top of the mount tree), and `links`, each edge with the pile at one end,
 /// as `direction` (`to` or `from`), `type` and `other`, the other end as it
@@ -65,12 +73,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let full = m.get_flag("full");
     let tree = m.get_flag("tree");
     let r = open()?;
-    let s = r.piles()?;
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
     let piles = s.ordered();
     let ids = s.duplicate_ids();
     let names = s.duplicate_names();
-    let rows = graph::read(r.storage(), &State::Working)?;
-    let linked: Vec<Vec<links::Link>> = piles.iter().map(|p| links::of(&rows, &s, p)).collect();
+    let rows = reading.relations()?;
+    let linked: Vec<Vec<links::Link>> = piles.iter().map(|p| links::of(rows, s, p)).collect();
     let value = |p: &Pile| {
         let i = piles
             .iter()
@@ -81,16 +90,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             "name": name_of(&p.name),
             "path": shown(&p.path),
             "id": p.id,
+            "layout": p.layout.name,
+            "home": shown(&p.home),
             "mount": mount.as_ref().map(|(_, at)| at.clone()),
             "mounted_in": mount.as_ref().map(|(m, _)| m.handle()),
             "links": linked[i].iter().map(|l| l.brief()).collect::<Vec<_>>(),
         })
     };
     let listed: Vec<Value> = if tree {
-        s.tops()
-            .into_iter()
-            .map(|p| nested(&s, p, &value))
-            .collect()
+        s.tops().into_iter().map(|p| nested(s, p, &value)).collect()
     } else {
         piles.iter().map(|p| value(p)).collect()
     };
@@ -138,7 +146,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let lines: Vec<(String, String, usize)> = if tree {
         let mut lines = Vec::new();
         for top in s.tops() {
-            branches(&s, top, "", "", &mut |p, lead| {
+            branches(s, top, "", "", &mut |p, lead| {
                 let path = match s.mount(&p.path) {
                     Some((_, at)) => at,
                     None => shown(&p.path),
@@ -181,6 +189,11 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         if any {
             line.push_str(&format!("  {}", counts[*i]));
         }
+        // A pile whose declarations are not in its directory says where
+        // they are.
+        if layout_of(p.layout).apart().is_some() {
+            line.push_str(&format!("  home {}", shown(&p.home)));
+        }
         putln!(out, "{line}");
     }
 
@@ -193,10 +206,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             claimants.len(),
             paths(claimants)
         );
-        putln!(
-            out,
-            "  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there"
-        );
+        // Piles of one layout are repaired as it says, and piles of more
+        // than one in words that fit any.
+        let copies = match claimants.split_first() {
+            Some((first, rest)) if rest.iter().all(|p| p.layout == first.layout) => {
+                layout_of(first.layout).copies()
+            }
+            _ => ANY_COPY,
+        };
+        putln!(out, "  {copies}");
     }
     for (name, claimants) in &names {
         putln!(out);

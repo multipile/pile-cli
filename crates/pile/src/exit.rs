@@ -75,6 +75,10 @@ codes! {
     /// A pile's config could not be read. The message names the file and
     /// the line.
     UnreadableConfig = "unreadable-config", FAILURE;
+    /// Two homes declare a pile of one path: one in the tree and one
+    /// central, or two central ones. The message names the path and both
+    /// homes, and doctor says how to keep one.
+    PathClaimedTwice = "path-claimed-twice", FAILURE;
     /// The repository declares no pile, and the command needs one.
     NoPiles = "no-piles", FAILURE;
     /// The command is about the pile it is run in, and no pile is at or
@@ -107,6 +111,12 @@ codes! {
     InvalidValue = "invalid-value", USAGE;
     /// The name is claimed by another pile already.
     NameTaken = "name-taken", FAILURE;
+    /// `set` was asked for a key the pile's layout does not keep in its
+    /// config, which another layout keeps: the layout says why.
+    NotInLayout = "not-in-layout", FAILURE;
+    /// `init` was given no name for a layout that names a pile by its
+    /// home's folder.
+    NameRequired = "name-required", USAGE;
     /// `log -n` was given a number of commits that is not one.
     InvalidCount = "invalid-count", USAGE;
     /// `guide` was given a name that is no page of the guide.

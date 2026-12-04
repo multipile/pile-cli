@@ -9,7 +9,7 @@
 //!
 //! - [`piles`]: each pile, from its config and its intent, as `piles` reads
 //!   them.
-//! - [`declarations`]: every `.toml` file in a `.pile/`, read by the reader
+//! - [`declarations`]: every `.toml` file in a pile's home, read by the reader
 //!   in [`toml`], then checked in [`checks`]. Only what checks becomes a row,
 //!   and only a link whose references name nodes becomes an edge. Each one
 //!   that does not is a finding, as `pile doctor` reports it.
@@ -29,11 +29,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use piles::config::{AUX, KEY_ID, KEY_NAME};
-use piles::doctor::{Finding, Severity, Survey, split};
-use piles::{
-    INTENT_FILE, PILE_DIR, Pile, Position, Structure, intent, is_toml, join, shown, structure,
-};
-use storage::{Content, FileKind, State, Storage};
+use piles::doctor::{Finding, Severity};
+use piles::{Pile, Position, Structure, intent, is_toml, shown};
+use storage::{Content, FileKind};
 
 pub mod checks;
 pub mod toml;
@@ -398,18 +396,10 @@ impl Relations {
     }
 }
 
-/// Every row the repository declares at a state: its piles, and what their
-/// `.toml` files declare that checks. It fails when the piles cannot be read,
-/// as [`piles::discover`] does. What does not check is left out, and
-/// `pile doctor` reports it ([`check`]).
-pub fn read(storage: &dyn Storage, at: &State) -> Result<Relations, piles::Error> {
-    let found = storage.declarations(at)?;
-    Ok(relations(&structure(&found)?, &found))
-}
-
-/// The rows [`read`] gives, of declaration files already read and the piles
-/// they declare: for a caller that needs the files or the piles too, and
-/// asks the storage for them once.
+/// Every row these declaration files declare: their piles, and what the
+/// piles' `.toml` files declare that checks. What does not check is left
+/// out, and `pile doctor` reports it ([`findings`]). The piles are what
+/// crates/layout located among the same files.
 pub fn relations(s: &Structure, files: &[Content]) -> Relations {
     let mut r = piles(s);
     r.extend(declarations(&s.ordered(), files).relations);
@@ -445,11 +435,11 @@ pub(crate) fn finding(
     }
 }
 
-/// Reads every `.toml` file in the `.pile/` of one of these piles, and
-/// checks what it declares: the reader in [`toml`] turns each file into
-/// tables, and [`checks`] holds them to the format, in the order its module
-/// gives. A file in a `.pile/` that is no pile's here is skipped: doctor
-/// says what that directory is.
+/// Reads every `.toml` file in the home of one of these piles, and checks
+/// what it declares: the reader in [`toml`] turns each file into tables,
+/// and [`checks`] holds them to the format, in the order its module gives.
+/// A file in a home that is no pile's here is skipped: doctor says what
+/// that home is.
 pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
     let mut findings = Vec::new();
     let mut found = Vec::new();
@@ -457,10 +447,13 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
         if !is_toml(&c.path) {
             continue;
         }
-        let Some((dir, _)) = split(&c.path) else {
-            continue;
-        };
-        let Some(i) = piles.iter().position(|p| p.path == dir) else {
+        let Some(i) = piles
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.in_home(&c.path).is_some())
+            .max_by_key(|(_, p)| p.home.len())
+            .map(|(i, _)| i)
+        else {
             continue;
         };
         let pile = piles[i];
@@ -509,43 +502,21 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
     }
 }
 
-/// Adds what is wrong with the `.toml` files of the working copy to a survey
-/// `pile doctor` made of its piles, so doctor gives one report. Only the
-/// piles whose config reads are read: a pile whose config is refused has its
-/// own finding first.
-///
-/// It returns the rows it built on the way: those piles, and what their
-/// `.toml` files declare that checks. When every config reads, they are the
-/// rows [`read`] gives of the same files.
-pub fn check(survey: &mut Survey, files: &[Content]) -> Relations {
-    let mut by_path: BTreeMap<&str, &Content> = BTreeMap::new();
-    for c in files {
-        by_path.entry(c.path.as_str()).or_insert(c);
-    }
-    let piles: Vec<Pile> = survey
-        .rows
-        .iter()
-        .filter_map(|r| {
-            let intent = join(&r.path, &[PILE_DIR, INTENT_FILE]);
-            r.config.clone().map(|config| Pile {
-                path: r.path.clone(),
-                config,
-                intent: by_path
-                    .get(intent.as_str())
-                    .filter(|c| c.kind != FileKind::Symlink)
-                    .map(|c| String::from_utf8_lossy(&c.bytes).into_owned()),
-            })
-        })
-        .collect();
+/// What is wrong with the `.toml` files of these piles, for `pile doctor`
+/// to report, and the rows built on the way: the piles, and what their
+/// `.toml` files declare that checks. Doctor passes the piles whose config
+/// reads, so a pile whose config is refused has its own finding first, and
+/// its files are not read. When every config reads, the rows are the ones
+/// [`relations`] gives of the same files.
+pub fn findings(piles: &[Pile], files: &[Content]) -> (Relations, Vec<Finding>) {
     let refs: Vec<&Pile> = piles.iter().collect();
     let declared = declarations(&refs, files);
-    survey.add(declared.findings);
     let mut r = Relations::default();
     for pile in &refs {
         add_pile(&mut r, pile);
     }
     r.extend(declared.relations);
-    r
+    (r, declared.findings)
 }
 
 /// What differs between the rows of two states of a repository.
@@ -659,8 +630,3 @@ fn add_pile(r: &mut Relations, pile: &Pile) {
         prop(HEADLINE, Value::Text(headline), written);
     }
 }
-
-#[cfg(test)]
-mod declared_tests;
-#[cfg(test)]
-mod tests;

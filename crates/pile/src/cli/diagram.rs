@@ -10,13 +10,14 @@ use storage::{ChangeKind, Revision, State};
 
 use super::{Declared, Out, Result, name_of, open, os_says, plural, say, target};
 use crate::exit::{Code, Refusal};
+use crate::repository::{Reading, Repository};
 
 pub(super) fn command() -> Command {
     Command::new("diagram")
         .about("List the diagrams the piles keep, and draw one")
         .long_about(
             "List the diagrams the piles keep, and draw one. A pile keeps its diagrams\n\
-             in its .pile/diagrams/, a file <name>.diagram each, which says what the\n\
+             in its home's diagrams/, a file <name>.diagram each, which says what the\n\
              diagram shows and never where (pile guide diagrams).\n\n\
              pile diagram list says which diagrams there are, and with --since which\n\
              of them a change touches. pile diagram render draws one, and with\n\
@@ -165,7 +166,7 @@ struct Since {
 }
 
 /// Reads --since: a revision, or a...b, their merge base.
-fn since_of(r: &crate::repository::Repository, m: &ArgMatches) -> Result<Option<Since>> {
+fn since_of(r: &Repository, m: &ArgMatches) -> Result<Option<Since>> {
     let Some(given) = m.get_one::<String>("since") else {
         return Ok(None);
     };
@@ -207,18 +208,22 @@ struct Changed {
 }
 
 fn changed_since(
-    r: &crate::repository::Repository,
+    r: &Repository,
     s: &piles::Structure,
+    now: &[Diagram],
     since: &Since,
     declared: &Declared,
+    reading_then: &Reading,
 ) -> Result<Changed> {
-    let storage = r.storage();
-    let at = State::At(since.revision.clone());
-    let found = storage.declarations(&at)?;
-    let then = diagrams::found(&found);
-    let mut changed = storage.changes(Some(&since.revision), &State::Working)?;
-    // A pile whose diagrams alone changed did not change what it holds.
-    changed.retain(|c| c.kind != ChangeKind::Untracked && piles::diagram_of(&c.path).is_none());
+    let then = diagrams::found(reading_then.homes());
+    let mut changed = r
+        .storage()
+        .changes(Some(&since.revision), &State::Working)?;
+    // A pile whose diagrams alone changed did not change what it holds. A
+    // diagram is one at the revision or now: one added is only there now,
+    // and one removed only at the revision.
+    let diagram = |path: &str| then.iter().chain(now).any(|d| d.path == path);
+    changed.retain(|c| c.kind != ChangeKind::Untracked && !diagram(&c.path));
     let view = piles::changes::arrange(s, piles::ROOT, &changed);
     // A pile is touched by its files.
     let piles = view
@@ -230,8 +235,9 @@ fn changed_since(
     // A node that is not a pile, and an edge, is touched by what it
     // declares. Where the revision's declarations do not read, nothing says
     // what they were, so none is.
-    let touched = piles::structure(&found)
-        .map(|s| graph::touched(&graph::relations(&s, &found), &declared.rows))
+    let touched = reading_then
+        .relations()
+        .map(|then| graph::touched(then, declared.rows))
         .unwrap_or_default();
     Ok(Changed {
         then,
@@ -244,13 +250,14 @@ fn changed_since(
 /// how the change from the revision to the working copy touches it, and
 /// what it misses.
 fn changes_since(
-    r: &crate::repository::Repository,
+    r: &Repository,
     s: &piles::Structure,
     now: &[Diagram],
     since: &Since,
     declared: &Declared,
 ) -> Result<Vec<Listed>> {
-    let changed = changed_since(r, s, since, declared)?;
+    let then = r.read(&State::At(since.revision.clone()))?;
+    let changed = changed_since(r, s, now, since, declared, &then)?;
     Ok(diagrams::changes(
         &changed.then,
         now,
@@ -283,12 +290,12 @@ fn change_said(change: Option<&Change>) -> String {
 fn list(m: &ArgMatches, out: &mut Out) -> Result {
     super::no_args("diagram list", m)?;
     let r = open()?;
-    let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
-    let now = diagrams::found(&found);
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
+    let now = diagrams::found(reading.homes());
     let since = since_of(&r, m)?;
     let listed: Vec<Listed> = match &since {
-        Some(since) => changes_since(&r, &s, &now, since, &Declared::of(&found, &s))?,
+        Some(since) => changes_since(&r, s, &now, since, &Declared::of(&reading)?)?,
         None => now
             .iter()
             .map(|d| Listed {
@@ -304,8 +311,8 @@ fn list(m: &ArgMatches, out: &mut Out) -> Result {
         if i > 0 {
             putln!(out);
         }
-        let handle = typed(&s, &now, diagram);
-        let pile = s.ordered().into_iter().find(|p| p.path == diagram.dir);
+        let handle = typed(s, &now, diagram);
+        let pile = s.home_of(&diagram.path);
         putln!(out, "{}  {}", handle, shown(&diagram.path));
         if let Some(p) = pile {
             say(out, "pile", &p.heading());
@@ -409,16 +416,16 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     )?;
 
     let r = open()?;
-    let found = r.storage().declarations(&State::Working)?;
-    let s = piles::structure(&found)?;
-    let all = diagrams::found(&found);
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
+    let all = diagrams::found(reading.homes());
     let since = since_of(&r, m)?;
-    let diagram = match which(&r, &s, &all, arg) {
+    let diagram = match which(&r, s, &all, arg) {
         Ok(diagram) => diagram,
         Err(refusal) => {
             // A diagram gone since the revision is named as gone.
             if let Some(since) = &since
-                && let Some(gone) = changes_since(&r, &s, &all, since, &Declared::of(&found, &s))?
+                && let Some(gone) = changes_since(&r, s, &all, since, &Declared::of(&reading)?)?
                     .into_iter()
                     .filter(|l| l.change == Some(Change::Removed))
                     .map(|l| l.diagram)
@@ -448,8 +455,9 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     let read = diagram_read(diagram, source)?;
     // The graph is built only for a diagram that says something of it, or
     // is drawn with a change.
-    let declared =
-        (since.is_some() || diagrams::asks_graph(&read)).then(|| Declared::of(&found, &s));
+    let declared = (since.is_some() || diagrams::asks_graph(&read))
+        .then(|| Declared::of(&reading))
+        .transpose()?;
     let graph = declared.as_ref().map(Declared::graph);
     // A diagram that misses what it should show is still drawn.
     let wrong: Vec<_> = diagrams::findings(diagram, graph)
@@ -462,9 +470,14 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             &format!("{} ({})", first.message, plural(wrong.len(), "problem")),
         ));
     }
-    let change = match (&since, &declared) {
-        (Some(since), Some(declared)) => {
-            let changed = changed_since(&r, &s, since, declared)?;
+    // The revision is read once, for the change and for what the diagram
+    // was there.
+    let then = (since.as_ref())
+        .map(|since| r.read(&State::At(since.revision.clone())))
+        .transpose()?;
+    let change = match (&since, &declared, &then) {
+        (Some(since), Some(declared), Some(then)) => {
+            let changed = changed_since(&r, s, &all, since, declared, then)?;
             diagrams::listed(
                 &changed.then,
                 diagram,
@@ -482,8 +495,8 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             format!("{} could not be drawn: {why}", shown(&diagram.path)),
         )
     };
-    let drawn = match (&change, &since) {
-        (Some(Change::Edited), Some(since)) => {
+    let drawn = match (&change, &since, &then) {
+        (Some(Change::Edited), Some(since), Some(then)) => {
             let not_comparable = |why: &str| {
                 Refusal::new(
                     Code::DiagramNotComparable,
@@ -498,10 +511,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
                     "draws the diagram as it is now",
                 )
             };
-            let then = r
-                .storage()
-                .declarations(&State::At(since.revision.clone()))?;
-            let before = diagrams::found(&then)
+            let before = diagrams::found(then.homes())
                 .into_iter()
                 .find(|d| d.path == diagram.path)
                 .filter(|d| d.source.is_some())
@@ -513,9 +523,9 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             // revision's declarations do not read there is no graph to
             // hold the first version to, and only what is drawn is
             // compared.
-            let swapped = match (piles::structure(&then), graph) {
-                (Ok(s_then), Some(graph)) => {
-                    let declared_then = Declared::of(&then, &s_then);
+            let swapped = match (then.structure(), graph) {
+                (Ok(_), Some(graph)) => {
+                    let declared_then = Declared::of(then)?;
                     diagrams::swapped(
                         &diagrams::standing(&before, Some(declared_then.graph())),
                         &diagrams::standing(diagram, Some(graph)),
@@ -527,7 +537,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
                 .ok_or_else(|| not_comparable("it was a diagram of another type"))?
                 .map_err(failed)?
         }
-        (Some(Change::Piles(marked)), Some(_)) => {
+        (Some(Change::Piles(marked)), Some(_), _) => {
             if as_ == As::Gif {
                 return Err(Refusal::new(
                     Code::DiagramStill,
@@ -560,7 +570,7 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
     }
     crate::write::replace(&to, &drawn.bytes)?;
 
-    let pile = s.ordered().into_iter().find(|p| p.path == diagram.dir);
+    let pile = s.home_of(&diagram.path);
     putln!(out, "{}  {}", diagram.name, shown(&diagram.path));
     if let Some(p) = pile {
         say(out, "pile", &p.heading());
@@ -630,7 +640,7 @@ fn chosen(as_: Option<&str>, out: Option<&Path>) -> Result<As> {
 
 /// The one diagram an argument names.
 fn which<'d>(
-    r: &crate::repository::Repository,
+    r: &Repository,
     s: &piles::Structure,
     all: &'d [Diagram],
     arg: &str,
@@ -668,13 +678,21 @@ fn which<'d>(
     }
     // A name after its pile: @lib/flow, or :/packages/lib/flow.
     if let Some((pile, name)) = arg.rsplit_once('/') {
-        let dir = match pile.strip_prefix(SIGIL) {
-            Some(pile_name) => target::by_name(s, pile_name)?.path.clone(),
-            None => target::path_of(r, if pile.is_empty() { ":/" } else { pile })?,
+        let (dir, home) = match pile.strip_prefix(SIGIL) {
+            Some(pile_name) => {
+                let p = target::by_name(s, pile_name)?;
+                (p.path.clone(), Some(p.home.as_str()))
+            }
+            None => (
+                target::path_of(r, if pile.is_empty() { ":/" } else { pile })?,
+                None,
+            ),
         };
+        // A pile's diagram is the one in its home. A path also names one in
+        // a home that declares no pile, by the subtree that home covers.
         return all
             .iter()
-            .find(|d| d.dir == dir && d.name == name)
+            .find(|d| home.map_or(d.covers == dir, |h| d.home == h) && d.name == name)
             .ok_or_else(|| none(&format!("{name} in {}", shown(&dir))));
     }
     let named: Vec<&Diagram> = all.iter().filter(|d| d.name == arg).collect();
@@ -702,9 +720,9 @@ fn typed(s: &piles::Structure, all: &[Diagram], d: &Diagram) -> String {
     if all.iter().filter(|other| other.name == d.name).count() <= 1 {
         return d.name.clone();
     }
-    match s.ordered().into_iter().find(|p| p.path == d.dir) {
+    match s.home_of(&d.path) {
         Some(p) if !p.name.is_empty() => format!("{SIGIL}{}/{}", p.name, d.name),
-        _ => format!("{}/{}", shown(&d.dir).trim_end_matches('/'), d.name),
+        _ => format!("{}/{}", shown(&d.covers).trim_end_matches('/'), d.name),
     }
 }
 

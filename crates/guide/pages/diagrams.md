@@ -2,12 +2,12 @@
 role = reference
 summary = what a pile's diagrams are, where they are kept, and how one is drawn
 needs = diagram-includes
-see = piles doctor declarations links query
+see = piles doctor declarations links query gitpile-layouts
 +++
 A pile can keep diagrams that explain it: how its parts fit together, how
-something moves through it, what it holds. Each is a file in the pile's
-`.pile/diagrams/`, named `<name>.diagram`, and the name is what the diagram
-is typed by. Most repositories keep theirs in the top pile.
+something moves through it, what it holds. Each is a file in the
+`diagrams/` of its home (`pile guide gitpile-layouts`), `<name>.diagram`,
+typed by its name. Most repositories keep theirs in the top pile.
 
 ## A diagram says what it shows, never where
 
@@ -43,7 +43,7 @@ declares, so that a diagram does not go out of date unnoticed.
   the box's name is the pile's name. `pile list --full` prints every id.
 - `pile:node-type=<type>` beside it makes the box stand for a node that
   is not a pile: the one of that type and the box's name. The id is then
-  that of its home, the pile whose `.pile/` declares it. `external:git`
+  that of its home, the pile whose home declares it. `external:git`
   is `box git pile:id="<its home's id>" pile:node-type=external`.
 - `pile:name="<name>"` gives the node's name where the box shows another:
   `box db "The database" pile:id="<id>" pile:name="db"`.

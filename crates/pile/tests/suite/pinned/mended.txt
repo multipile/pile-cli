@@ -1,0 +1,322 @@
+$ pile show @lib
+exit 0
+@lib  :/lib  cccccccc  gitpile/1
+   mounted   lib in @top
+   parent    @top  :/  aaaaaaaa
+   children  none
+   home      :/lib/.pile, in-tree
+   written   72c9630a 2026-01-02, nothing to this pile since
+
+:/lib/.pile/intent.md
+
+The library.
+
+$ pile show @lib --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile show @lib --format json",
+  "result": {
+    "name": "lib",
+    "path": ":/lib",
+    "id": "cccccccccccccccccccccccccccccccc",
+    "kind": "gitpile",
+    "version": 1,
+    "at": null,
+    "mount": {
+      "in": "@top",
+      "path": "lib"
+    },
+    "parent": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "layout": "in-tree",
+    "home": ":/lib/.pile",
+    "children": [],
+    "written": {
+      "commit": "72c9630a0f92c9d51725dba7b06971ebc24bc206",
+      "date": "2026-01-02",
+      "since": 0
+    },
+    "values": {},
+    "types": [],
+    "nodes": [],
+    "links": [],
+    "unread": [],
+    "files": [
+      {
+        "name": ":/lib/.pile/intent.md",
+        "text": "The library.\n"
+      }
+    ]
+  },
+  "next": []
+}
+
+$ pile show --at HEAD @top
+exit 1
+--- stderr
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
+
+$ pile show --at HEAD @top --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show --at HEAD @top --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile show --at HEAD :/lib
+exit 1
+--- stderr
+pile: :/lib/.pile/config: line 4 names "colour", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)
+
+$ pile show --at HEAD :/lib --format json
+exit 1
+{
+  "ok": false,
+  "command": "pile show --at HEAD :/lib --format json",
+  "error": {
+    "code": "unreadable-config",
+    "message": ":/lib/.pile/config: line 4 names \"colour\", and a config holds only kind, version, id and name, or in-repo-path in place of name for a pile declared centrally (pile guide gitpile-layouts)",
+    "usage": false
+  },
+  "next": []
+}
+
+$ pile gitdiff HEAD
+exit 0
+from  72c9630a  HEAD
+to    the working copy
+
+@top  :/  aaaaaaaa
+   intent    The whole repository.
+   M  :/.pile/diagrams/both.diagram
+
+@lib  :/lib  cccccccc
+   intent    The library.
+   M  :/lib/.pile/config
+   M  :/lib/a.txt
+
+2 of 2 piles changed, 3 paths
+
+$ pile gitdiff HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile gitdiff HEAD --format json",
+  "result": {
+    "from": {
+      "name": "HEAD",
+      "revision": "72c9630a0f92c9d51725dba7b06971ebc24bc206"
+    },
+    "merge_base": null,
+    "to": null,
+    "piles": [
+      {
+        "name": "top",
+        "path": ":/",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headline": "The whole repository.",
+        "intent_changed": false,
+        "declarations_changed": false,
+        "changed": 1,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/.pile/diagrams/both.diagram",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      },
+      {
+        "name": "lib",
+        "path": ":/lib",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "headline": "The library.",
+        "intent_changed": false,
+        "declarations_changed": false,
+        "changed": 2,
+        "crossed": 0,
+        "entries": [
+          {
+            "state": "M",
+            "path": ":/lib/.pile/config",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          },
+          {
+            "state": "M",
+            "path": ":/lib/a.txt",
+            "was": null,
+            "now": null,
+            "crossed": false,
+            "mode": false
+          }
+        ]
+      }
+    ],
+    "in_no_pile": [],
+    "total": {
+      "piles": 2,
+      "changed": 2,
+      "unchanged": 0,
+      "paths": 3,
+      "crossed": 0,
+      "in_no_pile": 0
+    }
+  },
+  "next": []
+}
+
+$ pile diagram list --since HEAD
+exit 0
+both  :/.pile/diagrams/both.diagram
+   pile      @top  :/  aaaaaaaa
+   change    edited
+
+still  :/.pile/diagrams/still.diagram
+   pile      @top  :/  aaaaaaaa
+   change    piles @lib
+
+2 diagrams, 2 touched since HEAD
+
+$ pile diagram list --since HEAD --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram list --since HEAD --format json",
+  "result": {
+    "diagrams": [
+      {
+        "name": "both",
+        "handle": "both",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/both.diagram",
+        "change": "edited",
+        "piles": [],
+        "touched": [],
+        "misses": []
+      },
+      {
+        "name": "still",
+        "handle": "still",
+        "pile": {
+          "name": "top",
+          "path": ":/",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "path": ":/.pile/diagrams/still.diagram",
+        "change": "piles",
+        "piles": [
+          "@lib"
+        ],
+        "touched": [
+          "@lib"
+        ],
+        "misses": []
+      }
+    ],
+    "since": {
+      "name": "HEAD",
+      "revision": "72c9630a0f92c9d51725dba7b06971ebc24bc206"
+    },
+    "total": {
+      "diagrams": 2,
+      "changed": 2
+    }
+  },
+  "next": []
+}
+
+$ pile diagram render --since HEAD -o out/both.html both
+exit 0
+both  :/.pile/diagrams/both.diagram
+   pile      @top  :/  aaaaaaaa
+   as        html
+   change    edited
+   wrote     out/both.html (<bytes> bytes)
+   size      176 × 280
+
+$ pile diagram render --since HEAD -o out/both.html both --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render --since HEAD -o out/both.html both --format json",
+  "result": {
+    "diagram": "both",
+    "pile": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "path": ":/.pile/diagrams/both.diagram",
+    "as": "html",
+    "out": "out/both.html",
+    "bytes": "<bytes>",
+    "width": 176,
+    "height": 280,
+    "duration_ms": null,
+    "change": "edited",
+    "piles": [],
+    "touched": []
+  },
+  "next": []
+}
+
+$ pile diagram render --since HEAD -o out/still.html still
+exit 0
+still  :/.pile/diagrams/still.diagram
+   pile      @top  :/  aaaaaaaa
+   as        html
+   change    piles @lib
+   wrote     out/still.html (<bytes> bytes)
+   size      176 × 298
+
+$ pile diagram render --since HEAD -o out/still.html still --format json
+exit 0
+{
+  "ok": true,
+  "command": "pile diagram render --since HEAD -o out/still.html still --format json",
+  "result": {
+    "diagram": "still",
+    "pile": {
+      "name": "top",
+      "path": ":/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "path": ":/.pile/diagrams/still.diagram",
+    "as": "html",
+    "out": "out/still.html",
+    "bytes": "<bytes>",
+    "width": 176,
+    "height": 298,
+    "duration_ms": null,
+    "change": "piles",
+    "piles": [
+      "@lib"
+    ],
+    "touched": [
+      "@lib"
+    ]
+  },
+  "next": []
+}
+

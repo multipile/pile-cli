@@ -222,8 +222,9 @@ fn value(v: &graph::Value) -> Value {
 
 /// The database of a graph: the rows of each base relation, and `parent`
 /// from where the piles sit. The rows and the piles are of one state of one
-/// repository: what `graph::read` and `piles::structure` give of the same
-/// files, or what `graph::check` returns for doctor.
+/// repository: the piles crates/layout locates among its declaration files,
+/// and what `graph::relations` gives of the same files, or what
+/// `graph::findings` returns for doctor.
 pub fn database(rows: &Relations, s: &Structure) -> Database {
     let mut db = Database::default();
     for (name, columns, title) in RELATIONS {

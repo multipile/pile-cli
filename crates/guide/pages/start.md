@@ -2,7 +2,7 @@
 role = start
 summary = where a session begins, and how to read the rest of the guide
 needs = piles paths
-see = adopt refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping doctor quality declarations types aux links diagrams diagram-includes query answers agent-mode
+see = adopt refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping gitpile-layouts doctor quality declarations types aux links diagrams diagram-includes query answers agent-mode
 +++
 This is `pile guide`: pages of prose that the `pile` binary carries, about
 the binary that printed them. Read this page and the two printed under it
@@ -58,9 +58,11 @@ Print it, and follow it in order. Do not carry one out from memory.
 - `pile guide relies-on`: what one pile relies on of another.
 - `pile guide boundary-note`: a boundary you found untrue in a change.
 - `pile guide reshaping`: before you move, unmake or rename a pile.
+- `pile guide gitpile-layouts`: a pile declared in the tree or centrally,
+  and moving one between the two.
 - `pile guide doctor`: what doctor's findings and severities mean.
 - `pile guide quality`: the words a review judges a change by, and its shape.
-- `pile guide declarations`: the `.toml` files in a `.pile/`, and what
+- `pile guide declarations`: the `.toml` files in a pile's home, and what
   each table in them declares.
 - `pile guide types`: before you write a type, or a node or link of one.
 - `pile guide aux`: before you make an aux pile, or change one.

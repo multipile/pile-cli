@@ -1,7 +1,8 @@
-//! The pile model, read from a repository held in memory.
+//! The pile model, built from homes made by hand, as a layout would find
+//! them. How a repository's homes are found is tested in crates/layout and
+//! in the crate of each layout.
 
-use storage::memory::Memory;
-use storage::{Change, ChangeKind, State};
+use storage::{Change, ChangeKind, Content, FileKind};
 
 use super::*;
 use crate::changes::arrange;
@@ -11,23 +12,39 @@ const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const C: &str = "cccccccccccccccccccccccccccccccc";
 const D: &str = "dddddddddddddddddddddddddddddddd";
 
-fn declare(m: &mut Memory, path: &str, id: &str, name: &str) {
-    let file = join(path, &[PILE_DIR, CONFIG_FILE]);
-    m.write(&file, config::render(id, name));
+/// The piles declared at these paths, each by its id and name, each home
+/// holding its config and nothing else.
+fn declared(piles: &[(&str, &str, &str)]) -> Structure {
+    let mut homes = Homes::default();
+    for (path, id, name) in piles {
+        let config = Content {
+            path: join(path, &[PILE_DIR, CONFIG_FILE]),
+            kind: FileKind::File,
+            bytes: config::render(id, name).into_bytes(),
+        };
+        homes.configs.push(config.path.clone());
+        homes.homes.push(Home {
+            layout: &crate::home::TESTED,
+            dir: join(path, &[PILE_DIR]),
+            path: path.to_string(),
+            claims: None,
+            name: None,
+            refused: None,
+            excludes: Vec::new(),
+            files: vec![config],
+        });
+    }
+    structure(&homes).unwrap()
 }
 
 /// /, /lib, /lib/sub, /lib-v2.
-fn repository() -> Memory {
-    let mut m = Memory::new();
-    declare(&mut m, "/", A, "top");
-    declare(&mut m, "/lib", B, "lib");
-    declare(&mut m, "/lib/sub", C, "");
-    declare(&mut m, "/lib-v2", D, "v2");
-    m.write("/lib/.pile/intent.md", "# /lib\n\nThe parser.\n");
-    m.write("/lib/.pile/links.toml", "");
-    m.write("/lib/.pile/notes.md", "");
-    m.write("/.pile/tasks.json", "");
-    m
+fn repository() -> Structure {
+    declared(&[
+        ("/", A, "top"),
+        ("/lib", B, "lib"),
+        ("/lib/sub", C, ""),
+        ("/lib-v2", D, "v2"),
+    ])
 }
 
 fn paths(piles: &[&Pile]) -> Vec<String> {
@@ -35,22 +52,8 @@ fn paths(piles: &[&Pile]) -> Vec<String> {
 }
 
 #[test]
-fn every_config_is_a_pile_and_every_file_but_a_toml_one_is_unread() {
-    let s = discover(&repository(), &State::Working).unwrap();
-    assert_eq!(paths(&s.ordered()), ["/", "/lib", "/lib-v2", "/lib/sub"]);
-    // A .toml file is a declaration crates/graph reads, so it is not unread.
-    assert_eq!(s.unread, ["/.pile/tasks.json", "/lib/.pile/notes.md"]);
-    assert_eq!(s.unread_in("/lib"), ["/lib/.pile/notes.md"]);
-    assert_eq!(s.unread_in("/"), ["/.pile/tasks.json"]);
-    let lib = s.find("/lib").unwrap();
-    assert_eq!(lib.headline(), "The parser.");
-    assert_eq!((lib.name.as_str(), lib.id.as_str()), ("lib", B));
-    assert_eq!(s.find("/").unwrap().intent, None);
-}
-
-#[test]
 fn a_path_is_in_the_nearest_pile_above_it() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     let owner = |p: &str| s.owner(p).map(|p| p.path.as_str());
     assert_eq!(owner("/lib/src/a.rs"), Some("/lib"));
     assert_eq!(owner("/lib/sub/x"), Some("/lib/sub"));
@@ -67,27 +70,21 @@ fn a_path_is_in_the_nearest_pile_above_it() {
 
 #[test]
 fn a_repository_whose_top_is_not_a_pile_has_paths_in_no_pile() {
-    let mut m = Memory::new();
-    declare(&mut m, "/a", A, "");
-    let s = discover(&m, &State::Working).unwrap();
+    let s = declared(&[("/a", A, "")]);
     assert!(s.owner("/b/x").is_none());
     assert_eq!(s.parent("/a").map(|p| p.path.clone()), None);
 }
 
 #[test]
 fn a_pile_is_mounted_in_its_parent_at_its_path_relative_to_it() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     let mount = |p: &str| s.mount(p).map(|(m, at)| (m.path.clone(), at));
     assert_eq!(mount("/lib/sub"), Some(("/lib".into(), "sub".into())));
     assert_eq!(mount("/lib-v2"), Some(("/".into(), "lib-v2".into())));
     assert_eq!(mount("/"), None);
     assert_eq!(paths(&s.tops()), ["/"]);
 
-    let mut m = Memory::new();
-    declare(&mut m, "/a", A, "");
-    declare(&mut m, "/b/c", B, "");
-    declare(&mut m, "/b/c/d/e", C, "");
-    let s = discover(&m, &State::Working).unwrap();
+    let s = declared(&[("/a", A, ""), ("/b/c", B, ""), ("/b/c/d/e", C, "")]);
     assert_eq!(paths(&s.tops()), ["/a", "/b/c"]);
     assert_eq!(
         s.mount("/b/c/d/e").map(|(m, at)| (m.path.clone(), at)),
@@ -97,11 +94,7 @@ fn a_pile_is_mounted_in_its_parent_at_its_path_relative_to_it() {
 
 #[test]
 fn ids_and_names_two_piles_claim_are_named_with_every_claimant() {
-    let mut m = Memory::new();
-    declare(&mut m, "/", A, "one");
-    declare(&mut m, "/copy", A, "one");
-    declare(&mut m, "/other", B, "");
-    let s = discover(&m, &State::Working).unwrap();
+    let s = declared(&[("/", A, "one"), ("/copy", A, "one"), ("/other", B, "")]);
     assert_eq!(paths(&s.duplicate_ids()[A]), ["/", "/copy"]);
     assert_eq!(paths(&s.duplicate_names()["one"]), ["/", "/copy"]);
     assert_eq!(s.by_name("one").len(), 2);
@@ -109,47 +102,8 @@ fn ids_and_names_two_piles_claim_are_named_with_every_claimant() {
 }
 
 #[test]
-fn a_config_that_cannot_be_read_refuses_the_whole_discovery() {
-    let mut m = repository();
-    m.write("/lib/.pile/config", "kind = gitpile\n");
-    let err = discover(&m, &State::Working).unwrap_err();
-    assert_eq!(
-        err,
-        Error::Config {
-            file: "/lib/.pile/config".into(),
-            why: config::Refused {
-                line: None,
-                why: "it names no version".into()
-            }
-        }
-    );
-    assert_eq!(err.to_string(), ":/lib/.pile/config: it names no version");
-}
-
-#[test]
-fn a_pile_directory_with_no_config_declares_nothing() {
-    let mut m = Memory::new();
-    m.write("/x/.pile/intent.md", "Why.\n");
-    let s = discover(&m, &State::Working).unwrap();
-    assert!(s.is_empty());
-    assert_eq!(s.unread, ["/x/.pile/intent.md"]);
-}
-
-#[test]
-fn piles_are_read_at_a_revision_as_it_recorded_them() {
-    let mut m = repository();
-    let r = m.commit("declare");
-    m.remove("/lib-v2/.pile/config");
-    declare(&mut m, "/new", A, "new");
-    let then = discover(&m, &State::At(r)).unwrap();
-    let now = discover(&m, &State::Working).unwrap();
-    assert!(then.find("/lib-v2").is_some() && then.find("/new").is_none());
-    assert!(now.find("/lib-v2").is_none() && now.find("/new").is_some());
-}
-
-#[test]
 fn a_heading_names_the_pile_first_then_its_path_and_short_id() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     assert_eq!(s.find("/lib").unwrap().heading(), "@lib  :/lib  bbbbbbbb");
     assert_eq!(s.find("/lib/sub").unwrap().heading(), ":/lib/sub  cccccccc");
     assert_eq!(s.find("/lib/sub").unwrap().handle(), ":/lib/sub");
@@ -167,7 +121,7 @@ fn moved(from: &str, to: &str) -> Change {
 
 #[test]
 fn a_change_goes_to_its_pile_and_a_move_across_a_boundary_to_both() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     let changes = [
         Change::new("/lib/sub/x", ChangeKind::Modified),
         Change::new("/README", ChangeKind::Untracked),
@@ -215,10 +169,7 @@ fn a_change_goes_to_its_pile_and_a_move_across_a_boundary_to_both() {
 
 #[test]
 fn standing_in_a_pile_scopes_the_piles_and_what_is_in_no_pile() {
-    let mut m = Memory::new();
-    declare(&mut m, "/a", A, "");
-    declare(&mut m, "/a/b", B, "");
-    let s = discover(&m, &State::Working).unwrap();
+    let s = declared(&[("/a", A, ""), ("/a/b", B, "")]);
     let changes = [
         Change::new("/a/b/x", ChangeKind::Added),
         Change::new("/stray", ChangeKind::Untracked),
@@ -239,7 +190,7 @@ fn standing_in_a_pile_scopes_the_piles_and_what_is_in_no_pile() {
 
 #[test]
 fn a_change_to_a_piles_intent_is_its_intent_written() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     let changes = [
         Change::new("/lib/.pile/intent.md", ChangeKind::Modified),
         Change::new("/lib/sub/.pile/notes.md", ChangeKind::Added),
@@ -264,7 +215,7 @@ fn a_change_to_a_piles_intent_is_its_intent_written() {
 
 #[test]
 fn a_change_to_a_piles_toml_is_its_declarations_written() {
-    let s = discover(&repository(), &State::Working).unwrap();
+    let s = repository();
     let changes = [
         Change::new("/lib/.pile/links.toml", ChangeKind::Added),
         Change::new("/lib/sub/.pile/notes.md", ChangeKind::Added),

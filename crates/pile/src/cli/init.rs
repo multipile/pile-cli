@@ -2,15 +2,17 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
 use piles::config::{self, AUX, KEY_KIND, KIND};
-use piles::{CONFIG_FILE, INTENT_FILE, PILE_DIR, intent};
+use piles::{CONFIG_FILE, INTENT_FILE, intent};
+use storage::State;
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
 use crate::exit::{Code, Refusal};
+use crate::repository::LAYOUTS;
 use crate::write::{Created, create};
 
 pub(super) fn command() -> Command {
-    Command::new("init")
+    let mut command = Command::new("init")
         .about("Declare the directory you are in a pile")
         .long_about(
             "Declare the directory you are in a pile: mint an id, and write its\n\
@@ -35,27 +37,42 @@ pub(super) fn command() -> Command {
              no pile has.\n\n\
              --set kind=auxiliary-gitpile declares an aux pile: the one kind of pile\n\
              that may create types (pile guide aux). Without it, the kind is gitpile,\n\
-             an ordinary pile.",
+             an ordinary pile.\n\n\
+             --central declares the directory centrally instead: its declarations are\n\
+             kept in .pile/piles/<name>/ at the top of the repository, and the\n\
+             directory gets no .pile/ of its own. The folder's name is the pile's\n\
+             name, so --central needs --set name=<name>, and its config says the\n\
+             directory in its in-repo-path, from the top. It is the same pile either\n\
+             way. A central pile does not move with its directory: pile guide\n\
+             gitpile-layouts says when to choose which, and how a pile moves from one\n\
+             to the other. A directory declared in either layout is a pile already.",
         )
-        .override_usage("pile init [--set name=<name>] [--set kind=auxiliary-gitpile]")
+        .override_usage(
+            "pile init [--set name=<name>] [--set kind=auxiliary-gitpile]\n       \
+             pile init --central --set name=<name> [--set kind=auxiliary-gitpile]",
+        )
         .after_help(
             "Examples:\n  \
              pile init                            the directory you are in\n  \
              cd packages/lib && pile init         a directory inside it, the same act\n  \
              pile init --set name=lib             with the name it is typed by\n  \
              pile init --set name=words --set kind=auxiliary-gitpile\n                                       \
-             an aux pile, which may create types\n\n\
+             an aux pile, which may create types\n  \
+             cd services/billing && pile init --central --set name=billing\n                                       \
+             declared from .pile/piles/billing/\n\n\
              Refusals:\n  \
              usage                    2  init was given a path: cd to the directory instead\n  \
              malformed-set            2  --set key=value\n  \
              key-given-twice          2  one value for each key\n  \
              unknown-key              2  the keys init sets are name and kind\n  \
-             not-settable             2  init writes version and id itself\n  \
+             not-settable             2  init writes version, id and in-repo-path itself\n  \
              invalid-value            2  the message says what a name or a kind may be\n  \
+             name-required            2  --central needs --set name=<name>: it names the home\n  \
              already-a-pile           1  pile set changes what its config says\n  \
              name-taken               1  another pile claims the name: choose another\n  \
              write-failed             1  the message says what the system said\n  \
-             unreadable-config        1  a pile's config is wrong: the message names the line",
+             unreadable-config        1  a pile's config is wrong: the message names the line\n  \
+             path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one",
         )
         .arg(super::no_positional())
         .arg(
@@ -65,16 +82,23 @@ pub(super) fn command() -> Command {
                 .action(ArgAction::Append)
                 .help("a key of the new config, written key=value: name=lib, kind=auxiliary-gitpile"),
         )
+        ;
+    // Each layout but the one init declares in by default has a switch.
+    for (flag, help) in LAYOUTS.iter().filter_map(|l| l.flag()) {
+        command = command.arg(super::switch(flag, help));
+    }
+    command
 }
 
 /// What the text says committing the new `.pile/` is for.
 const WHY_COMMIT: &str =
     "it is what says this subtree is a pile, and git is what carries it to a clone";
 
-/// The result is the new pile, `name` (or `null`), `path`, `id` and `kind`; `inside`,
-/// the path of the pile it was in before, or `null`; and `to_commit`, each
-/// path to commit, as git spells it, with `why`. `next` offers
-/// `pile set name` when no name was given.
+/// The result is the new pile, `name` (or `null`), `path`, `id` and `kind`;
+/// `layout`, `in-tree` or `central`, and `home`, the folder its
+/// declarations were written in; `inside`, the path of the pile it was in
+/// before, or `null`; and `to_commit`, each path to commit, as git spells
+/// it, with `why`. `next` offers `pile set name` when no name was given.
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     if let Some(first) = m.get_many::<String>("args").and_then(|mut v| v.next()) {
         return Err(Refusal::new(
@@ -96,6 +120,10 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             ));
         };
         let (key, value) = (key.trim(), value.trim());
+        // A key a layout writes itself, from where init runs.
+        if let Some(why) = LAYOUTS.iter().find_map(|l| l.writes(key)) {
+            return Err(Refusal::new(Code::NotSettable, why));
+        }
         if key != KEY_KIND {
             check_key(key)?;
         }
@@ -125,10 +153,20 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         name = value.to_string();
     }
 
+    // The layout whose switch was given, or the first when none was.
+    let layout = (LAYOUTS.iter().copied())
+        .find(|l| l.flag().is_some_and(|(flag, _)| m.get_flag(flag)))
+        .unwrap_or(LAYOUTS[0]);
+    layout.check_new(&name)?;
+
     let r = open()?;
-    let s = r.piles()?;
+    let reading = r.read(&State::Working)?;
+    let s = reading.structure()?;
     let top = r.top()?;
     let path = r.here().to_string();
+    // Where the new pile is kept, as its layout says, or why it cannot be
+    // declared here.
+    let home = layout.new_home(&name, &path, &layout::reserved(LAYOUTS, layout))?;
     let dir = top.join(path.trim_start_matches('/'));
     let at = piles::shown(&path);
     let already = || {
@@ -139,7 +177,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         return Err(already());
     }
     if !name.is_empty() {
-        name_free(&s, &name, None)?;
+        name_free(s, &name, None)?;
     }
     let inside = s.owner(&path);
 
@@ -149,12 +187,12 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             format!("could not read random bytes for an id: {e}"),
         )
     })?;
-    let pile_dir = dir.join(PILE_DIR);
-    let rendered = config::render_kind(kind, &id, &name);
-    if let Created::There = create(&pile_dir.join(CONFIG_FILE), &rendered)? {
+    let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
+    let rendered = layout.new_config(kind, &id, &name, &path);
+    if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
         return Err(already());
     }
-    create(&pile_dir.join(INTENT_FILE), intent::template())?;
+    create(&on_disk(INTENT_FILE), intent::template())?;
 
     putln!(out, "pile      {at}");
     if kind == AUX {
@@ -164,6 +202,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     if !name.is_empty() {
         putln!(out, "name      {}", piles::typed(&name));
     }
+    // A home apart from the directory says where it is.
+    if let Some(apart) = layout.apart() {
+        putln!(
+            out,
+            "home      {}, {}: {apart}",
+            piles::shown(&home.dir),
+            home.layout.name
+        );
+    }
     if let Some(p) = inside {
         putln!(
             out,
@@ -171,7 +218,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             piles::shown(&p.path)
         );
     }
-    let git_dir = piles::shown(&piles::join(&path, &[PILE_DIR]));
+    let git_dir = piles::shown(&home.dir);
     putln!(
         out,
         "\n{git_dir} is new, and should be committed: it is what says this\n\
@@ -213,6 +260,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "path": at,
         "id": id,
         "kind": kind,
+        "layout": home.layout.name,
+        "home": piles::shown(&home.dir),
         "inside": inside.map(|p| piles::shown(&p.path)),
         "to_commit": [{"path": git_dir, "why": WHY_COMMIT}],
     }));

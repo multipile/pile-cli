@@ -1,18 +1,20 @@
-//! What a pile is, read from a repository: its config, its id, name and
+//! What a pile is, read from its declarations: its config, its id, name and
 //! path, which piles it sits in and holds, and its intent.
 //!
-//! A pile is declared by its `.pile/config` and by nothing else. So
-//! [`discover`] asks the storage for every declaration file and builds the
-//! [`Structure`] from the configs it finds. Nothing lists the piles, and
-//! nothing records which pile holds which: both are worked out again on
-//! every read.
+//! A pile is declared by the config in its home ([`home`]), the folder that
+//! holds its declarations, and by nothing else. crates/layout finds the
+//! homes in a repository, and [`structure`] builds the [`Structure`] from
+//! the configs they hold. Nothing lists the piles, and nothing records which
+//! pile holds which: both are worked out again on every read.
 //!
 //! A path is in the nearest pile at or above it ([`Structure::owner`]).
 //! Every question about piles rests on that one rule: which pile a file is
 //! in, which pile holds which, what a pile's own files are, and where a
 //! change landed ([`changes`]).
 //!
-//! Nothing here writes, and nothing here knows how a repository is stored.
+//! Nothing here writes, and nothing here reads a repository: it is handed
+//! the homes and their files. It takes only the plain types of the storage
+//! interface, such as a file's content and a change, and asks it nothing.
 //! The command line writes `.pile/` files with what [`config`] and
 //! [`intent`] render.
 
@@ -20,23 +22,27 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::ops::Deref;
 
-use storage::{Content, FileKind, State, Storage, Subtree};
+use storage::{Content, FileKind, Subtree};
 
 pub mod changes;
 pub mod config;
 pub mod doctor;
+pub mod home;
 pub mod intent;
 pub mod measure;
 
 pub use config::Config;
+pub use home::{Home, Homes, Words};
 
 /// The path of the pile at the top of a repository.
 pub const ROOT: &str = "/";
-/// The directory that makes a subtree a pile.
+/// The name of the folder a layout keeps piles' declarations in. The
+/// in-tree layout puts one in the folder a pile covers, as its home:
+/// `/lib/.pile` for `/lib`.
 pub const PILE_DIR: &str = ".pile";
-/// The file in it that declares the pile.
+/// The file in a home that declares its pile.
 pub const CONFIG_FILE: &str = "config";
-/// The file in it that says why the pile exists.
+/// The file in a home that says why its pile exists.
 pub const INTENT_FILE: &str = "intent.md";
 /// How a name is typed when it must be read as a name: `@lib`.
 pub const SIGIL: &str = "@";
@@ -50,24 +56,10 @@ pub fn is_toml(path: &str) -> bool {
     path.ends_with(TOML)
 }
 
-/// The directory in a `.pile/` that holds the pile's diagrams.
+/// The folder in a home that holds its diagrams.
 pub const DIAGRAMS_DIR: &str = "diagrams";
 /// What a diagram's file name ends in.
 pub const DIAGRAM: &str = ".diagram";
-
-/// The directory whose `.pile/` holds a diagram, and the diagram's name,
-/// when path is one: a file directly in a `.pile/diagrams/`, whose name ends
-/// in `.diagram`. crates/diagrams reads each one, so none is an unread file.
-/// `/lib/.pile/diagrams/crates.diagram` is the diagram `crates` of `/lib`.
-pub fn diagram_of(path: &str) -> Option<(String, String)> {
-    let (dir, rest) = doctor::split(path)?;
-    let file = rest.strip_prefix(DIAGRAMS_DIR)?.strip_prefix('/')?;
-    let name = file.strip_suffix(DIAGRAM)?;
-    if name.is_empty() || name.contains('/') {
-        return None;
-    }
-    Some((dir, name.to_string()))
-}
 
 /// Where something is written in a file: its line and its column, each
 /// counting from one. A column counts characters, not bytes.
@@ -77,39 +69,54 @@ pub struct Position {
     pub column: usize,
 }
 
-/// What stops the piles being read.
+/// What stops the piles being read from their homes. That the storage
+/// could not hand the homes over is crates/layout's error, which holds
+/// this one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
-    /// The storage could not answer.
-    Storage(storage::Error),
     /// A pile's config could not be read. `file` is where it is, from the
     /// top of the repository, and `why` says which line is wrong and how.
     Config { file: String, why: config::Refused },
+    /// Two homes declare a pile of one path: an in-tree one and a central
+    /// one, or two central ones. `homes` are their folders, from the top,
+    /// in the order of their configs. Read as either, the other pile's
+    /// paths would go to it without a word.
+    DeclaredTwice { path: String, homes: Vec<String> },
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Storage(e) => e.fmt(f),
             Error::Config { file, why } => write!(f, "{}: {why}", shown(file)),
+            Error::DeclaredTwice { path, homes } => {
+                let homes: Vec<String> = homes.iter().map(|h| shown(h)).collect();
+                write!(
+                    f,
+                    "{} is declared twice, by {}, and a path is one pile's",
+                    shown(path),
+                    homes.join(" and ")
+                )
+            }
         }
     }
 }
 
 impl std::error::Error for Error {}
 
-impl From<storage::Error> for Error {
-    fn from(e: storage::Error) -> Error {
-        Error::Storage(e)
-    }
-}
-
-/// One pile: where it is, what its config says, and its intent.
+/// One pile: the subtree it covers, its home, what its config says, and
+/// its intent.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pile {
     pub path: String,
+    /// The folder that holds its declarations, from the top: `/lib/.pile`.
+    pub home: String,
+    /// How its layout names its home.
+    pub layout: &'static Words,
+    /// The folders inside its home that the home does not hold, as its
+    /// layout said ([`Home::excludes`]).
+    pub excludes: Vec<String>,
     pub config: Config,
-    /// What its `.pile/intent.md` holds. None when it has none.
+    /// What the intent in its home holds. None when it has none.
     pub intent: Option<String>,
 }
 
@@ -153,12 +160,18 @@ impl Pile {
 
     /// Where its config is, from the top of the repository.
     pub fn config_path(&self) -> String {
-        join(&self.path, &[PILE_DIR, CONFIG_FILE])
+        join(&self.home, &[CONFIG_FILE])
     }
 
     /// Where its intent is, from the top of the repository.
     pub fn intent_path(&self) -> String {
-        join(&self.path, &[PILE_DIR, INTENT_FILE])
+        join(&self.home, &[INTENT_FILE])
+    }
+
+    /// A file's name in its home, when its home holds the file:
+    /// `/lib/.pile/links.toml` is `links.toml` for `/lib`.
+    pub fn in_home<'a>(&self, file: &'a str) -> Option<&'a str> {
+        home::name_in(&self.home, &self.excludes, file)
     }
 }
 
@@ -223,32 +236,22 @@ fn depth(p: &str) -> usize {
     if p == ROOT { 0 } else { p.matches('/').count() }
 }
 
-/// The pile a declaration file at path declares, when it is a config:
-/// `/a/b/.pile/config` declares `/a/b`.
-/// A config inside another `.pile/` directory, such as
-/// `/a/.pile/b/.pile/config`, declares nothing: a pile is a directory of the
-/// repository, and a `.pile/` is not one.
-pub(crate) fn declared_by(path: &str) -> Option<String> {
-    let rest = path.strip_suffix(&format!("/{PILE_DIR}/{CONFIG_FILE}"))?;
-    if rest.split('/').any(|part| part == PILE_DIR) {
-        return None;
-    }
-    Some(if rest.is_empty() {
-        ROOT.to_string()
-    } else {
-        rest.to_string()
-    })
-}
-
 /// Every pile in a repository, and the declaration files nothing here reads.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Structure {
     /// Deepest first, and by path among equals. So the first pile that holds
     /// a path is the nearest one above it.
     piles: Vec<Pile>,
-    /// Every file in a `.pile/` directory that is not a pile's config, its
-    /// intent or a `.toml` file, such as `notes.md`, sorted. Each is skipped,
+    /// Every file in a home that is not a pile's config, its intent or a
+    /// `.toml` file, such as `notes.md`, sorted. Each is skipped,
     /// and nothing is refused for it.
+    ///
+    /// This is what `pile show` lists as a pile's unread files. It is not
+    /// the rule of doctor's `unread-file` finding, which crates/layout's
+    /// survey applies to each home: that one leaves out a home's diagrams,
+    /// which crates/diagrams reads from the homes, and this one counts them,
+    /// since nothing that reads a structure reads a diagram. Both answers
+    /// are pinned as they are, so neither rule changes on its own.
     pub unread: Vec<String>,
 }
 
@@ -354,6 +357,27 @@ impl Structure {
             .fold(Subtree::new(path), |s, c| s.except(&c.path))
     }
 
+    /// What a pile's history is read from: its own files and its
+    /// declarations. A home outside its pile's directory is added, and each
+    /// such home under a pile's directory is another pile's, so it is taken
+    /// away: a change to the home of a pile kept apart from it is that
+    /// pile's, and not the pile's whose directory holds the home.
+    pub fn history_of(&self, pile: &Pile) -> Subtree {
+        let mut s = self.own(&pile.path);
+        if !under(&pile.path, &pile.home) {
+            s = s.and(&pile.home);
+        }
+        for other in &self.piles {
+            if other.home != pile.home
+                && !under(&other.path, &other.home)
+                && under(&pile.path, &other.home)
+            {
+                s = s.except(&other.home);
+            }
+        }
+        s
+    }
+
     /// The piles that claim a name, in path order.
     pub fn by_name(&self, name: &str) -> Vec<&Pile> {
         self.ordered()
@@ -389,15 +413,32 @@ impl Structure {
         })
     }
 
-    /// The declaration files nothing reads that are inside a pile's own
-    /// `.pile/` directory, from the top: `/lib/.pile/notes.md`.
-    pub fn unread_in(&self, path: &str) -> Vec<String> {
-        let dir = join(path, &[PILE_DIR]);
+    /// The declaration files nothing reads that are in a pile's home, from
+    /// the top: `/lib/.pile/notes.md`.
+    pub fn unread_in(&self, pile: &Pile) -> Vec<String> {
         self.unread
             .iter()
-            .filter(|f| under(&dir, f))
+            .filter(|f| pile.in_home(f).is_some())
             .cloned()
             .collect()
+    }
+
+    /// The pile a change to a path is a change to: the pile whose home
+    /// holds it, for one of a pile's declarations, and otherwise the pile
+    /// it is in. They differ only for a central pile's declarations, which
+    /// are in the root's directory and are the central pile's.
+    pub fn changed(&self, path: &str) -> Option<&Pile> {
+        self.home_of(path).or_else(|| self.owner(path))
+    }
+
+    /// The pile whose home holds a declaration file, from the top:
+    /// `/lib/.pile/links.toml` is `/lib`'s. None for a file in no pile's
+    /// home, such as one in a `.pile/` with no config.
+    pub fn home_of(&self, file: &str) -> Option<&Pile> {
+        self.piles
+            .iter()
+            .filter(|p| p.in_home(file).is_some())
+            .max_by_key(|p| p.home.len())
     }
 }
 
@@ -415,40 +456,30 @@ fn claimed_twice(
     by
 }
 
-/// Every pile the repository declares at a state: the working copy, where a
-/// pile declared a minute ago counts, or a revision.
+/// The piles these homes declare: one for each home with a config.
 ///
-/// It fails whole when one config cannot be read. Read as no config, that
-/// pile's paths would go to the pile above it without a word.
-pub fn discover(storage: &dyn Storage, at: &State) -> Result<Structure, Error> {
-    structure(&storage.declarations(at)?)
-}
-
-/// The piles these declaration files declare, as [`discover`] reads them. A
-/// reader that needs the files too asks the storage for them once, and
-/// passes them here.
-pub fn structure(found: &[Content]) -> Result<Structure, Error> {
-    let mut configs: Vec<(String, &Content)> = Vec::new();
-    let mut intents: BTreeMap<String, String> = BTreeMap::new();
-    let mut unread = Vec::new();
-    for c in found {
-        if let Some(pile) = declared_by(&c.path) {
-            configs.push((pile, c));
-        } else if let Some(pile) = c.path.strip_suffix(&format!("/{PILE_DIR}/{INTENT_FILE}"))
-            && c.kind != FileKind::Symlink
-        {
-            let pile = if pile.is_empty() { ROOT } else { pile };
-            intents.insert(
-                pile.to_string(),
-                String::from_utf8_lossy(&c.bytes).into_owned(),
-            );
-        } else if !is_toml(&c.path) {
-            unread.push(c.path.clone());
-        }
-    }
+/// It fails whole when one config cannot be read, and names the first
+/// such config in the order the layout found the configs
+/// ([`Homes::configs`]). Read as no config, that pile's paths would go to
+/// the pile above it without a word.
+pub fn structure(homes: &Homes) -> Result<Structure, Error> {
+    // A config that cannot be read refuses the rest, and the first such
+    // config in the order the files were found is the one named.
+    let order: BTreeMap<&str, usize> = homes
+        .configs
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (c.as_str(), i))
+        .collect();
+    let mut configs: Vec<(&Home, &Content)> = homes
+        .homes
+        .iter()
+        .filter_map(|h| Some((h, h.get(CONFIG_FILE)?)))
+        .collect();
+    configs.sort_by_key(|(_, c)| order.get(c.path.as_str()));
 
     let mut piles = Vec::new();
-    for (path, c) in configs {
+    for (home, c) in configs {
         let file = c.path.clone();
         if c.kind == FileKind::Symlink {
             return Err(Error::Config {
@@ -459,22 +490,69 @@ pub fn structure(found: &[Content]) -> Result<Structure, Error> {
                 },
             });
         }
-        let config = config::parse(&c.bytes).map_err(|why| Error::Config { file, why })?;
-        let intent = intents.remove(&path);
+        let mut config = config::parse(&c.bytes, &homes.keys).map_err(|why| Error::Config {
+            file: file.clone(),
+            why,
+        })?;
+        // A name its layout keeps outside the config is the pile's, and
+        // what the layout cannot take refuses it as an unread config would:
+        // read anyway, it would be a pile of no name or no path.
+        if let Some(why) = &home.refused {
+            return Err(Error::Config {
+                file,
+                why: why.clone(),
+            });
+        }
+        if let Some(name) = &home.name {
+            config.name = name.clone();
+        }
         piles.push(Pile {
-            path,
+            path: home.path.clone(),
+            home: home.dir.clone(),
+            layout: home.layout,
+            excludes: home.excludes.clone(),
             config,
-            intent,
+            intent: intent_in(home).map(|c| String::from_utf8_lossy(&c.bytes).into_owned()),
         });
     }
-    // An intent in a .pile/ directory that declares no pile is read by
-    // nothing.
-    unread.extend(
-        intents
-            .into_keys()
-            .map(|p| join(&p, &[PILE_DIR, INTENT_FILE])),
-    );
+
+    // A path is one pile's. Two homes that declare one, in either layout,
+    // are refused whole, naming the first such path.
+    let mut by_path: BTreeMap<&str, Vec<&Pile>> = BTreeMap::new();
+    for p in &piles {
+        by_path.entry(p.path.as_str()).or_default().push(p);
+    }
+    if let Some((path, twice)) = by_path.into_iter().find(|(_, v)| v.len() > 1) {
+        return Err(Error::DeclaredTwice {
+            path: path.to_string(),
+            homes: twice.iter().map(|p| p.home.clone()).collect(),
+        });
+    }
+
+    // Every other file in a home is read by nothing, but a `.toml` file,
+    // which crates/graph reads. So is an intent in a home that declares no
+    // pile.
+    let mut unread = Vec::new();
+    for home in &homes.homes {
+        let config = home.get(CONFIG_FILE);
+        let intent = config.and(intent_in(home));
+        for c in &home.files {
+            let read = [config, intent]
+                .into_iter()
+                .flatten()
+                .any(|r| r.path == c.path);
+            if !read && !is_toml(&c.path) {
+                unread.push(c.path.clone());
+            }
+        }
+    }
     Ok(Structure::new(piles, unread))
+}
+
+/// A home's intent, when it holds one that is a file.
+fn intent_in(home: &Home) -> Option<&Content> {
+    home.get(INTENT_FILE)
+        .filter(|c| c.kind != FileKind::Symlink)
 }
 
 #[cfg(test)]

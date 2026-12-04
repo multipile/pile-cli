@@ -36,7 +36,7 @@ pub(super) fn command() -> Command {
              A move from one pile to another is a half in each. A change in no pile\n\
              is printed under in no pile, not dropped. A pile whose intent.md the\n\
              change wrote says intent rewritten, and one whose declaration files\n\
-             (the .toml files in its .pile/, with its links) the change wrote says\n\
+             (the .toml files in its home, with its links) the change wrote says\n\
              declarations rewritten: pile show <pile> --at <a> shows them before.\n\n\
              Only the changed piles are listed, and the rest are counted. --all\n\
              lists every pile, in text and json.\n\n\
@@ -57,7 +57,8 @@ pub(super) fn command() -> Command {
              unknown-revision         2  a side names no revision: git fetch, or name another\n  \
              no-shared-history        1  the two sides of ... share no revision\n  \
              no-piles                 1  the repository declares no pile: pile init declares one\n  \
-             unreadable-config        1  a pile's config is wrong: the message names the line",
+             unreadable-config        1  a pile's config is wrong: the message names the line\n  \
+             path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one",
         )
         .arg(
             Arg::new("revisions")
@@ -204,10 +205,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         Some(rev) => State::At(rev.clone()),
         None => State::Working,
     };
-    let s = piles::discover(storage, &state)?;
-    if s.is_empty() {
-        return Err(target::no_piles(&r));
-    }
+    let reading = r.read(&state)?;
+    let s = target::declared(&r, &reading)?;
     let ends = Ends {
         named,
         from,
@@ -216,7 +215,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     };
     let mut changes = storage.changes(Some(ends.start()), &state)?;
     changes.retain(|c| c.kind != ChangeKind::Untracked);
-    let view = arrange(&s, piles::ROOT, &changes);
+    let view = arrange(s, piles::ROOT, &changes);
     report(out, &ends, &view, all);
     out.markdown = Some(markdown(&ends, &view));
     out.result(result(&ends, &view, all));

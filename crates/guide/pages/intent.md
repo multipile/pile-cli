@@ -3,7 +3,7 @@ role = reference
 summary = what an intent says, the shape it takes, and how it is kept true
 see = write-an-intent boundaries links doctor
 +++
-A pile's intent, its `.pile/intent.md`, says why the subtree is a pile. It
+A pile's intent, the `intent.md` in its home, says why the subtree is a pile. It
 is the one thing about a pile that neither git nor `pile` can work out, so
 only a person can say it. `pile init` writes the intent as a question, in a
 comment, and `pile doctor` reports the pile as a problem until somebody

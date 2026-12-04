@@ -7,7 +7,8 @@ const CLI: &str = "42498648a7753fb45d2ec5d33b97376b";
 fn diagram(source: &str) -> Diagram {
     Diagram {
         name: "crates".into(),
-        dir: "/".into(),
+        home: "/.pile".into(),
+        covers: "/".into(),
         path: "/.pile/diagrams/crates.diagram".into(),
         source: Some(source.into()),
     }
@@ -24,24 +25,35 @@ fn codes(findings: &[Finding]) -> Vec<&'static str> {
 }
 
 #[test]
-fn a_diagram_is_a_file_directly_in_a_piles_diagrams_directory() {
+fn a_diagram_is_a_file_directly_in_a_homes_diagrams_directory() {
     let file = |path: &str| Content {
         path: path.into(),
         kind: FileKind::File,
         bytes: b"x".to_vec(),
     };
-    let all = found(&[
-        file("/a/.pile/diagrams/flow.diagram"),
-        file("/.pile/diagrams/crates.diagram"),
-        file("/a/.pile/diagrams/notes.md"),
-        file("/a/.pile/diagrams/old/flow.diagram"),
-        file("/a/.pile/flow.diagram"),
-    ]);
-    let names: Vec<(&str, &str)> = all
+    // Only /.pile/ declares a pile: a home with no config keeps its
+    // diagrams too.
+    let all = found(&layout::homes(
+        &[
+            file("/a/.pile/diagrams/flow.diagram"),
+            file("/.pile/config"),
+            file("/.pile/diagrams/crates.diagram"),
+            file("/a/.pile/diagrams/notes.md"),
+            file("/a/.pile/diagrams/old/flow.diagram"),
+            file("/a/.pile/flow.diagram"),
+            file("/a/.pile/b/.pile/diagrams/inner.diagram"),
+            file("/a/diagrams/loose.diagram"),
+        ],
+        LAYOUTS,
+    ));
+    let names: Vec<(&str, &str, &str)> = all
         .iter()
-        .map(|d| (d.dir.as_str(), d.name.as_str()))
+        .map(|d| (d.home.as_str(), d.covers.as_str(), d.name.as_str()))
         .collect();
-    assert_eq!(names, vec![("/", "crates"), ("/a", "flow")]);
+    assert_eq!(
+        names,
+        vec![("/.pile", "/", "crates"), ("/a/.pile", "/a", "flow")]
+    );
 }
 
 #[test]
@@ -172,3 +184,6 @@ fn a_change_is_drawn_as_a_diff_and_touched_piles_as_marks() {
 
 mod cases;
 mod held;
+
+/// The layouts of a git repository, which the tests read piles in.
+const LAYOUTS: &[&dyn layout::Layout] = &[&layout_in_tree::InTree, &layout_central::Central];

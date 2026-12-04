@@ -1,0 +1,11 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@piles"
+title = "the homes it found, one for each pile, whatever its layout"
+
+[[edges]]
+type = "feeds"
+target = "@cli"
+title = "what is wrong with where each home is, and its history"

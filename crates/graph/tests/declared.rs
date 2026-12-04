@@ -1,9 +1,15 @@
 //! What the `.toml` files declare: the rows each one becomes, and the
 //! finding each mistake gives.
 
-use storage::memory::Memory;
+mod common;
 
-use super::*;
+use std::collections::BTreeSet;
+
+use common::read;
+use graph::*;
+use piles::Position;
+use storage::memory::Memory;
+use storage::{State, Storage};
 
 const TOP: &str = "11111111111111111111111111111111";
 const WORDS: &str = "22222222222222222222222222222222";
@@ -76,7 +82,7 @@ fn repository(files: &[(&str, &str)]) -> Memory {
 
 fn declared(m: &Memory) -> Declared {
     let found = m.declarations(&State::Working).unwrap();
-    let s = piles::structure(&found).unwrap();
+    let s = layout::locate(&found, common::LAYOUTS).unwrap().structure;
     declarations(&s.ordered(), &found)
 }
 
@@ -710,14 +716,16 @@ fn a_node_is_at_home_in_the_pile_that_declares_it_and_a_pile_in_itself() {
 }
 
 #[test]
-fn doctor_s_check_returns_the_rows_a_read_gives() {
+fn doctor_s_findings_come_with_the_rows_a_read_gives() {
     let m = repository(&[
         ("/app/.pile/links.toml", &format!("{V}{USES_API}")),
         ("/app/.pile/nodes.toml", &format!("{V}{GIT}")),
     ]);
     let found = m.declarations(&State::Working).unwrap();
-    let mut survey = piles::doctor::survey_of(&m, &found).unwrap();
-    let r = check(&mut survey, &found);
+    let structure = layout::locate(&found, common::LAYOUTS).unwrap().structure;
+    let piles: Vec<piles::Pile> = structure.ordered().into_iter().cloned().collect();
+    let (r, wrong) = findings(&piles, &found);
+    assert_eq!(wrong, vec![]);
     assert_eq!(r, read(&m, &State::Working).unwrap());
     assert!(r.edge(&pile(APP), "uses", &pile(API)).is_some());
     assert!(r.edge(&pile(API), "uses", &pile(APP)).is_none());

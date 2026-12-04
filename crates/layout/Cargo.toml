@@ -1,0 +1,17 @@
+[package]
+name = "layout"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Every declaration file, the files git sees, and the head revision's
+# declarations are asked of the storage interface. Of the libraries, only
+# the locating stage asks it anything: this one and the layouts, which are
+# handed the storage on the ground this lays out for them.
+storage = { path = "../storage" }
+# What a pile is, and the shape of doctor's report: the homes found here are
+# handed to it, and its checks of a pile on its own are run on each.
+piles = { path = "../piles" }

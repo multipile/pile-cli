@@ -11,13 +11,14 @@ fn show_prints_the_pile_where_it_sits_when_its_intent_was_written_and_the_intent
     r.write("lib/parse.rs", "edited\n");
     r.commit("edit");
     let out = r.stdout(&["show", "@lib"]);
-    let head: Vec<&str> = out.lines().take(5).collect();
+    let head: Vec<&str> = out.lines().take(6).collect();
     assert_eq!(head[0], "@lib  :/lib  bbbbbbbb  gitpile/1");
     assert_eq!(head[1], "   mounted   lib in @top");
     assert_eq!(head[2], "   parent    @top  :/  aaaaaaaa");
     assert_eq!(head[3], "   children  sub  cccccccc");
+    assert_eq!(head[4], "   home      :/lib/.pile, in-tree");
     assert!(
-        head[4].starts_with("   written   ") && head[4].ends_with(", 1 commit to this pile since"),
+        head[5].starts_with("   written   ") && head[5].ends_with(", 1 commit to this pile since"),
         "{out}"
     );
     contains!(
@@ -44,7 +45,7 @@ fn a_pile_with_only_a_config_says_its_intent_is_not_there() {
     let out = r.stdout(&["show", ":/lib/sub"]);
     contains!(
         out,
-        "   children  none\n\n:/lib/sub/.pile/intent.md is not there: nothing says why this pile exists\n"
+        "   children  none\n   home      :/lib/sub/.pile, in-tree\n\n:/lib/sub/.pile/intent.md is not there: nothing says why this pile exists\n"
     );
     assert!(!out.contains("written"));
     let v = r.result(&["show", ":/lib/sub"]);

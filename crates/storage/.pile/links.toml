@@ -1,0 +1,11 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@layout"
+title = "the declaration files of a state of the repository, and the head revision's"
+
+[[edges]]
+type = "feeds"
+target = "@layout-central"
+title = "where git saw a gone folder move"

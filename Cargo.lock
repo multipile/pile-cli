@@ -306,6 +306,9 @@ dependencies = [
  "diagram-html",
  "diagram-render",
  "graph",
+ "layout",
+ "layout-central",
+ "layout-in-tree",
  "piles",
  "query",
  "serde_json",
@@ -447,6 +450,9 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 name = "graph"
 version = "0.0.0"
 dependencies = [
+ "layout",
+ "layout-central",
+ "layout-in-tree",
  "piles",
  "storage",
  "tempfile",
@@ -689,6 +695,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "layout"
+version = "0.0.0"
+dependencies = [
+ "piles",
+ "storage",
+]
+
+[[package]]
+name = "layout-central"
+version = "0.0.0"
+dependencies = [
+ "layout",
+ "layout-git-commons",
+ "layout-in-tree",
+ "piles",
+ "storage",
+]
+
+[[package]]
+name = "layout-git-commons"
+version = "0.0.0"
+dependencies = [
+ "layout",
+ "piles",
+ "storage",
+]
+
+[[package]]
+name = "layout-in-tree"
+version = "0.0.0"
+dependencies = [
+ "layout",
+ "layout-git-commons",
+ "piles",
+ "storage",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -847,6 +891,9 @@ dependencies = [
  "diagrams",
  "graph",
  "guide",
+ "layout",
+ "layout-central",
+ "layout-in-tree",
  "piles",
  "query",
  "serde_json",
@@ -921,6 +968,9 @@ version = "0.0.0"
 dependencies = [
  "datalog",
  "graph",
+ "layout",
+ "layout-central",
+ "layout-in-tree",
  "piles",
  "storage",
 ]

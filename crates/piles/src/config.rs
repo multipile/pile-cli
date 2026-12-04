@@ -1,15 +1,22 @@
-//! A pile's config: the `.pile/config` file that declares it.
+//! A pile's config: the `config` file in its home that declares it.
 //!
 //! The file is one `key = value` to a line. Whitespace around each is
 //! trimmed, blank lines and lines starting with `#` are skipped, and nothing
 //! nests. A `#` after a value is part of the value.
-//! There are four keys, each given at most once, and no other:
+//! Each key is given at most once. Four keys are every config's:
 //!
 //! - `kind` says the file is a pile's: `gitpile`, or `auxiliary-gitpile` for
 //!   an aux pile.
 //! - `version` is the format, a number no newer than [`VERSION`].
 //! - `id` is 32 lowercase hex characters, minted once ([`new_id`]).
 //! - `name` is the word the pile is typed and shown by. It is optional.
+//!
+//! Any other key is one a layout keeps, and the layouts say which there are
+//! ([`Keys`]): a config reads them as they are written, and holds no key
+//! that no layout keeps. Which keys a config of one layout may hold is its
+//! layout's to say, and reading one here does not know its layout: each
+//! key reads in any, and crates/layout reports a key its layout does not
+//! keep.
 //!
 //! The config holds only what finds a pile and tells it apart. Its `kind`
 //! and `version` say how it is read, and are not properties of the pile.
@@ -46,6 +53,20 @@ pub const KEY_KIND: &str = "kind";
 pub const KEY_VERSION: &str = "version";
 pub const KEY_ID: &str = "id";
 pub const KEY_NAME: &str = "name";
+/// The keys every config reads, whatever its layout.
+pub const CORE: &[&str] = &[KEY_KIND, KEY_VERSION, KEY_ID, KEY_NAME];
+
+/// The keys a config may hold besides the four every config reads, which
+/// the layouts keep, and what the refusal of any other key says of them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Keys {
+    /// Each key a layout keeps that is not one of the four.
+    pub more: Vec<&'static str>,
+    /// What the refusal of a key no config holds says after it names the
+    /// four, as the layouts word it: `, or <key> in place of name for …`.
+    /// Empty when no layout keeps another key.
+    pub said: String,
+}
 
 /// What a config says.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -53,11 +74,24 @@ pub struct Config {
     pub kind: String,
     pub version: i64,
     pub id: String,
-    /// Empty for a pile with no name.
+    /// Empty for a pile with no name. A layout may keep a pile's name
+    /// outside its config ([`Home::name`](crate::Home::name)): crates/piles
+    /// puts it here when it reads the pile.
     pub name: String,
+    /// What each line of a key a layout keeps says, as written, by key
+    /// ([`Keys::more`]). A key the file has no line for is not here.
+    pub more: BTreeMap<&'static str, String>,
     /// Where each key's value is written, by key: its line, and the column
     /// the value starts at. A key the file has no line for is not here.
     pub at: BTreeMap<&'static str, Position>,
+}
+
+impl Config {
+    /// What the line of a key a layout keeps says, as written, when the
+    /// file has one.
+    pub fn value(&self, key: &str) -> Option<&str> {
+        self.more.get(key).map(String::as_str)
+    }
 }
 
 /// A config that cannot be read: why, as a sentence, and the line that is
@@ -76,8 +110,9 @@ impl fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
-/// Reads a config. The refusal says which line is wrong, and how.
-pub fn parse(content: &[u8]) -> Result<Config, Refused> {
+/// Reads a config, with the keys the layouts keep besides the four. The
+/// refusal says which line is wrong, and how.
+pub fn parse(content: &[u8], keys: &Keys) -> Result<Config, Refused> {
     let mut cfg = Config::default();
     let mut seen: BTreeMap<String, usize> = BTreeMap::new();
 
@@ -134,11 +169,19 @@ pub fn parse(content: &[u8]) -> Result<Config, Refused> {
                 cfg.name = value.to_string();
                 cfg.at.insert(KEY_NAME, at);
             }
+            // A key a layout keeps reads as it is written: what it may say
+            // is the layout's to say, so a config that says a wrong one
+            // still reads.
             _ => {
-                return Err(refuse(format!(
-                    "line {line} names {key:?}, and a config holds only {KEY_KIND}, \
-                     {KEY_VERSION}, {KEY_ID} and {KEY_NAME}"
-                )));
+                let Some(more) = keys.more.iter().find(|k| **k == key) else {
+                    return Err(refuse(format!(
+                        "line {line} names {key:?}, and a config holds only {KEY_KIND}, \
+                         {KEY_VERSION}, {KEY_ID} and {KEY_NAME}{}",
+                        keys.said
+                    )));
+                };
+                cfg.more.insert(more, value.to_string());
+                cfg.at.insert(more, at);
             }
         }
     }
@@ -316,7 +359,7 @@ mod tests {
     const ID: &str = "9f8e7d6c5b4a39281706f5e4d3c2b1a0";
 
     fn config(body: &str) -> Result<Config, Refused> {
-        parse(body.as_bytes())
+        parse(body.as_bytes(), &Keys::default())
     }
 
     #[test]
@@ -420,6 +463,29 @@ mod tests {
     }
 
     #[test]
+    fn a_key_a_layout_keeps_reads_as_written_and_any_other_is_refused() {
+        let keys = Keys {
+            more: vec!["home-of"],
+            said: ", or home-of in a test".to_string(),
+        };
+        let body = format!("kind = gitpile\nversion = 1\nid = {ID}\nhome-of = /x\n");
+        let c = parse(body.as_bytes(), &keys).unwrap();
+        assert_eq!(c.value("home-of"), Some("/x"));
+        assert_eq!(c.at.get("home-of").map(|p| p.line), Some(4));
+        let err = config(&body).unwrap_err();
+        assert_eq!(
+            err.why,
+            "line 4 names \"home-of\", and a config holds only kind, version, id and name"
+        );
+        let body = format!("kind = gitpile\nversion = 1\nid = {ID}\nother = 1\n");
+        let err = parse(body.as_bytes(), &keys).unwrap_err();
+        assert!(
+            err.why.ends_with("id and name, or home-of in a test"),
+            "{err}"
+        );
+    }
+
+    #[test]
     fn a_name_is_a_word_that_starts_with_a_letter() {
         for ok in ["lib", "build-tools", "v2", "e2e"] {
             check_name(ok).unwrap();
@@ -431,7 +497,7 @@ mod tests {
 
     #[test]
     fn an_aux_pile_s_config_reads_as_any_other() {
-        let c = parse(render_kind(AUX, ID, "words").as_bytes()).unwrap();
+        let c = config(&render_kind(AUX, ID, "words")).unwrap();
         assert_eq!(c.kind, AUX);
     }
 
@@ -444,7 +510,7 @@ mod tests {
 
     #[test]
     fn a_rendered_config_reads_back() {
-        let c = parse(render(ID, "lib").as_bytes()).unwrap();
+        let c = config(&render(ID, "lib")).unwrap();
         assert_eq!(
             (c.id.as_str(), c.name.as_str(), c.kind.as_str()),
             (ID, "lib", KIND)

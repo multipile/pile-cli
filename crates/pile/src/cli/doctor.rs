@@ -1,12 +1,13 @@
 use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use piles::doctor::{Finding, Is, Row, Severity, Survey, survey_of};
-use piles::shown;
+use piles::doctor::{self, Finding, Is, Row, Severity, Survey};
+use piles::{Pile, shown};
 use storage::State;
 
 use super::{Declared, Out, Result, name_of, no_args, no_positional, open, plural, say, switch};
 use crate::exit::{Code, Refusal};
+use crate::repository::{LAYOUTS, layout_of};
 
 /// How much of a headline the text prints, without --full.
 const HEADLINE: usize = 64;
@@ -24,9 +25,9 @@ pub(super) fn command() -> Command {
              cannot read, because reporting a broken pile is what it is for. So when\n\
              another command refuses, run doctor to find out why. doctor writes\n\
              nothing. It reads what piles are (their configs, their intents and where\n\
-             they sit) and what the .toml files in each .pile/ declare: types, nodes,\n\
+             they sit) and what the .toml files in each home declare: types, nodes,\n\
              links and a pile's own values, each checked against the format\n\
-             (pile guide declarations), and the diagrams in each .pile/diagrams/,\n\
+             (pile guide declarations), and the diagrams in each home's diagrams/,\n\
              each held to its format and to what it says of the graph: the node a\n\
              box stands for, the link a line does, and what the diagram should show\n\
              (pile guide diagrams, pile guide diagram-includes). It never reads a\n\
@@ -38,9 +39,12 @@ pub(super) fn command() -> Command {
              A diagram is held to the graph only when every pile's config reads. While\n\
              one does not, doctor reports that, and of a diagram only what its file\n\
              alone shows.\n\n\
-             The report has a block for each .pile/ directory, in path order. A block\n\
-             is headed by the pile as every report heads it, then:\n  \
+             The report has a block for each pile's home, in path order: a .pile/\n\
+             directory, or a folder of .pile/piles/ for a pile declared centrally\n\
+             (pile guide gitpile-layouts). A block is headed by the pile as every\n\
+             report heads it, then:\n  \
              - parent: the pile it sits in\n  \
+             - home: where a central pile's declarations are\n  \
              - clone: whether a clone would have the pile, which is whether its\n    \
              config is in the last commit\n  \
              - intent: the headline, cut to fit unless --full is given\n  \
@@ -61,7 +65,13 @@ pub(super) fn command() -> Command {
              intent-not-a-file        the intent is a symbolic link: replace it\n  \
              intent-not-text          the intent is not UTF-8 text: write it again\n  \
              pile-in-pile-directory   a config inside a .pile/ declares nothing: move it\n  \
-             pile-directory-is-a-file a .pile that is a file declares nothing: remove it\n\
+             pile-directory-is-a-file a .pile that is a file declares nothing: remove it\n  \
+             path-claimed-twice       two homes declare one path: keep one\n  \
+             key-not-in-layout        a key the pile's layout does not take: remove it\n  \
+             path-invalid             a central pile's in-repo-path is no path: write one\n  \
+             path-gone                git sees no file under a central pile's in-repo-path\n  \
+             path-moved               git moved a central pile's directory: set in-repo-path\n  \
+             invalid-name             a central pile's folder is not a name: git mv it\n\
              In a .toml file in a .pile/, each at its line and column where it has\n\
              them, and at the file where it does not:\n  \
              unreadable-declaration   not TOML that reads, so nothing in it is read\n  \
@@ -95,7 +105,7 @@ pub(super) fn command() -> Command {
              no-name                  typed by its path: pile set name gives it one\n  \
              intent-heading           a heading goes stale when the pile moves: remove it\n\
              A note is something to know, and breaks nothing:\n  \
-             unread-file              a file in .pile/ that pile does not read\n  \
+             unread-file              a file in a home, or beside them, that pile does not read\n  \
              diagram-ignore-unneeded  an ignore of what a diagram draws, or need not show\n  \
              diagram-hint             a diagram's order makes lines meet: it says a better one\n  \
              not-committed            a clone would not have the pile yet: commit it\n  \
@@ -120,7 +130,8 @@ pub(super) fn command() -> Command {
 /// The result is `piles`, a row for each .pile/ directory in path order, and
 /// `in_no_pile`, the findings no pile is above, and `total`. A row is
 /// `name`, `path`, `id`, `kind`, `version` (`null` where there is no config
-/// that reads); `is`, which is `pile`, `config refused`, `not a pile` or
+/// that reads); `layout`, `in-tree` or `central`, and `home`, the folder of
+/// its declarations; `is`, which is `pile`, `config refused`, `not a pile` or
 /// `unmade`; `parent`, `name`, `path` and `id`, or `null`; `clone`; `intent`,
 /// the headline whole, or `null`; and `problems`, `warnings` and `notes`, each
 /// a list of findings. A finding is `code`, `file`, `line` and `column`
@@ -134,21 +145,29 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     no_args("doctor", m)?;
     let full = m.get_flag("full");
     let r = open()?;
-    let found = r.storage().declarations(&State::Working)?;
-    let mut s = survey_of(r.storage(), &found)?;
-    let rows = graph::check(&mut s, &found);
+    let reading = r.read(&State::Working)?;
+    let mut s = assemble(
+        layout::survey(r.storage(), reading.homes(), LAYOUTS)?,
+        &reading.homes().keys,
+    );
+    // The .toml files of every pile whose config reads: a pile whose config
+    // is refused has its own finding already.
+    let piles: Vec<Pile> = s.rows.iter().filter_map(Row::pile).collect();
+    let (rows, declared) = graph::findings(&piles, reading.files());
+    s.add(declared);
     // A diagram is held to the graph only when every pile's config reads:
     // a node declared in a pile whose config does not is not in the rows,
     // and would be reported missing by mistake. With no diagram to hold,
     // the graph is not built.
-    let kept = found.iter().any(|c| piles::diagram_of(&c.path).is_some());
-    let declared = (kept.then(|| piles::structure(&found).ok()).flatten())
-        .map(|piles| Declared::of_rows(rows, &piles));
+    let homes = reading.homes();
+    let kept = reading.files().iter().any(|c| homes.is_diagram(&c.path));
+    let declared = (kept.then(|| reading.structure().ok()).flatten())
+        .map(|structure| Declared::of_rows(&rows, structure));
     let graph = declared.as_ref().map(Declared::graph);
     if m.get_flag("diagrams") {
-        return only_diagrams(out, &s, &found, graph);
+        return only_diagrams(out, &s, homes, graph);
     }
-    diagrams::check(&mut s, &found, graph);
+    s.add(diagrams::findings_in(homes, graph));
     if s.rows.is_empty() && s.in_no_pile.is_empty() {
         let top = r.top()?;
         putln!(out, "no pile in {}", top.display());
@@ -179,6 +198,40 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     Ok(())
 }
 
+/// Doctor's survey, gathered from what the layout found of each home and
+/// the checks of a pile on its own: for each home, the layout's findings
+/// of where it is, the files it holds and what a home with no config is,
+/// then the pile's own, then whether a clone would have a pile whose
+/// config reads. A home the layout says is being unmade is unmade. The
+/// rows are gathered, which finds an id or a name
+/// claimed twice, and what the layout found among the files in no home
+/// joins the pile whose path holds it. A declaration file no home holds
+/// is in no pile. What every later stage finds is
+/// added after, each to the row of the home that holds its file.
+fn assemble(sites: layout::Sites, keys: &piles::config::Keys) -> Survey {
+    let rows = sites
+        .homes
+        .iter()
+        .map(|site| {
+            let mut row = doctor::examine_pile(&site.home, keys);
+            let mut findings = site.findings.clone();
+            findings.append(&mut row.findings);
+            row.findings = findings;
+            row.committed = site.committed;
+            row.findings.extend(site.history(row.is == Is::Pile));
+            if site.unmade {
+                row.is = Is::Unmade;
+            }
+            row
+        })
+        .collect();
+    let mut s = doctor::gather(rows);
+    s.add_in_subtree(sites.loose);
+    // A declaration file no home holds is in no pile: no row holds it.
+    s.add(sites.unhomed);
+    s
+}
+
 fn report(out: &mut Out, s: &Survey, full: bool) {
     let id = |id: &str| {
         if full {
@@ -198,10 +251,11 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
             putln!(out);
         }
         match &row.config {
+            // The row's own config: two homes may declare one path.
             Some(cfg) => putln!(
                 out,
                 "{}  {}/{}",
-                heading_of(&row.path),
+                piles::heading(&cfg.name, &row.path, &id(&cfg.id)),
                 cfg.kind,
                 cfg.version
             ),
@@ -209,6 +263,15 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
         }
         if let Some(parent) = &row.parent {
             say(out, "parent", &heading_of(parent));
+        }
+        // A home in the directory the block is headed by goes without
+        // saying, and one apart from it is said.
+        if layout_of(row.layout).apart().is_some() {
+            say(
+                out,
+                "home",
+                &format!("{}, {}", shown(&row.home), row.layout.name),
+            );
         }
         if row.is == Is::Pile {
             let clone = if row.committed {
@@ -252,10 +315,10 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
 fn only_diagrams(
     out: &mut Out,
     s: &Survey,
-    found: &[storage::Content],
+    homes: &piles::Homes,
     graph: Option<diagrams::Graph>,
 ) -> Result {
-    let all = diagrams::found(found);
+    let all = diagrams::found(homes);
     if all.is_empty() {
         putln!(out, "no diagram in any pile");
         out.next(
@@ -283,14 +346,14 @@ fn only_diagrams(
         };
         let (wrong, noted) = (of(Severity::Problem), of(Severity::Note));
         putln!(out, "{}  {}", d.name, shown(&d.path));
-        let cfg = s.find(&d.dir).and_then(|row| row.config.as_ref());
+        let cfg = s.by_home(&d.home).and_then(|row| row.config.as_ref());
         match cfg {
             Some(cfg) => say(
                 out,
                 "pile",
-                &piles::heading(&cfg.name, &d.dir, piles::short(&cfg.id)),
+                &piles::heading(&cfg.name, &d.covers, piles::short(&cfg.id)),
             ),
-            None => say(out, "pile", &format!("{} (not a pile)", shown(&d.dir))),
+            None => say(out, "pile", &format!("{} (not a pile)", shown(&d.covers))),
         }
         for f in &findings {
             say(out, f.severity.word(), &line(f));
@@ -308,7 +371,7 @@ fn only_diagrams(
             "path": shown(&d.path),
             "pile": cfg.map_or(Value::Null, |c| json!({
                 "name": name_of(&c.name),
-                "path": shown(&d.dir),
+                "path": shown(&d.covers),
                 "id": c.id,
             })),
             "problems": wrong.iter().map(|f| finding(f)).collect::<Vec<_>>(),
@@ -389,12 +452,21 @@ fn total(s: &Survey) -> String {
     let mut out = plural(s.piles(), "pile");
     let none = s.declaring_none();
     if none > 0 {
-        let dirs = if none == 1 {
-            "directory"
-        } else {
-            "directories"
+        // Named as their layout names them, when they are all of one, and
+        // as homes when they are of more than one.
+        let layouts: Vec<&piles::Words> = s
+            .rows
+            .iter()
+            .filter(|r| !matches!(r.is, Is::Pile | Is::Refused))
+            .map(|r| r.layout)
+            .collect();
+        let what = match layouts.split_first() {
+            Some((first, rest)) if rest.iter().all(|l| l == first) => {
+                layout_of(first).homes()[usize::from(none != 1)]
+            }
+            _ => "homes",
         };
-        out += &format!(", {none} .pile/ {dirs} declaring none");
+        out += &format!(", {none} {what} declaring none");
     }
     let (p, w, n) = (
         s.count(Severity::Problem),
@@ -449,6 +521,8 @@ fn row(s: &Survey, r: &Row) -> Value {
     out.insert("id".into(), json!(cfg.map(|c| c.id.clone())));
     out.insert("kind".into(), json!(cfg.map(|c| c.kind.clone())));
     out.insert("version".into(), json!(cfg.map(|c| c.version)));
+    out.insert("layout".into(), json!(r.layout.name));
+    out.insert("home".into(), json!(shown(&r.home)));
     out.insert("is".into(), json!(r.is.word()));
     let parent = r.parent.as_ref().map(|p| {
         let c = s.find(p).and_then(|row| row.config.as_ref());

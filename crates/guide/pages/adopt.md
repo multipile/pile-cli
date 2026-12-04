@@ -2,7 +2,7 @@
 role = workflow
 summary = bring piles to a project that declares none yet
 needs = boundaries proposal
-see = leaves relies-on intent links aux refine commit-a-change agent-mode
+see = leaves relies-on intent links aux gitpile-layouts refine commit-a-change agent-mode
 +++
 ## When to use
 
@@ -50,7 +50,8 @@ git ls-files -- ':(exclude)<dir>'
 
 Exclude every candidate. Look in what is left for each file another pile
 relies on, and each build file candidates share: each is a move to show.
-Propose as `pile guide proposal` says. Stop, and wait until they agree.
+Propose as `pile guide proposal` says, each pile in the tree or declared
+with `--central` (`pile guide gitpile-layouts`). Stop, and wait for them.
 
 ### 4. Make each accepted move
 
@@ -88,8 +89,8 @@ pile status --all --brief
 
 Write each accepted link at its source (`pile guide links`), and the
 section near the start of each rules file (`pile guide agent-mode`). Look
-for doctor exiting 0, and for status to show only the `.pile/`
-directories and the rules files as changed. Commit them in one commit.
+for doctor exiting 0, and for status to show only the piles' homes and
+the rules files as changed. Commit them in one commit.
 
 ## Done when
 
@@ -97,7 +98,7 @@ directories and the rules files as changed. Commit them in one commit.
   person agreed to.
 - No link's title or description names a file or a path.
 - No file was changed, except by an accepted move, in its own commit.
-- One commit holds every `.pile/` directory and the rules files.
+- One commit holds every pile's home and the rules files.
 
 ## What to hand back
 

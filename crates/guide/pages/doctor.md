@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = what doctor's findings and severities mean, and when it must exit 0
-see = commit-a-change answers intent piles declarations diagrams diagram-includes
+see = commit-a-change answers intent piles declarations diagrams diagram-includes gitpile-layouts
 +++
 `pile doctor` says what every pile is, and what is wrong with any of them.
 It is the one command with a verdict: it exits 1 when it finds a problem.
@@ -18,9 +18,9 @@ read, because reporting a broken pile is what it is for. When another
 command refuses over the repository, run `pile doctor` to find out why.
 
 doctor writes nothing. It reads what piles are (their configs, their
-intents and where they sit), the `.toml` files in each `.pile/`, whose
+intents and where they sit), the `.toml` files in each pile's home, whose
 every table it checks against the format (`pile guide declarations`), and
-the diagrams in each `.pile/diagrams/` (`pile guide diagrams`). It never
+the diagrams in each home's `diagrams/` (`pile guide diagrams`). It never
 reads what a pile's other files say. `pile doctor --diagrams` checks the
 diagrams and nothing else.
 
@@ -42,7 +42,12 @@ row holds its findings under `problems`, `warnings` and `notes`.
 
 - A **problem** stops the structure working: a config that cannot be
   read, two piles with one id or one name, a pile whose intent says
-  nothing, or a declaration that is not read as it was written. Any
+  nothing, or a declaration that is not read as it was written. Where a
+  pile's home is can be one too: a path two homes declare
+  (`path-claimed-twice`), a central pile whose path is no path, is gone
+  (`path-gone`), or was moved by git (`path-moved`, whose fix names the
+  new path), or a key its layout does not allow
+  (`pile guide gitpile-layouts`). Any
   problem makes doctor exit 1, and its answer refuses as
   `problems-found`, with the whole report still its result.
 - A **warning** is something to put right that breaks nothing yet, such
