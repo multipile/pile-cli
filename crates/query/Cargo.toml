@@ -23,3 +23,6 @@ datalog = { git = "https://github.com/multipile/datalog", rev = "1c2b278c127ffc4
 # located as a command locates them.
 storage = { path = "../storage" }
 layout = { path = "../layout" }
+# The layouts of a git repository, which the tests read piles in.
+layout-in-tree = { path = "../layout-in-tree" }
+layout-central = { path = "../layout-central" }

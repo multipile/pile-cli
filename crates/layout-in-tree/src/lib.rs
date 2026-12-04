@@ -5,14 +5,17 @@
 //! decides which home holds it, so a `.pile/` inside another is part of the
 //! outer one's home. Its config says the pile's name. A folder another
 //! layout reserves is none of its homes, and none of their files.
+//!
+//! It implements crates/layout's trait, and asks crates/layout-git-commons
+//! what history says of its homes. It uses no other layout.
 
 use piles::config::{self, KEY_NAME, Keys};
 use piles::doctor::{Finding, Severity};
 use piles::{CONFIG_FILE, Home, Homes, PILE_DIR, Pile, ROOT, Words, join, under};
 use storage::Content;
 
-use crate::git_commons::{self, GUIDE};
-use crate::{Ground, Key, Layout, Refused, Setting, Sites, Why, finding};
+use layout::{Ground, Key, Layout, Refused, Setting, Sites, Why, finding};
+use layout_git_commons::{self as git_commons, GUIDE};
 
 /// The in-tree layout: a `.pile/` in each folder a pile covers.
 pub struct InTree;
@@ -27,7 +30,7 @@ pub static WORDS: Words = Words {
 /// The in-tree home of the folder at path, with no files yet:
 /// `/lib/.pile` for `/lib`, and `/.pile` for the top. It does not hold the
 /// folders inside it that another layout reserves: the top's does not hold
-/// `/.pile/piles` while the central layout is read beside it.
+/// a folder of `/.pile/` that a layout read beside it keeps its homes in.
 pub fn home(path: &str, reserved: &[&str]) -> Home {
     let dir = join(path, &[PILE_DIR]);
     Home {
@@ -209,3 +212,6 @@ fn split(path: &str) -> Option<(String, String)> {
     };
     Some((dir, path[at + PILE_DIR.len() + 2..].to_string()))
 }
+
+#[cfg(test)]
+mod tests;

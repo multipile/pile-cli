@@ -8,16 +8,26 @@
 //! without being a pile.
 //!
 //! A central pile does not move with its folder. When git sees no file
-//! under its path any more, git's history says where the folder went, and
-//! doctor says how to follow it.
+//! under its path any more, git's history says where the folder went
+//! ([`moves`]), and doctor says how to follow it. That is the one thing
+//! here that asks the storage anything itself.
+//!
+//! It implements crates/layout's trait, and asks crates/layout-git-commons
+//! what history says of its homes. It uses no other layout: what it reserves it says through the trait, and
+//! where a message names the tree, as a fix that moves a pile into it
+//! does, that is only words.
 
 use piles::config::{self, Config, KEY_NAME, Keys};
 use piles::doctor::{Finding, Severity};
 use piles::{CONFIG_FILE, Home, Homes, PILE_DIR, Pile, Words, join, shown, under};
 use storage::{Content, FileKind};
 
-use crate::git_commons::{self, GUIDE, Moves, git};
-use crate::{Ground, Key, Layout, Move, Refused, Setting, Sites, Why, finding, problem_at};
+use layout::{Ground, Key, Layout, Move, Refused, Setting, Sites, Why, finding, problem_at};
+use layout_git_commons::{self as git_commons, GUIDE, git};
+
+mod moves;
+
+use moves::Moves;
 
 /// The key of a central config that says the path its pile covers.
 pub const KEY_IN_REPO_PATH: &str = "in-repo-path";
@@ -416,9 +426,9 @@ pub fn render(kind: &str, id: &str, path: &str) -> String {
 }
 
 /// What is wrong with how a central home says which pile it declares: a
-/// folder whose name is not a name, and a path that is not one or that has no file under it, which
-/// git may have seen moved. Only a path that is gone asks the storage
-/// anything.
+/// folder whose name is not a name, and a path that is not one or that has
+/// no file under it, which git may have seen moved. Only a path that is
+/// gone asks the storage anything.
 fn placed(ground: &Ground, home: &Home, moves: &mut Moves) -> Result<Vec<Finding>, storage::Error> {
     let Some(config) = home.get(CONFIG_FILE) else {
         return Ok(Vec::new());
@@ -514,7 +524,7 @@ fn placed(ground: &Ground, home: &Home, moves: &mut Moves) -> Result<Vec<Finding
 }
 
 /// Where git saw the folder at old move to, followed to where its files
-/// are now ([`git_commons::folder_now`]), when a central pile can cover it:
+/// are now ([`moves::folder_now`]), when a central pile can cover it:
 /// not the top, nothing in a `.pile/`, and no other pile's path. A fix that
 /// named anywhere else would fail.
 fn moved_to(
@@ -523,7 +533,7 @@ fn moved_to(
     home: &Home,
     moves: &mut Moves,
 ) -> Result<Option<String>, storage::Error> {
-    let Some(new) = git_commons::folder_now(ground.storage, old, &ground.seen, moves)? else {
+    let Some(new) = moves::folder_now(ground.storage, old, &ground.seen, moves)? else {
         return Ok(None);
     };
     let another = (ground.claims.get(&new)).is_some_and(|dirs| dirs.iter().any(|d| *d != home.dir));
@@ -551,70 +561,4 @@ fn not_a_pile(home: &Home) -> Finding {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const ID: &str = "9f8e7d6c5b4a39281706f5e4d3c2b1a0";
-
-    fn keys() -> Keys {
-        crate::keys(&[&Central])
-    }
-
-    #[test]
-    fn a_central_config_reads_with_its_path_and_no_name() {
-        let c = config::parse(
-            render(config::KIND, ID, "/services/billing").as_bytes(),
-            &keys(),
-        )
-        .unwrap();
-        assert_eq!(c.name, "");
-        assert_eq!(c.value(KEY_IN_REPO_PATH), Some("services/billing"));
-        assert_eq!(c.at.get(KEY_IN_REPO_PATH).map(|p| p.line), Some(6));
-        assert_eq!(central_path(&c), Ok("/services/billing".to_string()));
-        assert!(!render(config::KIND, ID, "/a").contains("name ="));
-        // Any value reads: whether it is a path is the layout's to say.
-        let odd = config::parse(
-            format!("kind = gitpile\nversion = 1\nid = {ID}\nin-repo-path = /x\n").as_bytes(),
-            &keys(),
-        )
-        .unwrap();
-        assert_eq!(odd.value(KEY_IN_REPO_PATH), Some("/x"));
-        assert_eq!(central_path(&odd).unwrap_err().line, Some(4));
-    }
-
-    #[test]
-    fn an_unknown_key_is_refused_naming_the_central_key_too() {
-        let body = format!("kind = gitpile\nversion = 1\nid = {ID}\ncolour = red\n");
-        let err = config::parse(body.as_bytes(), &keys()).unwrap_err();
-        assert_eq!(
-            err.why,
-            "line 4 names \"colour\", and a config holds only kind, version, id and name, or \
-             in-repo-path in place of name for a pile declared centrally (pile guide \
-             gitpile-layouts)"
-        );
-    }
-
-    #[test]
-    fn an_in_repo_path_is_a_plain_path_inside_the_repository() {
-        assert_eq!(
-            in_repo_path("services/billing"),
-            Ok("/services/billing".into())
-        );
-        assert_eq!(in_repo_path("a/"), Ok("/a".into()));
-        assert_eq!(in_repo_path("a.pile/b"), Ok("/a.pile/b".into()));
-        for (bad, says) in [
-            ("", "is empty"),
-            ("/a", "begins with /"),
-            (":/a", "begins with :/"),
-            ("a/../b", "climbs with .."),
-            ("..", "climbs with .."),
-            ("a//b", "empty or . segment"),
-            ("./a", "empty or . segment"),
-            ("a/.pile", "points into a .pile/"),
-            (".pile/piles/x", "points into a .pile/"),
-        ] {
-            let why = in_repo_path(bad).unwrap_err();
-            assert!(why.contains(says), "{bad:?}: {why}");
-        }
-    }
-}
+mod tests;

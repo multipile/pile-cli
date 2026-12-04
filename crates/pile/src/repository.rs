@@ -29,7 +29,7 @@ use crate::exit::{Code, Refusal};
 /// asked: the one place that names them. Every other part of the command
 /// line asks the layout a home names ([`layout_of`]), and never which one
 /// it is. `init` declares in the first when no layout's switch is given.
-pub const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+pub const LAYOUTS: &[&dyn layout::Layout] = &[&layout_in_tree::InTree, &layout_central::Central];
 
 /// The layout whose words a home, a pile or a row carries: what a command
 /// asks for anything a message says of a layout.

@@ -1,23 +1,26 @@
 //! Where a repository keeps its piles' declarations: the first stage of
-//! every reading, and the only one that asks the storage anything.
+//! every reading, and with the layouts, the only one that asks the storage
+//! anything.
 //!
 //! A layout says where a repository keeps its homes, the folders that hold
 //! its piles' declarations, and which path each home covers. Each layout
 //! is a [`Layout`], and nothing outside it asks which one a home is in: a
 //! home carries its layout's [`Words`], which are all a pile's own checks
-//! say of it, and whoever needs more asks the layout of that name. A git repository has two: in the tree
-//! ([`in_tree`]), a `.pile/` in each folder a pile covers, and centrally
-//! ([`central`]), a folder of `/.pile/piles/` for each pile. What every
-//! layout kept in a git repository shares is [`git_commons`]. A repository
-//! may mix them.
+//! say of it, and whoever needs more asks the layout of that name. No
+//! layout is here: each is a crate of its own that implements the trait,
+//! and what layouts of one kind of repository share is a crate of its own
+//! too. A repository may mix them.
 //!
 //! What is here besides is every layout's at once: [`homes`] finds the
 //! homes of each among the declaration files and puts them together, and
 //! [`survey`] puts together what each says of its homes for doctor, with
-//! what no single layout can see, a path two homes declare. Whoever reads
-//! names its layouts, in the order they are asked. Everything after this
-//! stage reads only the homes and their files, never the storage, and
-//! never a `.pile/` path of its own making.
+//! what no single layout can see, a path two homes declare. It reads the
+//! head revision's declarations once, for every layout, and only when a
+//! layout asks ([`Ground::head`]): what a clone has is what a layout's
+//! history is told against. Whoever reads names its layouts, in the order
+//! they are asked. Everything after this stage reads only the homes and
+//! their files, never the storage, and never a `.pile/` path of its own
+//! making.
 //!
 //! [`read`] asks the storage for a state's declaration files once, and
 //! finds their homes: a command reads a state with it, and hands the homes
@@ -32,18 +35,15 @@
 //! besides the four every config reads are the layouts' ([`keys`]), and so
 //! is a key of one layout found in a config of another (`key-not-in-layout`).
 //!
-//! The modules are shaped as the crates they are to become: this part,
-//! the trait and what puts every layout together; [`git_commons`]; and one
-//! for each layout. A layout uses only what is public here and in
-//! [`git_commons`], and never another layout.
+//! A layout uses only what is public here, and what its kind of repository
+//! shares, and never another layout. The tests here read layouts made up
+//! for them, and how real layouts are read together is tested where they
+//! meet, with the layouts themselves.
 
 use piles::config::{self, Keys};
 use piles::{Home, Homes, Pile, Structure, Words};
 use storage::{Content, State, Storage};
 
-pub mod central;
-pub mod git_commons;
-pub mod in_tree;
 mod survey;
 
 pub use survey::{Ground, Head, Site, Sites, finding, problem_at, survey};

@@ -13,8 +13,8 @@
 //! holds. Nothing here asks which layout keeps a home, or knows which
 //! layouts there are: what differs from layout to layout is in the data.
 //! Where a repository keeps its homes, and which of its files each one
-//! holds, is crates/layout's to say, and nothing here reads a repository
-//! to find them.
+//! holds, is the layouts' to say, each a crate beside crates/layout, and
+//! nothing here reads a repository to find them.
 
 use storage::Content;
 

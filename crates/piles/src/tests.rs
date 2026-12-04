@@ -1,5 +1,6 @@
 //! The pile model, built from homes made by hand, as a layout would find
-//! them. How a repository's homes are found is tested in crates/layout.
+//! them. How a repository's homes are found is tested in crates/layout and
+//! in the crate of each layout.
 
 use storage::{Change, ChangeKind, Content, FileKind};
 

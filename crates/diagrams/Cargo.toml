@@ -31,3 +31,6 @@ serde_json = "1.0.151"
 # repository: a diagram is found among the homes it is handed.
 storage = { path = "../storage" }
 layout = { path = "../layout" }
+# The layouts of a git repository, which the tests read piles in.
+layout-in-tree = { path = "../layout-in-tree" }
+layout-central = { path = "../layout-central" }

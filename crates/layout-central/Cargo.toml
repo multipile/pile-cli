@@ -1,0 +1,26 @@
+[package]
+name = "layout-central"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# The trait it implements, and the ground it surveys its homes on.
+layout = { path = "../layout" }
+# What every layout kept in a git repository shares: what history says of a
+# home, and the files git sees that no layout reads.
+layout-git-commons = { path = "../layout-git-commons" }
+# The declaration files it finds its homes among, and whether a config is a
+# symbolic link. Where a gone path went is asked of the storage here, from
+# git's history of moves, and only for a path that is gone.
+storage = { path = "../storage" }
+# What a home is, what a config says, and the shape of doctor's findings.
+piles = { path = "../piles" }
+
+[dev-dependencies]
+# The tests in tests/ read the central layout beside the in-tree one, as a
+# git repository is read: the folder this layout reserves, a path both
+# declare, and a key of one in a config of the other.
+layout-in-tree = { path = "../layout-in-tree" }

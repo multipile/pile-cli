@@ -7,10 +7,10 @@
 //! other, because reporting a broken pile is what a verdict is for. Every
 //! check here reads only the files a home holds, so it is the same in every
 //! layout. What is wrong with where a home is, and whether a clone would
-//! have it, is crates/layout's to find. The command line puts the two
-//! together: it examines each home with [`examine_pile`], puts the
-//! layout's findings around them, [`gather`]s the rows, and [`Survey::add`]s
-//! what every later stage finds.
+//! have it, is the layouts' to find, and crates/layout's to put together.
+//! The command line puts the two together: it examines each home with
+//! [`examine_pile`], puts the layout's findings around them, [`gather`]s
+//! the rows, and [`Survey::add`]s what every later stage finds.
 //!
 //! Each finding has a severity:
 //!

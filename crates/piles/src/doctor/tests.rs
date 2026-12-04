@@ -1,7 +1,7 @@
 //! The checks of a pile on its own, of homes made by hand, and the rows
 //! gathered into a survey. The survey of a repository, which finds its
 //! homes and adds what only their layout can see, is tested in
-//! crates/layout.
+//! crates/layout and in the crate of each layout.
 
 use storage::FileKind;
 

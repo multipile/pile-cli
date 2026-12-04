@@ -6,7 +6,7 @@ use storage::{State, Storage};
 use super::*;
 
 /// The layouts of a git repository, which the tests read piles in.
-const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+const LAYOUTS: &[&dyn layout::Layout] = &[&layout_in_tree::InTree, &layout_central::Central];
 
 const TOP: &str = "11111111111111111111111111111111";
 const WORDS: &str = "22222222222222222222222222222222";

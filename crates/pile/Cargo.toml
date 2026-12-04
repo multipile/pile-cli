@@ -26,6 +26,10 @@ piles = { path = "../piles" }
 # Where the repository keeps its piles' declarations: every pile a command
 # reads is located by it, and doctor's survey of the homes is its.
 layout = { path = "../layout" }
+# The layouts a repository may keep its piles in, which the command line
+# lists in src/repository.rs and names nowhere else.
+layout-in-tree = { path = "../layout-in-tree" }
+layout-central = { path = "../layout-central" }
 # What the piles' .toml files declare, as rows, and what doctor finds wrong
 # with them.
 graph = { path = "../graph" }

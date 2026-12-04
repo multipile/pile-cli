@@ -23,7 +23,10 @@ toml_edit = { version = "0.25.17", default-features = false, features = ["parse"
 [dev-dependencies]
 # The tests in tests/ read repositories held in memory, and real git
 # repositories, and locate their piles as a command does before it asks for
-# rows. So nothing in src/ asks a storage anything, not even a test.
+# rows. So nothing in src/ asks a storage anything, not even a test. They
+# read piles in the layouts of a git repository.
 layout = { path = "../layout" }
+layout-in-tree = { path = "../layout-in-tree" }
+layout-central = { path = "../layout-central" }
 # A fresh git repository for each test in tests/.
 tempfile = "3.27.0"

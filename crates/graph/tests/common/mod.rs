@@ -4,7 +4,7 @@ use graph::{Relations, relations};
 use storage::{State, Storage};
 
 /// The layouts of a git repository, which the tests read piles in.
-pub const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+pub const LAYOUTS: &[&dyn layout::Layout] = &[&layout_in_tree::InTree, &layout_central::Central];
 
 /// Every row the repository declares at a state, as a command reads them:
 /// its piles located, then the rows of their declarations.

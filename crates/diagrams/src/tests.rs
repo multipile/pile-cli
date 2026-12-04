@@ -186,4 +186,4 @@ mod cases;
 mod held;
 
 /// The layouts of a git repository, which the tests read piles in.
-const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+const LAYOUTS: &[&dyn layout::Layout] = &[&layout_in_tree::InTree, &layout_central::Central];
