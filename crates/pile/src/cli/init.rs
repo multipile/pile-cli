@@ -1,17 +1,18 @@
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
-use piles::config::{self, AUX, KEY_IN_REPO_PATH, KEY_KIND, KIND};
+use piles::config::{self, AUX, KEY_KIND, KIND};
 use piles::{CONFIG_FILE, INTENT_FILE, intent};
 use storage::State;
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
 use crate::exit::{Code, Refusal};
+use crate::repository::LAYOUTS;
 use crate::write::{Created, create};
 
 pub(super) fn command() -> Command {
-    Command::new("init")
+    let mut command = Command::new("init")
         .about("Declare the directory you are in a pile")
         .long_about(
             "Declare the directory you are in a pile: mint an id, and write its\n\
@@ -81,10 +82,12 @@ pub(super) fn command() -> Command {
                 .action(ArgAction::Append)
                 .help("a key of the new config, written key=value: name=lib, kind=auxiliary-gitpile"),
         )
-        .arg(super::switch(
-            "central",
-            "keep its declarations in .pile/piles/<name>/ at the top, not in a .pile/ here",
-        ))
+        ;
+    // Each layout but the one init declares in by default has a switch.
+    for (flag, help) in LAYOUTS.iter().filter_map(|l| l.flag()) {
+        command = command.arg(super::switch(flag, help));
+    }
+    command
 }
 
 /// What the text says committing the new `.pile/` is for.
@@ -117,14 +120,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             ));
         };
         let (key, value) = (key.trim(), value.trim());
-        if key == KEY_IN_REPO_PATH {
-            return Err(Refusal::new(
-                Code::NotSettable,
-                format!(
-                    "{key} is written by pile init --central, as the directory it runs in. cd to \
-                     the directory first"
-                ),
-            ));
+        // A key a layout writes itself, from where init runs.
+        if let Some(why) = LAYOUTS.iter().find_map(|l| l.writes(key)) {
+            return Err(Refusal::new(Code::NotSettable, why));
         }
         if key != KEY_KIND {
             check_key(key)?;
@@ -155,42 +153,20 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         name = value.to_string();
     }
 
-    let central = m.get_flag("central");
-    if central && name.is_empty() {
-        return Err(Refusal::new(
-            Code::NameRequired,
-            "a central pile's name is the name of the folder its declarations are kept in, so \
-             pile init --central needs one: --set name=<name>",
-        )
-        .next(
-            "pile init --central --set name=<name>",
-            "declares this directory centrally, by the name you choose",
-        ));
-    }
+    // The layout whose switch was given, or the first when none was.
+    let layout = (LAYOUTS.iter().copied())
+        .find(|l| l.flag().is_some_and(|(flag, _)| m.get_flag(flag)))
+        .unwrap_or(LAYOUTS[0]);
+    layout.check_new(&name)?;
 
     let r = open()?;
     let reading = r.read(&State::Working)?;
     let s = reading.structure()?;
     let top = r.top()?;
     let path = r.here().to_string();
-    if central {
-        // Its in-repo-path is where it runs, which has to be a path one
-        // can be.
-        let rel = path.trim_start_matches('/');
-        if let Err(why) = config::in_repo_path(rel) {
-            let why = if rel.is_empty() {
-                "the top of the repository has no in-repo-path, so it is declared in the tree: \
-                 pile init without --central"
-                    .to_string()
-            } else {
-                format!(
-                    "{} cannot be declared centrally: {why}",
-                    piles::shown(&path)
-                )
-            };
-            return Err(Refusal::new(Code::Usage, why));
-        }
-    }
+    // Where the new pile is kept, as its layout says, or why it cannot be
+    // declared here.
+    let home = layout.new_home(&name, &path, &layout::reserved(LAYOUTS, layout))?;
     let dir = top.join(path.trim_start_matches('/'));
     let at = piles::shown(&path);
     let already = || {
@@ -211,19 +187,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             format!("could not read random bytes for an id: {e}"),
         )
     })?;
-    // A pile declared here is kept in its own folder, in the tree, or
-    // centrally in a folder named as it is.
-    let home = if central {
-        layout::gitpile::central_home(&name, &path)
-    } else {
-        layout::gitpile::home(&path)
-    };
     let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
-    let rendered = if central {
-        config::render_central(kind, &id, &path)
-    } else {
-        config::render_kind(kind, &id, &name)
-    };
+    let rendered = layout.new_config(kind, &id, &name, &path);
     if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
         return Err(already());
     }
@@ -237,11 +202,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     if !name.is_empty() {
         putln!(out, "name      {}", piles::typed(&name));
     }
-    if central {
+    // A home apart from the directory says where it is.
+    if let Some(apart) = layout.apart() {
         putln!(
             out,
-            "home      {}, central: the directory has no .pile/ of its own",
-            piles::shown(&home.dir)
+            "home      {}, {}: {apart}",
+            piles::shown(&home.dir),
+            home.layout.name
         );
     }
     if let Some(p) = inside {
@@ -293,7 +260,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "path": at,
         "id": id,
         "kind": kind,
-        "layout": home.layout.word(),
+        "layout": home.layout.name,
         "home": piles::shown(&home.dir),
         "inside": inside.map(|p| piles::shown(&p.path)),
         "to_commit": [{"path": git_dir, "why": WHY_COMMIT}],

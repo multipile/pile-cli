@@ -82,7 +82,7 @@ fn repository(files: &[(&str, &str)]) -> Memory {
 
 fn declared(m: &Memory) -> Declared {
     let found = m.declarations(&State::Working).unwrap();
-    let s = layout::locate(&found).unwrap().structure;
+    let s = layout::locate(&found, common::LAYOUTS).unwrap().structure;
     declarations(&s.ordered(), &found)
 }
 
@@ -722,7 +722,7 @@ fn doctor_s_findings_come_with_the_rows_a_read_gives() {
         ("/app/.pile/nodes.toml", &format!("{V}{GIT}")),
     ]);
     let found = m.declarations(&State::Working).unwrap();
-    let structure = layout::locate(&found).unwrap().structure;
+    let structure = layout::locate(&found, common::LAYOUTS).unwrap().structure;
     let piles: Vec<piles::Pile> = structure.ordered().into_iter().cloned().collect();
     let (r, wrong) = findings(&piles, &found);
     assert_eq!(wrong, vec![]);

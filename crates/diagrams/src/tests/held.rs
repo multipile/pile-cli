@@ -103,7 +103,7 @@ struct Built {
 impl Built {
     fn of(m: &Memory) -> Built {
         let found = m.declarations(&State::Working).unwrap();
-        let s = layout::locate(&found).unwrap().structure;
+        let s = layout::locate(&found, super::LAYOUTS).unwrap().structure;
         let rows = graph::relations(&s, &found);
         let db = query::database(&rows, &s);
         Built { rows, db }

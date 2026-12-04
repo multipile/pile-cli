@@ -33,7 +33,7 @@ use std::collections::BTreeMap;
 use storage::{Content, FileKind};
 
 use crate::config::{self, Config};
-use crate::home::{self, Home, Layout};
+use crate::home::{self, Home, Words};
 use crate::{CONFIG_FILE, INTENT_FILE, Pile, Position, intent, shown, typed, under};
 
 /// How much a finding weighs.
@@ -104,8 +104,8 @@ pub struct Row {
     pub path: String,
     /// The home itself, from the top: `/lib/.pile`.
     pub home: String,
-    /// How the repository keeps the home.
-    pub layout: Layout,
+    /// How its layout names the home.
+    pub layout: &'static Words,
     /// The folders inside the home that it does not hold, as its layout
     /// said ([`Home::excludes`]).
     pub excludes: Vec<String>,
@@ -317,8 +317,9 @@ pub fn gather(mut rows: Vec<Row>) -> Survey {
 /// It knows nothing of where the home is kept or of any revision: a row
 /// is not committed here, and a home with no config is not a pile. Which
 /// of its files nothing reads, and whether a clone would have it, are its
-/// layout's to say.
-pub fn examine_pile(home: &Home) -> Row {
+/// layout's to say. Its config is read with the keys the layouts keep
+/// ([`Homes::keys`](crate::Homes::keys)).
+pub fn examine_pile(home: &Home, keys: &config::Keys) -> Row {
     let dir = home.path.as_str();
     let config_file = home.file(CONFIG_FILE);
     let intent_file = home.file(INTENT_FILE);
@@ -352,7 +353,7 @@ pub fn examine_pile(home: &Home) -> Row {
         ));
         return row;
     }
-    let mut cfg = match config::parse(&config.bytes) {
+    let mut cfg = match config::parse(&config.bytes, keys) {
         Ok(cfg) => cfg,
         Err(why) => {
             row.findings.push(finding(
@@ -369,10 +370,10 @@ pub fn examine_pile(home: &Home) -> Row {
     };
     row.is = Is::Pile;
 
-    // A central pile's name is its home's folder, so it always has one. Its
-    // layout says what is wrong with the folder's name and with its path.
-    if home.layout == Layout::Central {
-        cfg.name = home.name.clone();
+    // A pile its layout names, by its home's folder, always has a name. Its
+    // layout says what is wrong with the name, and with its path.
+    if let Some(name) = &home.name {
+        cfg.name = name.clone();
     } else if cfg.name.is_empty() {
         row.findings.push(finding(
             "no-name",
@@ -499,22 +500,13 @@ fn claimed_twice(rows: &mut [Row]) {
                 .collect()
         };
         // The copy is given an id of its own by declaring it again, in the
-        // layout it is in.
-        let again = match row.layout {
-            Layout::InTree => format!(
-                "in the copy, remove its config, {}, and run pile init in {}, so it has an id of \
-                 its own",
-                shown(&file),
-                shown(&row.path)
-            ),
-            Layout::Central => format!(
-                "in the copy, remove its config, {}, and run pile init --central --set name={} \
-                 in {}, so it has an id of its own",
-                shown(&file),
-                cfg.name,
-                shown(&row.path)
-            ),
-        };
+        // layout it is in, as its layout says.
+        let again = format!(
+            "in the copy, remove its config, {}, and run {} in {}, so it has an id of its own",
+            shown(&file),
+            row.layout.declare(&cfg.name),
+            shown(&row.path)
+        );
         let also = others(&ids[&cfg.id]);
         if !also.is_empty() {
             row.findings.push(finding(
@@ -526,10 +518,7 @@ fn claimed_twice(rows: &mut [Row]) {
                     "its id {} is claimed by {} too. Copying a {} copies its config",
                     crate::short(&cfg.id),
                     also.join(", "),
-                    match row.layout {
-                        Layout::InTree => "subtree",
-                        Layout::Central => "pile's home",
-                    }
+                    row.layout.copied
                 ),
                 again,
             ));

@@ -7,34 +7,49 @@
 //! pile through its home, and never from a path of its own making.
 //!
 //! A layout says where homes are, and which path each covers. Here a home
-//! is plain data: which layout keeps it, its folder, the path it covers,
-//! the name its layout gives it, the folders inside it that it does not
-//! hold, and the files it holds. Where a repository keeps its homes, and
-//! which of its files each one holds, is crates/layout's to say, and
-//! nothing here reads a repository to find them, or knows where a layout
-//! keeps a home.
+//! is plain data: the words its layout names it by, its folder, the path
+//! it covers and the path its config declares, the name its layout gives
+//! it, the folders inside it that it does not hold, and the files it
+//! holds. Nothing here asks which layout keeps a home, or knows which
+//! layouts there are: what differs from layout to layout is in the data.
+//! Where a repository keeps its homes, and which of its files each one
+//! holds, is crates/layout's to say, and nothing here reads a repository
+//! to find them.
 
 use storage::Content;
 
 use crate::{DIAGRAM, DIAGRAMS_DIR, join, under};
 
-/// How a repository keeps a pile's declarations.
+/// What a pile's own checks say of the layout that keeps it: plain words
+/// its layout supplies, so that nothing here asks which layout keeps a
+/// home. Every home, and every pile and row read from one, carries its
+/// layout's. Whatever else a message says of a layout, its layout says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Layout {
-    /// In a `.pile/` folder in the folder the pile covers.
-    InTree,
-    /// In a folder of its own, named as the pile is, apart from the folder
-    /// it covers, whose config says which path it covers.
-    Central,
+pub struct Words {
+    /// The layout's name, as a report names it and as the command line
+    /// finds the layout by.
+    pub name: &'static str,
+    /// What copying copies a config with, in "copying a … copies its
+    /// config": `subtree`, `pile's home`.
+    pub copied: &'static str,
+    /// The command that declares a pile of the layout again, run in the
+    /// directory it covers, with `{name}` for its name.
+    pub declare: &'static str,
 }
 
-impl Layout {
-    /// The word a report names the layout by: `in-tree` or `central`.
-    pub fn word(self) -> &'static str {
-        match self {
-            Layout::InTree => "in-tree",
-            Layout::Central => "central",
-        }
+/// The words of a layout made up for the tests, whose homes are a
+/// `.pile/` in the directory each covers. Nothing here knows a real one.
+#[cfg(test)]
+pub(crate) static TESTED: Words = Words {
+    name: "tested",
+    copied: "subtree",
+    declare: "pile init",
+};
+
+impl Words {
+    /// The command that declares the pile named name again in this layout.
+    pub fn declare(&self, name: &str) -> String {
+        self.declare.replace("{name}", name)
     }
 }
 
@@ -42,20 +57,31 @@ impl Layout {
 /// the files in it. A home with no config declares no pile.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Home {
-    pub layout: Layout,
+    /// How its layout names it.
+    pub layout: &'static Words,
     /// The folder, from the top: `/lib/.pile`.
     pub dir: String,
-    /// The subtree it covers, from the top: `/lib`. A central home whose
-    /// config says no path that can be read covers its own folder, and
-    /// nothing else: it declares no pile any command reads.
+    /// The subtree it covers, from the top: `/lib`. A home its layout
+    /// cannot place covers its own folder, and nothing else: it declares
+    /// no pile any command reads.
     pub path: String,
-    /// The name its layout gives the pile, where the layout keeps it outside
-    /// the config: a central home's folder, `billing` for
-    /// `/.pile/piles/billing`. Empty in the tree, where the config says it.
-    pub name: String,
+    /// The path its config declares, as its layout reads it, when it has a
+    /// config that says one the layout can take: the path doctor finds two
+    /// homes declaring. None for a home with no config.
+    pub claims: Option<String>,
+    /// The name its layout gives the pile, where the layout keeps it
+    /// outside the config, such as in the name of the home's folder. None
+    /// where the config says it.
+    pub name: Option<String>,
+    /// Why its layout cannot take the pile its config declares, when the
+    /// config reads: a name or a path the layout says is none. Every
+    /// reader but doctor refuses it as a config that cannot be read, and
+    /// doctor hears why from the layout.
+    pub refused: Option<crate::config::Refused>,
     /// The folders inside it, from the top, that it does not hold, because
     /// its layout keeps other homes there: the root's `/.pile` does not
-    /// hold `/.pile/piles`. Empty for most homes.
+    /// hold the folder another layout keeps its homes in. Empty for most
+    /// homes.
     pub excludes: Vec<String>,
     /// Every file in it, each named from the top, in the order found.
     pub files: Vec<Content>,
@@ -126,9 +152,11 @@ pub struct Homes {
     /// is a folder of the repository, and a `.pile/` is not one.
     pub nested: Vec<Content>,
     /// Each declaration file no home holds, from the top: a file directly
-    /// in the folder a layout keeps its homes in, such as
-    /// `/.pile/piles/README`. Nothing reads it.
+    /// in the folder a layout keeps its homes in. Nothing reads it.
     pub unhomed: Vec<String>,
+    /// The keys the layouts keep in a config besides the four every
+    /// config reads, which every config of these homes is read with.
+    pub keys: crate::config::Keys,
 }
 
 impl Homes {

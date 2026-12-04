@@ -1,11 +1,25 @@
 //! The homes of a repository, and the piles they declare, read from
 //! repositories held in memory.
 
-use piles::{CONFIG_FILE, Home, INTENT_FILE, Layout, PILE_DIR, Pile, ROOT, config, join};
+use piles::{CONFIG_FILE, Home, Homes, INTENT_FILE, PILE_DIR, Pile, ROOT, config, join};
 use storage::memory::Memory;
 use storage::{Content, FileKind, State};
 
 use super::*;
+
+/// The layouts of a git repository, in the order the command line asks
+/// them.
+pub(crate) const LAYOUTS: &[&dyn Layout] = &[&in_tree::InTree, &central::Central];
+
+/// The in-tree homes of these files, read beside the central layout.
+fn in_tree(found: &[Content]) -> Homes {
+    in_tree::InTree.find(found, central::Central.reserves(), &keys(LAYOUTS))
+}
+
+/// The in-tree home of the folder at path, read beside the central layout.
+fn in_tree_home(path: &str) -> Home {
+    in_tree::home(path, central::Central.reserves())
+}
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -34,9 +48,9 @@ fn repository() -> Memory {
 /// The homes and piles at a state, read as a command reads them: the
 /// declaration files once, then the piles from their homes.
 fn located(m: &Memory, at: &State) -> Result<Located, piles::Error> {
-    let found = read(m, at).unwrap();
+    let found = read(m, at, LAYOUTS).unwrap();
     let structure = piles::structure(&found.homes)?;
-    assert_eq!(locate(&found.files)?.structure, structure);
+    assert_eq!(locate(&found.files, LAYOUTS)?.structure, structure);
     Ok(Located {
         homes: found.homes,
         structure,
@@ -125,7 +139,7 @@ fn names_in(h: &Home) -> Vec<&str> {
 
 #[test]
 fn each_pile_directory_is_a_home_that_covers_the_directory_it_is_in() {
-    let homes = gitpile::in_tree(&found(&[
+    let homes = in_tree(&found(&[
         "/lib/sub/.pile/config",
         "/.pile/config",
         "/lib/.pile/config",
@@ -145,7 +159,7 @@ fn each_pile_directory_is_a_home_that_covers_the_directory_it_is_in() {
         ]
     );
     let lib = &homes.homes[1];
-    assert_eq!(lib.layout, Layout::InTree);
+    assert_eq!(*lib.layout, in_tree::WORDS);
     assert_eq!(names_in(lib), ["config", "intent.md"]);
     assert_eq!(lib.file(INTENT_FILE), "/lib/.pile/intent.md");
     assert!(lib.get(INTENT_FILE).is_some() && lib.get("links.toml").is_none());
@@ -164,7 +178,7 @@ fn each_pile_directory_is_a_home_that_covers_the_directory_it_is_in() {
         ]
     );
 
-    let s = locate(&found(&["/.pile/config", "/lib/.pile/config"]))
+    let s = locate(&found(&["/.pile/config", "/lib/.pile/config"]), LAYOUTS)
         .unwrap()
         .structure;
     assert_eq!(s.find("/").unwrap().home, "/.pile");
@@ -174,13 +188,13 @@ fn each_pile_directory_is_a_home_that_covers_the_directory_it_is_in() {
 #[test]
 fn a_config_inside_a_pile_directory_is_in_the_outer_home_and_declares_nothing() {
     let files = found(&["/a/.pile/config", "/a/.pile/b/.pile/config"]);
-    let homes = gitpile::in_tree(&files);
+    let homes = in_tree(&files);
     assert_eq!(homes.homes.len(), 1);
     assert_eq!(names_in(&homes.homes[0]), ["config", "b/.pile/config"]);
     let nested: Vec<&str> = homes.nested.iter().map(|c| c.path.as_str()).collect();
     assert_eq!(nested, ["/a/.pile/b/.pile/config"]);
 
-    let s = locate(&files).unwrap().structure;
+    let s = locate(&files, LAYOUTS).unwrap().structure;
     assert_eq!(paths(&s.ordered()), ["/a"]);
     assert_eq!(s.unread, ["/a/.pile/b/.pile/config"]);
     let pile = |f: &str| s.home_of(f).map(|p| p.path.as_str());
@@ -196,7 +210,7 @@ fn a_toml_file_anywhere_in_a_home_is_its_piles_and_read() {
         "/a/.pile/sub/links.toml",
         "/b/.pile/links.toml",
     ]);
-    let s = locate(&files).unwrap().structure;
+    let s = locate(&files, LAYOUTS).unwrap().structure;
     let pile = |f: &str| s.home_of(f).map(|p| p.path.as_str());
     assert_eq!(pile("/a/.pile/sub/links.toml"), Some("/a"));
     assert_eq!(pile("/.pile/x/.pile/types.toml"), Some("/"));
@@ -209,11 +223,11 @@ fn a_toml_file_anywhere_in_a_home_is_its_piles_and_read() {
 #[test]
 fn an_intent_with_no_config_is_a_home_that_declares_no_pile() {
     let files = found(&["/x/.pile/intent.md"]);
-    let homes = gitpile::in_tree(&files);
+    let homes = in_tree(&files);
     assert_eq!(homes.homes.len(), 1);
     assert_eq!(homes.homes[0].path, "/x");
     assert!(homes.homes[0].get(CONFIG_FILE).is_none());
-    let s = locate(&files).unwrap().structure;
+    let s = locate(&files, LAYOUTS).unwrap().structure;
     assert!(s.is_empty() && s.home_of("/x/.pile/intent.md").is_none());
     assert_eq!(s.unread, ["/x/.pile/intent.md"]);
 }
@@ -228,7 +242,7 @@ fn a_file_nothing_reads_is_unread_in_the_home_that_holds_it() {
         "/lib/.pile/notes/today.md",
         "/lib/.pile/diagrams/flow.diagram",
     ]);
-    let s = locate(&files).unwrap().structure;
+    let s = locate(&files, LAYOUTS).unwrap().structure;
     let lib = s.find("/lib").unwrap();
     assert_eq!(lib.intent.as_deref(), Some("Why.\n"));
     // A diagram is read by crates/diagrams, not here.
@@ -244,7 +258,7 @@ fn a_file_nothing_reads_is_unread_in_the_home_that_holds_it() {
 
 #[test]
 fn a_diagram_is_a_file_directly_in_its_homes_diagrams_folder() {
-    let homes = gitpile::in_tree(&found(&[
+    let homes = in_tree(&found(&[
         "/lib/.pile/config",
         "/lib/.pile/diagrams/flow.diagram",
         "/lib/.pile/diagrams/old/flow.diagram",
@@ -274,12 +288,12 @@ fn a_diagram_is_a_file_directly_in_its_homes_diagrams_folder() {
 
 #[test]
 fn a_folder_named_like_a_home_is_not_in_it() {
-    let lib = gitpile::home("/lib");
+    let lib = in_tree_home("/lib");
     assert!(lib.holds("/lib/.pile/x"));
     assert!(!lib.holds("/lib/.pile-old/x"));
     assert!(!lib.holds("/lib/.pile"));
     assert!(!lib.holds("/lib/.pile/"));
-    let top = gitpile::home(ROOT);
+    let top = in_tree_home(ROOT);
     assert_eq!(top.dir, "/.pile");
     assert!(top.holds("/.pile/config") && !top.holds("/.piles/config"));
 }
@@ -291,7 +305,11 @@ fn of_two_configs_that_cannot_be_read_the_first_found_is_named() {
         kind: FileKind::File,
         bytes: b"kind = gitpile\n".to_vec(),
     };
-    let err = locate(&[broken("/z/.pile/config"), broken("/a/.pile/config")]).unwrap_err();
+    let err = locate(
+        &[broken("/z/.pile/config"), broken("/a/.pile/config")],
+        LAYOUTS,
+    )
+    .unwrap_err();
     assert!(err.to_string().starts_with(":/z/.pile/config"), "{err}");
 }
 
@@ -299,7 +317,7 @@ fn of_two_configs_that_cannot_be_read_the_first_found_is_named() {
 fn central(m: &mut Memory, name: &str, id: &str, path: &str) {
     m.write(
         &format!("/.pile/piles/{name}/config"),
-        config::render_central(config::KIND, id, path),
+        central::render(config::KIND, id, path),
     );
 }
 
@@ -321,17 +339,17 @@ fn a_central_home_is_named_by_its_folder_and_covers_its_in_repo_path() {
         .homes
         .homes
         .iter()
-        .find(|h| h.layout == Layout::Central)
+        .find(|h| *h.layout == central::WORDS)
         .unwrap();
     assert_eq!(
-        (home.dir.as_str(), home.path.as_str(), home.name.as_str()),
-        ("/.pile/piles/billing", "/services/billing", "billing")
+        (home.dir.as_str(), home.path.as_str(), home.name.as_deref()),
+        ("/.pile/piles/billing", "/services/billing", Some("billing"))
     );
     assert_eq!(home.files.len(), 4);
     let s = found.structure;
     let billing = s.find("/services/billing").unwrap();
     assert_eq!(billing.name, "billing");
-    assert_eq!(billing.layout, Layout::Central);
+    assert_eq!(*billing.layout, central::WORDS);
     assert_eq!(billing.intent.as_deref(), Some("Billing.\n"));
     // Its files are its own, and none of them the root's: the root's
     // .pile/ holds nothing under .pile/piles/.
@@ -357,7 +375,7 @@ fn a_central_home_is_named_by_its_folder_and_covers_its_in_repo_path() {
 fn a_root_pile_directory_that_holds_only_central_homes_is_no_home() {
     let mut m = Memory::new();
     central(&mut m, "billing", A, "/billing");
-    let homes = crate::homes(&m.declarations(&State::Working).unwrap());
+    let homes = crate::homes(&m.declarations(&State::Working).unwrap(), LAYOUTS);
     let dirs: Vec<&str> = homes.homes.iter().map(|h| h.dir.as_str()).collect();
     assert_eq!(dirs, ["/.pile/piles/billing"]);
 }

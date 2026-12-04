@@ -7,6 +7,7 @@ use storage::State;
 
 use super::{Declared, Out, Result, name_of, no_args, no_positional, open, plural, say, switch};
 use crate::exit::{Code, Refusal};
+use crate::repository::{LAYOUTS, layout_of};
 
 /// How much of a headline the text prints, without --full.
 const HEADLINE: usize = 64;
@@ -145,7 +146,10 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let full = m.get_flag("full");
     let r = open()?;
     let reading = r.read(&State::Working)?;
-    let mut s = assemble(layout::survey(r.storage(), reading.homes())?);
+    let mut s = assemble(
+        layout::survey(r.storage(), reading.homes(), LAYOUTS)?,
+        &reading.homes().keys,
+    );
     // The .toml files of every pile whose config reads: a pile whose config
     // is refused has its own finding already.
     let piles: Vec<Pile> = s.rows.iter().filter_map(Row::pile).collect();
@@ -204,12 +208,12 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
 /// joins the pile whose path holds it. A declaration file no home holds
 /// is in no pile. What every later stage finds is
 /// added after, each to the row of the home that holds its file.
-fn assemble(sites: layout::Sites) -> Survey {
+fn assemble(sites: layout::Sites, keys: &piles::config::Keys) -> Survey {
     let rows = sites
         .homes
         .iter()
         .map(|site| {
-            let mut row = doctor::examine_pile(&site.home);
+            let mut row = doctor::examine_pile(&site.home, keys);
             let mut findings = site.findings.clone();
             findings.append(&mut row.findings);
             row.findings = findings;
@@ -260,12 +264,13 @@ fn report(out: &mut Out, s: &Survey, full: bool) {
         if let Some(parent) = &row.parent {
             say(out, "parent", &heading_of(parent));
         }
-        // An in-tree home is the .pile/ of the path the block is headed by.
-        if row.layout == piles::Layout::Central {
+        // A home in the directory the block is headed by goes without
+        // saying, and one apart from it is said.
+        if layout_of(row.layout).apart().is_some() {
             say(
                 out,
                 "home",
-                &format!("{}, {}", shown(&row.home), row.layout.word()),
+                &format!("{}, {}", shown(&row.home), row.layout.name),
             );
         }
         if row.is == Is::Pile {
@@ -447,19 +452,18 @@ fn total(s: &Survey) -> String {
     let mut out = plural(s.piles(), "pile");
     let none = s.declaring_none();
     if none > 0 {
-        // Named as its layout keeps it: a .pile/ directory in the tree, and
-        // a home of .pile/piles/ centrally.
-        let central = s
+        // Named as their layout names them, when they are all of one, and
+        // as homes when they are of more than one.
+        let layouts: Vec<&piles::Words> = s
             .rows
             .iter()
             .filter(|r| !matches!(r.is, Is::Pile | Is::Refused))
-            .filter(|r| r.layout == piles::Layout::Central)
-            .count();
-        let what = match (central, none == 1) {
-            (0, true) => ".pile/ directory",
-            (0, false) => ".pile/ directories",
-            (c, true) if c == none => "central home",
-            (c, false) if c == none => "central homes",
+            .map(|r| r.layout)
+            .collect();
+        let what = match layouts.split_first() {
+            Some((first, rest)) if rest.iter().all(|l| l == first) => {
+                layout_of(first).homes()[usize::from(none != 1)]
+            }
             _ => "homes",
         };
         out += &format!(", {none} {what} declaring none");
@@ -517,7 +521,7 @@ fn row(s: &Survey, r: &Row) -> Value {
     out.insert("id".into(), json!(cfg.map(|c| c.id.clone())));
     out.insert("kind".into(), json!(cfg.map(|c| c.kind.clone())));
     out.insert("version".into(), json!(cfg.map(|c| c.version)));
-    out.insert("layout".into(), json!(r.layout.word()));
+    out.insert("layout".into(), json!(r.layout.name));
     out.insert("home".into(), json!(shown(&r.home)));
     out.insert("is".into(), json!(r.is.word()));
     let parent = r.parent.as_ref().map(|p| {

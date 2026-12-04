@@ -32,7 +32,7 @@ pub mod intent;
 pub mod measure;
 
 pub use config::Config;
-pub use home::{Home, Homes, Layout};
+pub use home::{Home, Homes, Words};
 
 /// The path of the pile at the top of a repository.
 pub const ROOT: &str = "/";
@@ -110,8 +110,8 @@ pub struct Pile {
     pub path: String,
     /// The folder that holds its declarations, from the top: `/lib/.pile`.
     pub home: String,
-    /// How the repository keeps its home.
-    pub layout: Layout,
+    /// How its layout names its home.
+    pub layout: &'static Words,
     /// The folders inside its home that the home does not hold, as its
     /// layout said ([`Home::excludes`]).
     pub excludes: Vec<String>,
@@ -358,10 +358,10 @@ impl Structure {
     }
 
     /// What a pile's history is read from: its own files and its
-    /// declarations. A central pile's home is outside its directory, so it
-    /// is added, and each central home under a pile's directory is another
-    /// pile's, so it is taken away: a change to `/.pile/piles/billing/`
-    /// is billing's, and not the root's.
+    /// declarations. A home outside its pile's directory is added, and each
+    /// such home under a pile's directory is another pile's, so it is taken
+    /// away: a change to the home of a pile kept apart from it is that
+    /// pile's, and not the pile's whose directory holds the home.
     pub fn history_of(&self, pile: &Pile) -> Subtree {
         let mut s = self.own(&pile.path);
         if !under(&pile.path, &pile.home) {
@@ -490,24 +490,21 @@ pub fn structure(homes: &Homes) -> Result<Structure, Error> {
                 },
             });
         }
-        let mut config = config::parse(&c.bytes).map_err(|why| Error::Config {
+        let mut config = config::parse(&c.bytes, &homes.keys).map_err(|why| Error::Config {
             file: file.clone(),
             why,
         })?;
-        if home.layout == Layout::Central {
-            // Its name is its folder's, and its path what its config says:
-            // a pile with neither read would be a pile of no path.
-            config::check_name(&home.name).map_err(|why| Error::Config {
-                file: file.clone(),
-                why: config::Refused {
-                    line: None,
-                    why: format!("its home's folder is not a name: {why}"),
-                },
-            })?;
-            config
-                .central_path()
-                .map_err(|why| Error::Config { file, why })?;
-            config.name = home.name.clone();
+        // A name its layout keeps outside the config is the pile's, and
+        // what the layout cannot take refuses it as an unread config would:
+        // read anyway, it would be a pile of no name or no path.
+        if let Some(why) = &home.refused {
+            return Err(Error::Config {
+                file,
+                why: why.clone(),
+            });
+        }
+        if let Some(name) = &home.name {
+            config.name = name.clone();
         }
         piles.push(Pile {
             path: home.path.clone(),

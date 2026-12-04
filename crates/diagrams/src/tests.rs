@@ -33,16 +33,19 @@ fn a_diagram_is_a_file_directly_in_a_homes_diagrams_directory() {
     };
     // Only /.pile/ declares a pile: a home with no config keeps its
     // diagrams too.
-    let all = found(&layout::homes(&[
-        file("/a/.pile/diagrams/flow.diagram"),
-        file("/.pile/config"),
-        file("/.pile/diagrams/crates.diagram"),
-        file("/a/.pile/diagrams/notes.md"),
-        file("/a/.pile/diagrams/old/flow.diagram"),
-        file("/a/.pile/flow.diagram"),
-        file("/a/.pile/b/.pile/diagrams/inner.diagram"),
-        file("/a/diagrams/loose.diagram"),
-    ]));
+    let all = found(&layout::homes(
+        &[
+            file("/a/.pile/diagrams/flow.diagram"),
+            file("/.pile/config"),
+            file("/.pile/diagrams/crates.diagram"),
+            file("/a/.pile/diagrams/notes.md"),
+            file("/a/.pile/diagrams/old/flow.diagram"),
+            file("/a/.pile/flow.diagram"),
+            file("/a/.pile/b/.pile/diagrams/inner.diagram"),
+            file("/a/diagrams/loose.diagram"),
+        ],
+        LAYOUTS,
+    ));
     let names: Vec<(&str, &str, &str)> = all
         .iter()
         .map(|d| (d.home.as_str(), d.covers.as_str(), d.name.as_str()))
@@ -181,3 +184,6 @@ fn a_change_is_drawn_as_a_diff_and_touched_piles_as_marks() {
 
 mod cases;
 mod held;
+
+/// The layouts of a git repository, which the tests read piles in.
+const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];

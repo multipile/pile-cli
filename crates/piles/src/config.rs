@@ -3,20 +3,20 @@
 //! The file is one `key = value` to a line. Whitespace around each is
 //! trimmed, blank lines and lines starting with `#` are skipped, and nothing
 //! nests. A `#` after a value is part of the value.
-//! There are five keys, each given at most once, and no other:
+//! Each key is given at most once. Four keys are every config's:
 //!
 //! - `kind` says the file is a pile's: `gitpile`, or `auxiliary-gitpile` for
 //!   an aux pile.
 //! - `version` is the format, a number no newer than [`VERSION`].
 //! - `id` is 32 lowercase hex characters, minted once ([`new_id`]).
-//! - `name` is the word the pile is typed and shown by. It is optional, and
-//!   a key of an in-tree config only.
-//! - `in-repo-path` is the path a central pile covers, from the top of the
-//!   repository ([`in_repo_path`]). It is a key of a central config only.
+//! - `name` is the word the pile is typed and shown by. It is optional.
 //!
-//! Which keys a config may hold depends on its layout, and reading one here
-//! does not know its layout: each key reads in either, and crates/layout
-//! reports a key its layout does not allow.
+//! Any other key is one a layout keeps, and the layouts say which there are
+//! ([`Keys`]): a config reads them as they are written, and holds no key
+//! that no layout keeps. Which keys a config of one layout may hold is its
+//! layout's to say, and reading one here does not know its layout: each
+//! key reads in any, and crates/layout reports a key its layout does not
+//! keep.
 //!
 //! The config holds only what finds a pile and tells it apart. Its `kind`
 //! and `version` say how it is read, and are not properties of the pile.
@@ -53,7 +53,20 @@ pub const KEY_KIND: &str = "kind";
 pub const KEY_VERSION: &str = "version";
 pub const KEY_ID: &str = "id";
 pub const KEY_NAME: &str = "name";
-pub const KEY_IN_REPO_PATH: &str = "in-repo-path";
+/// The keys every config reads, whatever its layout.
+pub const CORE: &[&str] = &[KEY_KIND, KEY_VERSION, KEY_ID, KEY_NAME];
+
+/// The keys a config may hold besides the four every config reads, which
+/// the layouts keep, and what the refusal of any other key says of them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Keys {
+    /// Each key a layout keeps that is not one of the four.
+    pub more: Vec<&'static str>,
+    /// What the refusal of a key no config holds says after it names the
+    /// four, as the layouts word it: `, or <key> in place of name for …`.
+    /// Empty when no layout keeps another key.
+    pub said: String,
+}
 
 /// What a config says.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -61,40 +74,23 @@ pub struct Config {
     pub kind: String,
     pub version: i64,
     pub id: String,
-    /// Empty for a pile with no name. A central pile's name is its home's
-    /// folder: crates/piles puts it here when it reads the pile.
+    /// Empty for a pile with no name. A layout may keep a pile's name
+    /// outside its config ([`Home::name`](crate::Home::name)): crates/piles
+    /// puts it here when it reads the pile.
     pub name: String,
-    /// What the `in-repo-path` line says, as written. None when there is
-    /// no such line.
-    pub in_repo_path: Option<String>,
+    /// What each line of a key a layout keeps says, as written, by key
+    /// ([`Keys::more`]). A key the file has no line for is not here.
+    pub more: BTreeMap<&'static str, String>,
     /// Where each key's value is written, by key: its line, and the column
     /// the value starts at. A key the file has no line for is not here.
     pub at: BTreeMap<&'static str, Position>,
 }
 
 impl Config {
-    /// The path a central pile's config says it covers, from the top:
-    /// `/services/billing`. Refused, naming the line where there is one,
-    /// when it names no `in-repo-path`, or one that is not a path
-    /// ([`in_repo_path`]).
-    pub fn central_path(&self) -> Result<String, Refused> {
-        let Some(value) = &self.in_repo_path else {
-            return Err(Refused {
-                line: None,
-                why: format!(
-                    "it names no {KEY_IN_REPO_PATH}, so nothing says which path the central pile \
-                     covers"
-                ),
-            });
-        };
-        let line = self.at.get(KEY_IN_REPO_PATH).map(|p| p.line);
-        in_repo_path(value).map_err(|why| Refused {
-            line,
-            why: match line {
-                Some(n) => format!("line {n}: {why}"),
-                None => why,
-            },
-        })
+    /// What the line of a key a layout keeps says, as written, when the
+    /// file has one.
+    pub fn value(&self, key: &str) -> Option<&str> {
+        self.more.get(key).map(String::as_str)
     }
 }
 
@@ -114,8 +110,9 @@ impl fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
-/// Reads a config. The refusal says which line is wrong, and how.
-pub fn parse(content: &[u8]) -> Result<Config, Refused> {
+/// Reads a config, with the keys the layouts keep besides the four. The
+/// refusal says which line is wrong, and how.
+pub fn parse(content: &[u8], keys: &Keys) -> Result<Config, Refused> {
     let mut cfg = Config::default();
     let mut seen: BTreeMap<String, usize> = BTreeMap::new();
 
@@ -172,18 +169,19 @@ pub fn parse(content: &[u8]) -> Result<Config, Refused> {
                 cfg.name = value.to_string();
                 cfg.at.insert(KEY_NAME, at);
             }
-            // Read as it is written: whether it is a path is the layout's
-            // to say, so a config that says a wrong one still reads.
-            KEY_IN_REPO_PATH => {
-                cfg.in_repo_path = Some(value.to_string());
-                cfg.at.insert(KEY_IN_REPO_PATH, at);
-            }
+            // A key a layout keeps reads as it is written: what it may say
+            // is the layout's to say, so a config that says a wrong one
+            // still reads.
             _ => {
-                return Err(refuse(format!(
-                    "line {line} names {key:?}, and a config holds only {KEY_KIND}, \
-                     {KEY_VERSION}, {KEY_ID} and {KEY_NAME}, or {KEY_IN_REPO_PATH} in place of \
-                     {KEY_NAME} for a pile declared centrally (pile guide gitpile-layouts)"
-                )));
+                let Some(more) = keys.more.iter().find(|k| **k == key) else {
+                    return Err(refuse(format!(
+                        "line {line} names {key:?}, and a config holds only {KEY_KIND}, \
+                         {KEY_VERSION}, {KEY_ID} and {KEY_NAME}{}",
+                        keys.said
+                    )));
+                };
+                cfg.more.insert(more, value.to_string());
+                cfg.at.insert(more, at);
             }
         }
     }
@@ -254,36 +252,6 @@ pub fn check_name(name: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The path an `in-repo-path` says, as it is held: `services/billing` is
-/// `/services/billing`. It is refused, saying why, when it is empty, begins
-/// with `/` or `:/`, climbs with `..`, has an empty or `.` segment, or
-/// points into a `.pile/`: a path from the top of the repository, only
-/// inside it, and never at a pile's declarations. One `/` at its end is
-/// let be.
-pub fn in_repo_path(value: &str) -> Result<String, String> {
-    let example = "a path from the top of the repository, such as services/billing";
-    if value.is_empty() {
-        return Err(format!("the in-repo-path is empty, and it is {example}"));
-    }
-    if value.starts_with('/') || value.starts_with(':') {
-        return Err(format!(
-            "the in-repo-path {value:?} begins with {}, which it is written without: {example}",
-            if value.starts_with(':') { ":/" } else { "/" }
-        ));
-    }
-    let path = value.strip_suffix('/').unwrap_or(value);
-    for segment in path.split('/') {
-        let why = match segment {
-            ".." => "climbs with .., and it names a path inside the repository",
-            "" | "." => "has an empty or . segment, and it is written plainly",
-            ".pile" => "points into a .pile/, which holds declarations and is never a pile",
-            _ => continue,
-        };
-        return Err(format!("the in-repo-path {value:?} {why}: {example}"));
-    }
-    Ok(format!("/{path}"))
-}
-
 /// Refuses a string that is not an id.
 pub fn check_id(id: &str) -> Result<(), String> {
     if id.len() != ID_LEN {
@@ -327,19 +295,6 @@ pub fn render_kind(kind: &str, id: &str, name: &str) -> String {
     if !name.is_empty() {
         b.push_str(&format!("{KEY_NAME} = {name}\n"));
     }
-    b
-}
-
-/// A new central pile's config, written whole: two comment lines, then
-/// `kind`, `version`, `id` and `in-repo-path`, and no `name`, which is its
-/// home's folder. `path` is the path it covers, from the top:
-/// `/services/billing` is written `services/billing`.
-pub fn render_central(kind: &str, id: &str, path: &str) -> String {
-    let mut b = render_kind(kind, id, "");
-    b.push_str(&format!(
-        "{KEY_IN_REPO_PATH} = {}\n",
-        path.trim_start_matches('/')
-    ));
     b
 }
 
@@ -404,7 +359,7 @@ mod tests {
     const ID: &str = "9f8e7d6c5b4a39281706f5e4d3c2b1a0";
 
     fn config(body: &str) -> Result<Config, Refused> {
-        parse(body.as_bytes())
+        parse(body.as_bytes(), &Keys::default())
     }
 
     #[test]
@@ -508,41 +463,26 @@ mod tests {
     }
 
     #[test]
-    fn a_central_config_reads_with_its_path_and_no_name() {
-        let c = parse(render_central(KIND, ID, "/services/billing").as_bytes()).unwrap();
-        assert_eq!(c.name, "");
-        assert_eq!(c.in_repo_path.as_deref(), Some("services/billing"));
-        assert_eq!(c.at.get(KEY_IN_REPO_PATH).map(|p| p.line), Some(6));
-        assert!(!render_central(KIND, ID, "/a").contains("name ="));
-        // Any value reads: whether it is a path is the layout's to say.
-        let odd = config(&format!(
-            "kind = gitpile\nversion = 1\nid = {ID}\nin-repo-path = /x\n"
-        ));
-        assert_eq!(odd.unwrap().in_repo_path.as_deref(), Some("/x"));
-    }
-
-    #[test]
-    fn an_in_repo_path_is_a_plain_path_inside_the_repository() {
+    fn a_key_a_layout_keeps_reads_as_written_and_any_other_is_refused() {
+        let keys = Keys {
+            more: vec!["home-of"],
+            said: ", or home-of in a test".to_string(),
+        };
+        let body = format!("kind = gitpile\nversion = 1\nid = {ID}\nhome-of = /x\n");
+        let c = parse(body.as_bytes(), &keys).unwrap();
+        assert_eq!(c.value("home-of"), Some("/x"));
+        assert_eq!(c.at.get("home-of").map(|p| p.line), Some(4));
+        let err = config(&body).unwrap_err();
         assert_eq!(
-            in_repo_path("services/billing"),
-            Ok("/services/billing".into())
+            err.why,
+            "line 4 names \"home-of\", and a config holds only kind, version, id and name"
         );
-        assert_eq!(in_repo_path("a/"), Ok("/a".into()));
-        assert_eq!(in_repo_path("a.pile/b"), Ok("/a.pile/b".into()));
-        for (bad, says) in [
-            ("", "is empty"),
-            ("/a", "begins with /"),
-            (":/a", "begins with :/"),
-            ("a/../b", "climbs with .."),
-            ("..", "climbs with .."),
-            ("a//b", "empty or . segment"),
-            ("./a", "empty or . segment"),
-            ("a/.pile", "points into a .pile/"),
-            (".pile/piles/x", "points into a .pile/"),
-        ] {
-            let why = in_repo_path(bad).unwrap_err();
-            assert!(why.contains(says), "{bad:?}: {why}");
-        }
+        let body = format!("kind = gitpile\nversion = 1\nid = {ID}\nother = 1\n");
+        let err = parse(body.as_bytes(), &keys).unwrap_err();
+        assert!(
+            err.why.ends_with("id and name, or home-of in a test"),
+            "{err}"
+        );
     }
 
     #[test]
@@ -557,7 +497,7 @@ mod tests {
 
     #[test]
     fn an_aux_pile_s_config_reads_as_any_other() {
-        let c = parse(render_kind(AUX, ID, "words").as_bytes()).unwrap();
+        let c = config(&render_kind(AUX, ID, "words")).unwrap();
         assert_eq!(c.kind, AUX);
     }
 
@@ -570,7 +510,7 @@ mod tests {
 
     #[test]
     fn a_rendered_config_reads_back() {
-        let c = parse(render(ID, "lib").as_bytes()).unwrap();
+        let c = config(&render(ID, "lib")).unwrap();
         assert_eq!(
             (c.id.as_str(), c.name.as_str(), c.kind.as_str()),
             (ID, "lib", KIND)

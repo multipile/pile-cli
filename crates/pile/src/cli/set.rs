@@ -4,12 +4,13 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use clap_complete::engine::{ArgValueCompleter, CompletionCandidate};
 use serde_json::json;
 
-use piles::config::{self, KEY_ID, KEY_IN_REPO_PATH, KEY_KIND, KEY_NAME, KEY_VERSION};
-use piles::{Layout, Pile, Structure};
+use piles::config::{self, KEY_ID, KEY_KIND, KEY_NAME, KEY_VERSION};
+use piles::{Pile, Structure};
 use storage::{State, Subtree};
 
 use super::{Out, Result, name_of, open, say, switch, target};
 use crate::exit::{Code, Refusal};
+use crate::repository::{LAYOUTS, layout_of};
 use crate::write::replace;
 
 pub(super) fn command() -> Command {
@@ -82,37 +83,35 @@ pub(super) fn command() -> Command {
 /// The keys set writes, that start with what was typed.
 fn keys(current: &OsStr) -> Vec<CompletionCandidate> {
     let typed = current.to_string_lossy();
-    [
-        (KEY_NAME, "the name of a pile declared in the tree"),
-        (KEY_IN_REPO_PATH, "the path a central pile covers"),
-    ]
-    .into_iter()
-    .filter(|(key, _)| key.starts_with(typed.as_ref()))
-    .map(|(key, help)| CompletionCandidate::new(key).help(Some(help.into())))
-    .collect()
+    (LAYOUTS.iter())
+        .flat_map(|l| l.keys().iter())
+        .filter(|key| key.name.starts_with(typed.as_ref()))
+        .map(|key| CompletionCandidate::new(key.name).help(Some(key.help.into())))
+        .collect()
 }
 
-/// Refuses a key set and `init --set` do not write. `init` refuses
-/// `in-repo-path` itself, since it writes it.
+/// Refuses a key set and `init --set` do not write: set writes each key a
+/// layout keeps for it. `init` refuses a key a layout writes itself.
 pub(super) fn check_key(key: &str) -> Result {
-    if key == KEY_NAME || key == KEY_IN_REPO_PATH {
+    let keys: Vec<&str> = (LAYOUTS.iter())
+        .flat_map(|l| l.keys().iter().map(|k| k.name))
+        .collect();
+    if keys.contains(&key) {
         return Ok(());
     }
+    let keys = keys.join(" and ");
     if [KEY_KIND, KEY_VERSION, KEY_ID].contains(&key) {
         return Err(Refusal::new(
             Code::NotSettable,
             format!(
                 "{key} is written by pile init and never changed. The keys set writes are \
-                 {KEY_NAME} and {KEY_IN_REPO_PATH}"
+                 {keys}"
             ),
         ));
     }
     Err(Refusal::new(
         Code::UnknownKey,
-        format!(
-            "{key:?} is not a key set writes. The keys set writes are {KEY_NAME} and \
-             {KEY_IN_REPO_PATH}"
-        ),
+        format!("{key:?} is not a key set writes. The keys set writes are {keys}"),
     ))
 }
 
@@ -135,71 +134,69 @@ pub(super) fn name_free(s: &Structure, name: &str, me: Option<&str>) -> Result {
     Ok(())
 }
 
+/// The layout that keeps key, and the key as it keeps it: the one that
+/// says what a value of it may be.
+fn owner(key: &str) -> Option<(&'static dyn layout::Layout, &'static layout::Key)> {
+    LAYOUTS
+        .iter()
+        .find_map(|l| Some((*l, l.keys().iter().find(|k| k.name == key)?)))
+}
+
 /// The result is the pile as it is now, `name` (or `null`), `path` and
 /// `id`; `key`, which is `name` or `in-repo-path`; `value`, what it says
 /// now, or `null` after `--forget`; `was`, what it said before, or `null`;
-/// `written`, `false` when the line already said it; for `in-repo-path`,
-/// `path_gone`, `true` when git sees no file under the path yet; and
-/// `to_commit`, the
-/// config's path as git spells it, with `why`, or empty when nothing was
-/// written.
+/// `written`, `false` when the line already said it; for a key that moves
+/// the pile, such as `in-repo-path`, `path_gone`, `true` when git sees no
+/// file under the path yet; and `to_commit`, the config's path as git
+/// spells it, with `why`, or empty when nothing was written.
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let forget = m.get_flag("forget");
     let args: Vec<String> = (m.get_one::<String>("key").into_iter())
         .chain(m.get_many::<String>("args").into_iter().flatten())
         .cloned()
         .collect();
-    let usage = |key: &str| match (forget, key) {
-        (true, _) => "name [pile]",
-        (false, KEY_IN_REPO_PATH) => "in-repo-path <path> [pile]",
-        _ => "name <name> [pile]",
+    let usage = |key: &layout::Key| {
+        if forget {
+            format!("{} [pile]", key.name)
+        } else {
+            format!("{} {} [pile]", key.name, key.value)
+        }
     };
     let Some(key) = args.first() else {
+        // The first key of the first layout, as the usage names it.
+        let first = &LAYOUTS[0].keys()[0];
         return Err(Refusal::new(
             Code::Usage,
             format!(
                 "pile set takes {}: say which key, and what it is to say",
-                usage(KEY_NAME)
+                usage(first)
             ),
         ));
     };
     check_key(key)?;
     let key = key.as_str();
-    let path_key = key == KEY_IN_REPO_PATH;
-    if forget && path_key {
-        return Err(Refusal::new(
-            Code::InvalidValue,
-            format!(
-                "{KEY_IN_REPO_PATH} is not taken away: it says which path a central pile covers"
-            ),
-        ));
-    }
+    let (owner, keyed) = owner(key).expect("a key set writes is a layout's");
     let (value, rest) = if forget {
-        (String::new(), &args[1..])
+        (owner.value(key, None)?, &args[1..])
     } else {
         let Some(value) = args.get(1) else {
-            let what = if path_key { "path" } else { "name" };
+            let what = keyed.value.trim_start_matches('<').trim_end_matches('>');
             return Err(Refusal::new(
                 Code::Usage,
                 format!(
                     "pile set takes {}: say what the {what} is to be",
-                    usage(key)
+                    usage(keyed)
                 ),
             ));
         };
-        if path_key {
-            config::in_repo_path(value).map_err(|e| Refusal::new(Code::InvalidValue, e))?;
-        } else {
-            config::check_name(value).map_err(|e| Refusal::new(Code::InvalidValue, e))?;
-        }
-        (value.trim_end_matches('/').to_string(), &args[2..])
+        (owner.value(key, Some(value))?, &args[2..])
     };
     if rest.len() > 1 {
         return Err(Refusal::new(
             Code::Usage,
             format!(
                 "pile set takes {}, and was given {} arguments",
-                usage(key),
+                usage(keyed),
                 args.len()
             ),
         ));
@@ -209,11 +206,13 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     let reading = r.read(&State::Working)?;
     let s = target::declared(&r, &reading)?;
     let pile = target::chosen(&r, s, rest.first().map(String::as_str))?;
-    in_layout(pile, key, &value)?;
+    // What the key does to a pile of its layout, or why its layout does
+    // not keep it.
+    let setting = layout_of(pile.layout).set(pile, key, &value)?;
     // Whether git sees no file under the new path yet.
     let mut gone = false;
-    let path = if path_key {
-        let path = format!("/{value}");
+    let path = if let Some(to) = &setting.moves {
+        let path = to.to.clone();
         if let Some(other) = s.find(&path).filter(|p| p.home != pile.home) {
             return Err(Refusal::new(
                 Code::AlreadyAPile,
@@ -230,7 +229,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         }
         // A pile covers a directory: a path that is a file is refused.
         let seen = r.storage().files(&State::Working, &Subtree::new(&path))?;
-        if seen.iter().any(|f| f.path == path) || r.top()?.join(&value).is_file() {
+        let on_disk = r.top()?.join(path.trim_start_matches('/'));
+        if seen.iter().any(|f| f.path == path) || on_disk.is_file() {
             return Err(Refusal::new(
                 Code::InvalidValue,
                 format!(
@@ -242,7 +242,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         gone = seen.is_empty();
         path
     } else {
-        if !forget {
+        if key == KEY_NAME && !forget {
             name_free(s, &value, Some(&pile.path))?;
         }
         pile.path.clone()
@@ -263,7 +263,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         }
         None => false,
     };
-    let why = if path_key {
+    let why = if setting.moves.is_some() {
         "the path reaches a clone in the same file the id does"
     } else {
         "the name reaches a clone in the same file the id does"
@@ -273,24 +273,19 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     } else {
         json!([])
     };
-    if path_key {
-        let was = pile.in_repo_path.clone().unwrap_or_default();
-        moved(out, pile, &path, &was, changed, &config);
+    if let Some(to) = &setting.moves {
+        let was = pile.value(key);
+        moved(out, pile, key, &path, was, changed, &config);
         if gone {
-            putln!(
-                out,
-                "\nnote: git sees no file under {} yet, so pile doctor reports path-gone\n\
-                 or path-moved until there is one.",
-                piles::shown(&path)
-            );
+            putln!(out, "\nnote: {}", to.when_gone);
         }
         out.result(json!({
             "name": name_of(&pile.name),
             "path": piles::shown(&path),
             "id": pile.id,
-            "key": KEY_IN_REPO_PATH,
+            "key": key,
             "value": value,
-            "was": pile.in_repo_path,
+            "was": was,
             "written": changed,
             "path_gone": gone,
             "to_commit": to_commit,
@@ -311,48 +306,16 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     Ok(())
 }
 
-/// Refuses a key the pile's layout does not keep in its config. A central
-/// pile is renamed by moving its home, which the refusal spells out.
-fn in_layout(pile: &Pile, key: &str, value: &str) -> Result {
-    let guide = (
-        "pile guide gitpile-layouts",
-        "says what each layout keeps where, and how a pile moves between them",
-    );
-    match (pile.layout, key) {
-        (Layout::InTree, KEY_IN_REPO_PATH) => Err(Refusal::new(
-            Code::NotInLayout,
-            format!(
-                "{} is declared in the tree, so it has no {KEY_IN_REPO_PATH}: its path is the \
-                 folder its .pile/ is in",
-                pile.handle()
-            ),
-        )
-        .next(guide.0, guide.1)),
-        (Layout::Central, KEY_NAME) => {
-            let home = pile.home.trim_start_matches('/');
-            let new = if value.is_empty() { "<name>" } else { value };
-            let to = layout::gitpile::central_home(new, "").dir;
-            Err(Refusal::new(
-                Code::NotInLayout,
-                format!(
-                    "{} is a central pile, whose name is its home's folder, {}, and is never \
-                     taken away. It is renamed by moving the folder",
-                    pile.handle(),
-                    piles::shown(&pile.home)
-                ),
-            )
-            .next(
-                format!("git mv {home} {}", to.trim_start_matches('/')),
-                "renames the pile: its id, and so every link to it, stays",
-            )
-            .next(guide.0, guide.1))
-        }
-        _ => Ok(()),
-    }
-}
-
-/// What set in-repo-path says it did.
-fn moved(out: &mut Out, pile: &Pile, path: &str, was: &str, changed: bool, file: &str) {
+/// What set says it did when the key moved the pile.
+fn moved(
+    out: &mut Out,
+    pile: &Pile,
+    key: &str,
+    path: &str,
+    was: Option<&str>,
+    changed: bool,
+    file: &str,
+) {
     if !changed {
         putln!(
             out,
@@ -363,8 +326,8 @@ fn moved(out: &mut Out, pile: &Pile, path: &str, was: &str, changed: bool, file:
         return;
     }
     putln!(out, "{}", piles::heading(&pile.name, path, pile.short_id()));
-    if !was.is_empty() {
-        say(out, "was", &format!("{KEY_IN_REPO_PATH} = {was}"));
+    if let Some(was) = was.filter(|w| !w.is_empty()) {
+        say(out, "was", &format!("{key} = {was}"));
     }
     putln!(
         out,

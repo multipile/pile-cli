@@ -112,11 +112,10 @@ codes! {
     /// The name is claimed by another pile already.
     NameTaken = "name-taken", FAILURE;
     /// `set` was asked for a key the pile's layout does not keep in its
-    /// config: `in-repo-path` of an in-tree pile, or `name` of a central
-    /// one, whose name is its home's folder.
+    /// config, which another layout keeps: the layout says why.
     NotInLayout = "not-in-layout", FAILURE;
-    /// `init --central` was given no name, and a central pile's name is
-    /// its home's folder.
+    /// `init` was given no name for a layout that names a pile by its
+    /// home's folder.
     NameRequired = "name-required", USAGE;
     /// `log -n` was given a number of commits that is not one.
     InvalidCount = "invalid-count", USAGE;

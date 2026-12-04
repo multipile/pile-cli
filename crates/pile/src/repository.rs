@@ -25,6 +25,18 @@ use storage::{Content, Error, State, Storage};
 
 use crate::exit::{Code, Refusal};
 
+/// Every layout a repository may keep its piles in, in the order they are
+/// asked: the one place that names them. Every other part of the command
+/// line asks the layout a home names ([`layout_of`]), and never which one
+/// it is. `init` declares in the first when no layout's switch is given.
+pub const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+
+/// The layout whose words a home, a pile or a row carries: what a command
+/// asks for anything a message says of a layout.
+pub fn layout_of(words: &piles::Words) -> &'static dyn layout::Layout {
+    layout::named(LAYOUTS, words.name).expect("every home is found by a layout of the list")
+}
+
 /// A repository, opened for the directory a command was run in.
 pub struct Repository {
     storage: Box<dyn Storage>,
@@ -68,7 +80,7 @@ impl Repository {
     /// pile declared a minute ago counts, or a revision. It asks the
     /// storage for the declaration files once, and finds their homes.
     pub fn read(&self, at: &State) -> Result<Reading, Refusal> {
-        let layout::Declarations { files, homes } = layout::read(self.storage(), at)?;
+        let layout::Declarations { files, homes } = layout::read(self.storage(), at, LAYOUTS)?;
         Ok(Reading {
             files,
             homes,
@@ -149,6 +161,22 @@ impl From<piles::Error> for Refusal {
                     )
             }
         }
+    }
+}
+
+impl From<layout::Refused> for Refusal {
+    fn from(e: layout::Refused) -> Refusal {
+        let code = match e.why {
+            layout::Why::Usage => Code::Usage,
+            layout::Why::NameRequired => Code::NameRequired,
+            layout::Why::NotInLayout => Code::NotInLayout,
+            layout::Why::InvalidValue => Code::InvalidValue,
+        };
+        let mut refusal = Refusal::new(code, e.message);
+        for (command, why) in e.next {
+            refusal = refusal.next(command, why);
+        }
+        refusal
     }
 }
 

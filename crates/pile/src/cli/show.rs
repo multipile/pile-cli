@@ -220,9 +220,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     say(
         out,
         "home",
-        &format!("{}, {}", piles::shown(&pile.home), pile.layout.word()),
+        &format!("{}, {}", piles::shown(&pile.home), pile.layout.name),
     );
-    result.insert("layout".into(), json!(pile.layout.word()));
+    result.insert("layout".into(), json!(pile.layout.name));
     result.insert("home".into(), json!(piles::shown(&pile.home)));
     result.insert(
         "children".into(),

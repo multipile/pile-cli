@@ -23,10 +23,12 @@ fn declared(piles: &[(&str, &str, &str)]) -> Structure {
         };
         homes.configs.push(config.path.clone());
         homes.homes.push(Home {
-            layout: Layout::InTree,
+            layout: &crate::home::TESTED,
             dir: join(path, &[PILE_DIR]),
             path: path.to_string(),
-            name: String::new(),
+            claims: None,
+            name: None,
+            refused: None,
             excludes: Vec::new(),
             files: vec![config],
         });

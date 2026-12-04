@@ -10,10 +10,15 @@ use piles::{INTENT_FILE, join};
 use storage::memory::Memory;
 
 use super::*;
+use crate::git_commons::moved_folder;
+use crate::tests::LAYOUTS;
+use piles::{CONFIG_FILE, PILE_DIR};
+use storage::{FileKind, State};
 
 /// What the layout finds of the working copy's homes.
 fn surveyed(m: &Memory) -> Result<Sites, storage::Error> {
-    survey(m, &crate::homes(&m.declarations(&State::Working)?))
+    let homes = crate::homes(&m.declarations(&State::Working)?, LAYOUTS);
+    survey(m, &homes, LAYOUTS)
 }
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -35,7 +40,7 @@ fn site<'a>(s: &'a Sites, path: &str) -> &'a Site {
 /// on its own have said whether its config reads.
 fn history(s: &Sites, path: &str) -> Option<Finding> {
     let site = site(s, path);
-    site.history(examine_pile(&site.home).is == Is::Pile)
+    site.history(examine_pile(&site.home, &crate::keys(LAYOUTS)).is == Is::Pile)
 }
 
 /// What the layout finds of the home at path: where it is, the files it
@@ -136,7 +141,7 @@ fn a_config_inside_a_pile_directory_declares_nothing_and_is_a_problem() {
         .find(|f| f.code == "pile-in-pile-directory")
         .unwrap();
     assert_eq!(inside.severity, Severity::Problem);
-    let piles = crate::locate(&m.declarations(&State::Working).unwrap())
+    let piles = crate::locate(&m.declarations(&State::Working).unwrap(), LAYOUTS)
         .unwrap()
         .structure;
     assert!(piles.find("/lib/.pile/inner").is_none());
@@ -173,7 +178,7 @@ fn a_finding_added_joins_the_row_whose_home_holds_its_file() {
         .unwrap()
         .homes
         .iter()
-        .map(|h| examine_pile(&h.home))
+        .map(|h| examine_pile(&h.home, &crate::keys(LAYOUTS)))
         .collect();
     let mut s: Survey = gather(rows);
     let before = |path: &str| s.find(path).unwrap().findings.len();

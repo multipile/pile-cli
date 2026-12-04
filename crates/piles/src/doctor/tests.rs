@@ -16,7 +16,7 @@ const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 fn home(path: &str, files: &[(&str, FileKind, String)]) -> Home {
     let dir = join(path, &[crate::PILE_DIR]);
     Home {
-        layout: Layout::InTree,
+        layout: &crate::home::TESTED,
         files: files
             .iter()
             .map(|(name, kind, text)| Content {
@@ -27,9 +27,16 @@ fn home(path: &str, files: &[(&str, FileKind, String)]) -> Home {
             .collect(),
         dir,
         path: path.to_string(),
-        name: String::new(),
+        claims: None,
+        name: None,
+        refused: None,
         excludes: Vec::new(),
     }
+}
+
+/// A home on its own, read with no key but the four every config reads.
+fn examine(home: &Home) -> Row {
+    examine_pile(home, &config::Keys::default())
 }
 
 fn file(name: &str, text: impl Into<String>) -> (&str, FileKind, String) {
@@ -42,7 +49,7 @@ fn codes(row: &Row) -> Vec<&'static str> {
 
 /// The row of a pile at path, with this id and name, and this intent.
 fn pile(path: &str, id: &str, name: &str, intent: &str) -> Row {
-    examine_pile(&home(
+    examine(&home(
         path,
         &[
             file(CONFIG_FILE, render(id, name)),
@@ -62,7 +69,7 @@ fn gathered(rows: Vec<Row>) -> Survey {
 
 #[test]
 fn a_pile_on_its_own_is_read_from_its_config_and_its_intent() {
-    let row = examine_pile(&home(
+    let row = examine(&home(
         "/lib",
         &[
             file(CONFIG_FILE, render(A, "")),
@@ -77,19 +84,19 @@ fn a_pile_on_its_own_is_read_from_its_config_and_its_intent() {
 
 #[test]
 fn a_home_with_no_config_is_no_pile_and_has_nothing_of_its_own_to_report() {
-    let row = examine_pile(&home("/x", &[file(INTENT_FILE, "Why.\n")]));
+    let row = examine(&home("/x", &[file(INTENT_FILE, "Why.\n")]));
     assert_eq!((row.is, row.intent.as_deref()), (Is::NotAPile, None));
     assert!(row.findings.is_empty());
 }
 
 #[test]
 fn a_config_that_cannot_be_read_or_is_a_link_is_refused() {
-    let bad = examine_pile(&home("/bad", &[file(CONFIG_FILE, "kind = gitpile\n")]));
+    let bad = examine(&home("/bad", &[file(CONFIG_FILE, "kind = gitpile\n")]));
     assert_eq!(
         (bad.is, codes(&bad)),
         (Is::Refused, vec!["unreadable-config"])
     );
-    let link = examine_pile(&home(
+    let link = examine(&home(
         "/link",
         &[(CONFIG_FILE, FileKind::Symlink, "../config".into())],
     ));
@@ -99,7 +106,7 @@ fn a_config_that_cannot_be_read_or_is_a_link_is_refused() {
 #[test]
 fn gathered_rows_know_their_parent_and_what_two_of_them_claim() {
     let pile = |path: &str, id: &str, name: &str| {
-        examine_pile(&home(
+        examine(&home(
             path,
             &[
                 file(CONFIG_FILE, render(id, name)),
@@ -123,7 +130,7 @@ fn gathered_rows_know_their_parent_and_what_two_of_them_claim() {
 
 #[test]
 fn a_config_that_cannot_be_read_names_its_line_and_is_still_a_pile_above_others() {
-    let bad = examine_pile(&home(
+    let bad = examine(&home(
         "/bad",
         &[file(
             CONFIG_FILE,
@@ -177,7 +184,7 @@ fn an_id_or_a_name_claimed_twice_is_a_problem_in_each_pile() {
 
 #[test]
 fn an_intent_missing_empty_unanswered_unclosed_or_a_link_is_a_problem() {
-    let none = examine_pile(&home("/none", &[file(CONFIG_FILE, render(A, "none"))]));
+    let none = examine(&home("/none", &[file(CONFIG_FILE, render(A, "none"))]));
     assert_eq!(codes(&none), ["no-intent"]);
     assert_eq!(codes(&pile("/empty", A, "empty", "  \n")), ["intent-empty"]);
     assert_eq!(
@@ -190,7 +197,7 @@ fn an_intent_missing_empty_unanswered_unclosed_or_a_link_is_a_problem() {
         (open.findings[0].line, open.findings[0].column),
         (Some(2), Some(1))
     );
-    let link = examine_pile(&home(
+    let link = examine(&home(
         "/link",
         &[
             file(CONFIG_FILE, render(A, "link")),
@@ -248,7 +255,7 @@ fn findings_added_from_elsewhere_join_the_row_of_their_pile_problems_first() {
 fn a_finding_within_a_subtree_joins_the_nearest_pile_whose_config_reads() {
     let mut s = gathered(vec![
         pile("/lib", B, "lib", "The parser.\n"),
-        examine_pile(&home("/lib/x", &[file(INTENT_FILE, "Why.\n")])),
+        examine(&home("/lib/x", &[file(INTENT_FILE, "Why.\n")])),
     ]);
     let f = |file: &str, severity| Finding {
         code: "x",

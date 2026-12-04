@@ -4,8 +4,14 @@ use clap::{ArgMatches, Command};
 use serde_json::{Value, json};
 
 use super::{Out, Result, links, name_of, no_args, no_positional, open, switch};
+use crate::repository::layout_of;
 use piles::{Pile, shown};
 use storage::State;
+
+/// How a list says to repair an id that piles of more than one layout
+/// claim: in words that fit a copy in any layout.
+const ANY_COPY: &str = "copying a subtree or a pile's home copies its config: remove one copy's \
+                        config, and declare that pile again with pile init";
 
 pub(super) fn command() -> Command {
     Command::new("list")
@@ -84,7 +90,7 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             "name": name_of(&p.name),
             "path": shown(&p.path),
             "id": p.id,
-            "layout": p.layout.word(),
+            "layout": p.layout.name,
             "home": shown(&p.home),
             "mount": mount.as_ref().map(|(_, at)| at.clone()),
             "mounted_in": mount.as_ref().map(|(m, _)| m.handle()),
@@ -183,9 +189,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         if any {
             line.push_str(&format!("  {}", counts[*i]));
         }
-        // A central pile's declarations are not in its directory, so the
-        // line says where they are.
-        if p.layout == piles::Layout::Central {
+        // A pile whose declarations are not in its directory says where
+        // they are.
+        if layout_of(p.layout).apart().is_some() {
             line.push_str(&format!("  home {}", shown(&p.home)));
         }
         putln!(out, "{line}");
@@ -200,19 +206,15 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             claimants.len(),
             paths(claimants)
         );
-        // A central pile's config is copied with its home, not its subtree.
-        if claimants.iter().any(|p| p.layout == piles::Layout::Central) {
-            putln!(
-                out,
-                "  copying a subtree or a pile's home copies its config: remove one copy's config, \
-                 and declare that pile again with pile init"
-            );
-        } else {
-            putln!(
-                out,
-                "  copying a subtree copies its config: remove one copy's .pile/config, and run pile init there"
-            );
-        }
+        // Piles of one layout are repaired as it says, and piles of more
+        // than one in words that fit any.
+        let copies = match claimants.split_first() {
+            Some((first, rest)) if rest.iter().all(|p| p.layout == first.layout) => {
+                layout_of(first.layout).copies()
+            }
+            _ => ANY_COPY,
+        };
+        putln!(out, "  {copies}");
     }
     for (name, claimants) in &names {
         putln!(out);

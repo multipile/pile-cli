@@ -5,6 +5,9 @@ use storage::{State, Storage};
 
 use super::*;
 
+/// The layouts of a git repository, which the tests read piles in.
+const LAYOUTS: &[&dyn layout::Layout] = &[&layout::in_tree::InTree, &layout::central::Central];
+
 const TOP: &str = "11111111111111111111111111111111";
 const WORDS: &str = "22222222222222222222222222222222";
 const API: &str = "33333333333333333333333333333333";
@@ -77,7 +80,7 @@ fn repository() -> Memory {
 
 fn built(m: &Memory) -> (Database, Relations) {
     let found = m.declarations(&State::Working).unwrap();
-    let s = layout::locate(&found).unwrap().structure;
+    let s = layout::locate(&found, LAYOUTS).unwrap().structure;
     let rows = graph::relations(&s, &found);
     (database(&rows, &s), rows)
 }
