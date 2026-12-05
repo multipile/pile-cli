@@ -104,7 +104,7 @@ fn a_diagram_that_is_not_text_is_a_problem() {
 
 #[test]
 fn a_diagram_is_drawn_as_a_page_a_picture_and_an_animation() {
-    let read = diagram_format::read(&dependency("  box a\n  box b\n  line a b")).unwrap();
+    let read = diagram_pipeline::format::read(&dependency("  box a\n  box b\n  line a b")).unwrap();
     let html = draw(&read.diagram, As::Html).unwrap();
     assert!(
         String::from_utf8(html.bytes)
@@ -121,8 +121,10 @@ fn a_diagram_is_drawn_as_a_page_a_picture_and_an_animation() {
 
 #[test]
 fn a_change_is_drawn_as_a_diff_and_touched_piles_as_marks() {
-    let before = diagram_format::read(&dependency("  box a\n  box b\n  line a b")).unwrap();
-    let after = diagram_format::read(&dependency("  box a\n  box c\n  line a c")).unwrap();
+    let before =
+        diagram_pipeline::format::read(&dependency("  box a\n  box b\n  line a b")).unwrap();
+    let after =
+        diagram_pipeline::format::read(&dependency("  box a\n  box c\n  line a c")).unwrap();
     let html = draw_diff(
         &before.diagram,
         &after.diagram,
@@ -145,7 +147,7 @@ fn a_change_is_drawn_as_a_diff_and_touched_piles_as_marks() {
     .unwrap()
     .unwrap();
     assert!(gif.duration_ms.is_some_and(|ms| ms > 0));
-    let tree = diagram_format::read(
+    let tree = diagram_pipeline::format::read(
         "diagram tree version=1 {\n  title \"T\"\n  desc \"A tree.\"\n  item \"root\"\n}\n",
     )
     .unwrap();
@@ -154,7 +156,7 @@ fn a_change_is_drawn_as_a_diff_and_touched_piles_as_marks() {
         "two types"
     );
 
-    let shown = diagram_format::read(&dependency(&format!(
+    let shown = diagram_pipeline::format::read(&dependency(&format!(
         "  box a pile:id=\"{CLI}\"\n  box b\n  line a b"
     )))
     .unwrap();

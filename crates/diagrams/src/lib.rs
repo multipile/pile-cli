@@ -26,9 +26,9 @@
 
 use std::collections::BTreeSet;
 
-use diagram_document::{Report, Subject};
-pub use diagram_format as format;
-use diagram_format::finding::locate;
+use diagram_pipeline::document::{Report, Subject};
+pub use diagram_pipeline::format;
+use diagram_pipeline::format::finding::locate;
 use piles::Homes;
 use piles::doctor::{Finding, Severity};
 
@@ -118,10 +118,10 @@ pub fn hints(diagram: &Diagram) -> Vec<Finding> {
     let Some(source) = &diagram.source else {
         return Vec::new();
     };
-    let Ok(read) = diagram_format::read(source) else {
+    let Ok(read) = diagram_pipeline::format::read(source) else {
         return Vec::new();
     };
-    diagram_document::hints(&read.diagram)
+    diagram_pipeline::document::hints(&read.diagram)
         .into_iter()
         .map(|hint| {
             finding(
@@ -155,7 +155,7 @@ fn held(diagram: &Diagram, graph: Option<Graph>) -> Result<Held, Vec<Finding>> {
             "write it again as text: pile guide diagrams says what a diagram holds".to_string(),
         )]);
     };
-    let read = diagram_format::read(source).map_err(|found| {
+    let read = diagram_pipeline::format::read(source).map_err(|found| {
         found
             .0
             .into_iter()
@@ -229,7 +229,7 @@ pub fn misses(diagram: &Diagram, graph: Graph) -> Vec<String> {
 
 /// Whether a diagram that reads says anything of the graph. One that does
 /// not has the same findings with a graph and without one.
-pub fn asks_graph(diagram: &diagram_format::Diagram) -> bool {
+pub fn asks_graph(diagram: &diagram_pipeline::format::Diagram) -> bool {
     meta::read(diagram).asks_graph()
 }
 
@@ -310,10 +310,11 @@ pub struct Drawn {
 
 /// Draws a diagram that reads: still as a page or a picture, and revealed
 /// as a gif.
-pub fn draw(diagram: &diagram_format::Diagram, as_: As) -> Result<Drawn, String> {
-    use diagram_document::Animation;
-    let still = diagram_document::document(diagram, Animation::None);
-    let moving = (as_ == As::Gif).then(|| diagram_document::document(diagram, Animation::Reveal));
+pub fn draw(diagram: &diagram_pipeline::format::Diagram, as_: As) -> Result<Drawn, String> {
+    use diagram_pipeline::document::Animation;
+    let still = diagram_pipeline::document::document(diagram, Animation::None);
+    let moving =
+        (as_ == As::Gif).then(|| diagram_pipeline::document::document(diagram, Animation::Reveal));
     draw_documents(&still, moving.as_ref(), as_)
 }
 
@@ -328,15 +329,17 @@ pub fn draw(diagram: &diagram_format::Diagram, as_: As) -> Result<Drawn, String>
 /// report is drawn as it is. Metadata that is only written differently is
 /// no part of either, and marks nothing.
 pub fn draw_diff(
-    before: &diagram_format::Diagram,
-    after: &diagram_format::Diagram,
+    before: &diagram_pipeline::format::Diagram,
+    after: &diagram_pipeline::format::Diagram,
     swapped: &Swapped,
     as_: As,
 ) -> Option<Result<Drawn, String>> {
     let report = diff_report(before, after, swapped)?;
-    let still = diagram_document::diff_document(before, after, &report, false).ok()?;
+    let still = diagram_pipeline::document::diff_document(before, after, &report, false).ok()?;
     let moving = match as_ {
-        As::Gif => Some(diagram_document::diff_document(before, after, &report, true).ok()?),
+        As::Gif => {
+            Some(diagram_pipeline::document::diff_document(before, after, &report, true).ok()?)
+        }
         _ => None,
     };
     Some(draw_documents(&still, moving.as_ref(), as_))
@@ -346,12 +349,12 @@ pub fn draw_diff(
 /// each line of `touched`, by its key, reported as changed. It is still, so
 /// it is drawn as a page or a picture, and never as a gif.
 pub fn draw_marked(
-    diagram: &diagram_format::Diagram,
+    diagram: &diagram_pipeline::format::Diagram,
     touched: &Touched,
     as_: As,
 ) -> Result<Drawn, String> {
     let report = touched_report(touched);
-    let still = diagram_document::changed_document(diagram, &report);
+    let still = diagram_pipeline::document::changed_document(diagram, &report);
     draw_documents(&still, None, as_)
 }
 
@@ -359,11 +362,11 @@ pub fn draw_marked(
 /// with each element and line of `swapped` added as changed. None when the
 /// two are of different types.
 fn diff_report(
-    before: &diagram_format::Diagram,
-    after: &diagram_format::Diagram,
+    before: &diagram_pipeline::format::Diagram,
+    after: &diagram_pipeline::format::Diagram,
     swapped: &Swapped,
 ) -> Option<Report> {
-    let mut report = diagram_document::compare(before, after).ok()?;
+    let mut report = diagram_pipeline::document::compare(before, after).ok()?;
     for key in &swapped.elements {
         report.change(Subject::element(key));
     }
@@ -408,11 +411,15 @@ pub struct Mermaid {
     pub dropped: Vec<&'static str>,
 }
 
-fn write_mermaid(marked: &diagram_change::Marked, source: &str, touched: bool) -> Mermaid {
-    let options = diagram_mermaid::Options {
+fn write_mermaid(
+    marked: &diagram_pipeline::change::Marked,
+    source: &str,
+    touched: bool,
+) -> Mermaid {
+    let options = diagram_pipeline::mermaid::Options {
         source: Some(source.to_string()),
     };
-    let written = diagram_mermaid::write(marked, &options);
+    let written = diagram_pipeline::mermaid::write(marked, &options);
     let legend = if touched {
         // Only what the change touched is marked, and only as changed.
         if written.marks.is_empty() {
@@ -421,7 +428,7 @@ fn write_mermaid(marked: &diagram_change::Marked, source: &str, touched: bool) -
             "~ stands for what this change touched".to_string()
         }
     } else {
-        diagram_mermaid::legend(&written.marks)
+        diagram_pipeline::mermaid::legend(&written.marks)
     };
     Mermaid {
         text: written.text,
@@ -433,9 +440,9 @@ fn write_mermaid(marked: &diagram_change::Marked, source: &str, touched: bool) -
 
 /// A diagram that reads, written as Mermaid, with nothing marked. `source`
 /// is what its first lines say it was drawn from.
-pub fn mermaid(diagram: &diagram_format::Diagram, source: &str) -> Mermaid {
+pub fn mermaid(diagram: &diagram_pipeline::format::Diagram, source: &str) -> Mermaid {
     write_mermaid(
-        &diagram_change::Marked::plain(diagram.clone()),
+        &diagram_pipeline::change::Marked::plain(diagram.clone()),
         source,
         false,
     )
@@ -445,24 +452,26 @@ pub fn mermaid(diagram: &diagram_format::Diagram, source: &str) -> Mermaid {
 /// what [`draw_diff`] marks marked, and what only the first had put back
 /// where it stood. None when the two are of different types.
 pub fn mermaid_diff(
-    before: &diagram_format::Diagram,
-    after: &diagram_format::Diagram,
+    before: &diagram_pipeline::format::Diagram,
+    after: &diagram_pipeline::format::Diagram,
     swapped: &Swapped,
     source: &str,
 ) -> Option<Mermaid> {
     let report = diff_report(before, after, swapped)?;
-    let marked = diagram_change::Marked::from_report(before.clone(), after.clone(), report).ok()?;
+    let marked =
+        diagram_pipeline::change::Marked::from_report(before.clone(), after.clone(), report)
+            .ok()?;
     Some(write_mermaid(&marked, source, false))
 }
 
 /// A diagram written as Mermaid with what a change touched marked, as
 /// [`draw_marked`] marks it.
 pub fn mermaid_marked(
-    diagram: &diagram_format::Diagram,
+    diagram: &diagram_pipeline::format::Diagram,
     touched: &Touched,
     source: &str,
 ) -> Mermaid {
-    let marked = diagram_change::Marked::from_report(
+    let marked = diagram_pipeline::change::Marked::from_report(
         diagram.clone(),
         diagram.clone(),
         touched_report(touched),
@@ -474,20 +483,21 @@ pub fn mermaid_marked(
 /// A document written as a page, rendered as a picture, or, given the
 /// document that moves, as a gif.
 fn draw_documents(
-    still: &diagram_document::Document,
-    moving: Option<&diagram_document::Document>,
+    still: &diagram_pipeline::document::Document,
+    moving: Option<&diagram_pipeline::document::Document>,
     as_: As,
 ) -> Result<Drawn, String> {
     let (width, height) = (still.width, still.height);
     match (as_, moving) {
         (As::Html, _) => Ok(Drawn {
-            bytes: diagram_html::page(still, &diagram_html::Options::default()).into_bytes(),
+            bytes: diagram_pipeline::html::page(still, &diagram_pipeline::html::Options::default())
+                .into_bytes(),
             width,
             height,
             duration_ms: None,
         }),
-        (As::Png, _) => diagram_render::Renderer::new()
-            .still(still, diagram_render::StillFormat::Png, None)
+        (As::Png, _) => diagram_pipeline::render::Renderer::new()
+            .still(still, diagram_pipeline::render::StillFormat::Png, None)
             .map(|bytes| Drawn {
                 bytes,
                 width,
@@ -495,8 +505,8 @@ fn draw_documents(
                 duration_ms: None,
             })
             .map_err(|e| e.to_string()),
-        (As::Gif, Some(moving)) => diagram_render::Renderer::new()
-            .animation(moving, diagram_render::MotionFormat::Gif, 25)
+        (As::Gif, Some(moving)) => diagram_pipeline::render::Renderer::new()
+            .animation(moving, diagram_pipeline::render::MotionFormat::Gif, 25)
             .map(|bytes| Drawn {
                 bytes,
                 width: moving.width,

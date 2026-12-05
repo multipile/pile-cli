@@ -14,8 +14,8 @@
 //! Nothing here knows the graph. Whatever is read is handed on with where
 //! it is written, and whatever is not a word `pile` reads is a [`Wrong`].
 
-use diagram_format::finding::{did_you_mean, nearest};
-use diagram_format::{Body, Diagram, Item, Kind, Line, Meta, MetaNode, MetaValue, Text};
+use diagram_pipeline::format::finding::{did_you_mean, nearest};
+use diagram_pipeline::format::{Body, Diagram, Item, Kind, Line, Meta, MetaNode, MetaValue, Text};
 
 /// Whose metadata this crate reads.
 pub const OWNER: &str = "pile";

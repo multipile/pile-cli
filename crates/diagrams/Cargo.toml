@@ -14,18 +14,15 @@ piles = { path = "../piles" }
 graph = { path = "../graph" }
 # A Datalog program asked of the graph: what a diagram says it should show.
 query = { path = "../query" }
-# multipile's diagrams (github.com/multipile/diagrams), pinned to a commit:
-# the reader of a .diagram file and the rules it holds a diagram to; what
-# changed between two versions of one, and the diagram marked with it; the
-# document a diagram is painted into; the page written from it; the
-# picture takumi renders from it; and the Mermaid written from the marked
-# diagram, which a review platform draws by itself.
-diagram-format = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
-diagram-change = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
-diagram-document = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
-diagram-html = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
-diagram-render = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
-diagram-mermaid = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+# multipile's diagrams (github.com/multipile/diagrams), pinned to a commit,
+# by their top crate, which re-exports each step this crate uses: the reader
+# of a .diagram file and the rules it holds a diagram to (format); what
+# changed between two versions of one, and the diagram marked with it
+# (change); the document a diagram is painted into (document); the page
+# written from it (html); the picture takumi renders from it (render); and
+# the Mermaid written from the marked diagram, which a review platform draws
+# by itself (mermaid).
+diagram-pipeline = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
 
 [dev-dependencies]
 # The tests read the manifest of the diagrams' cases.

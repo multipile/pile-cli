@@ -307,6 +307,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagram-pipeline"
+version = "0.1.0"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+dependencies = [
+ "diagram-change",
+ "diagram-document",
+ "diagram-format",
+ "diagram-html",
+ "diagram-mermaid",
+ "diagram-render",
+]
+
+[[package]]
 name = "diagram-render"
 version = "0.1.0"
 source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
@@ -319,12 +332,7 @@ dependencies = [
 name = "diagrams"
 version = "0.0.0"
 dependencies = [
- "diagram-change",
- "diagram-document",
- "diagram-format",
- "diagram-html",
- "diagram-mermaid",
- "diagram-render",
+ "diagram-pipeline",
  "graph",
  "layout",
  "layout-central",
