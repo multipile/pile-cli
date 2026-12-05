@@ -25,7 +25,7 @@
 set -eu
 
 major=0
-minor=1
+minor=2
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "the working tree is not HEAD; a release is made of a commit" >&2

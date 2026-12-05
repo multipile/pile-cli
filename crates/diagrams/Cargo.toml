@@ -15,13 +15,17 @@ graph = { path = "../graph" }
 # A Datalog program asked of the graph: what a diagram says it should show.
 query = { path = "../query" }
 # multipile's diagrams (github.com/multipile/diagrams), pinned to a commit:
-# the reader of a .diagram file and the rules it holds a diagram to; the
-# document a diagram is painted into; the page written from it; and the
-# picture takumi renders from it.
-diagram-format = { git = "https://github.com/multipile/diagrams", rev = "92420ba42d2fe02bcb777d15e55ae0dfa1edba85" }
-diagram-document = { git = "https://github.com/multipile/diagrams", rev = "92420ba42d2fe02bcb777d15e55ae0dfa1edba85" }
-diagram-html = { git = "https://github.com/multipile/diagrams", rev = "92420ba42d2fe02bcb777d15e55ae0dfa1edba85" }
-diagram-render = { git = "https://github.com/multipile/diagrams", rev = "92420ba42d2fe02bcb777d15e55ae0dfa1edba85" }
+# the reader of a .diagram file and the rules it holds a diagram to; what
+# changed between two versions of one, and the diagram marked with it; the
+# document a diagram is painted into; the page written from it; the
+# picture takumi renders from it; and the Mermaid written from the marked
+# diagram, which a review platform draws by itself.
+diagram-format = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+diagram-change = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+diagram-document = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+diagram-html = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+diagram-render = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
+diagram-mermaid = { git = "https://github.com/multipile/diagrams", rev = "6d4b1566d2310fab2d57501bf7bb04f78b2367b3" }
 
 [dev-dependencies]
 # The tests read the manifest of the diagrams' cases.

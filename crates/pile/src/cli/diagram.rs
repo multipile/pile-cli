@@ -20,12 +20,12 @@ pub(super) fn command() -> Command {
              in its home's diagrams/, a file <name>.diagram each, which says what the\n\
              diagram shows and never where (pile guide diagrams).\n\n\
              pile diagram list says which diagrams there are, and with --since which\n\
-             of them a change touches. pile diagram render draws one, and with\n\
-             --since draws it with its change.",
+             of them a change touches. pile diagram render draws one, or writes it as\n\
+             Mermaid, and with --since draws it with its change.",
         )
         .override_usage(
             "pile diagram list [--since <revision>]\n       \
-             pile diagram render [--since <revision>] [--as html|png|gif] [-o <file>] <diagram>",
+             pile diagram render [--since <revision>] [--as html|png|gif|mermaid] [-o <file>] <diagram>",
         )
         .subcommand(super::one_help(super::with_help(list_command())))
         .subcommand(super::one_help(super::with_help(render_command())))
@@ -83,16 +83,24 @@ fn list_command() -> Command {
 
 fn render_command() -> Command {
     Command::new("render")
-        .about("Draw one diagram as a page, a picture or an animation")
+        .about("Draw one diagram as a page, a picture or an animation, or write it as Mermaid")
         .long_about(format!(
             "Draw one diagram as a page, a picture or an animation, and write it to a\n\
-             file. --as says which: html, a page that loads and runs nothing, with its\n\
-             fonts in it; png, a picture at twice the diagram's size; or gif, the\n\
-             diagram revealed element by element. Without --as, the name -o is given\n\
-             decides by its ending, and without either it is html. The answer's\n\
-             format is --format's, as for every command.\n\n\
+             file, or write it as Mermaid. --as says which: html, a page that loads\n\
+             and runs nothing, with its fonts in it; png, a picture at twice the\n\
+             diagram's size; gif, the diagram revealed element by element; or\n\
+             mermaid, text that GitHub and other review platforms draw by\n\
+             themselves, to show a diagram in a comment, an issue, a pull request\n\
+             or a chat. Without --as, the name -o is given decides by its ending\n\
+             (.mmd or .mermaid for mermaid), and without either it is html. The\n\
+             answer's format is --format's, as for every command.\n\n\
              The file is <name>.html, .png or .gif in the directory pile runs in,\n\
-             unless -o names another. A file already there is replaced.\n\n\
+             unless -o names another. A file already there is replaced. Mermaid is\n\
+             written to a file only when -o names one: otherwise it is the answer,\n\
+             as it is in text, under result.mermaid in json, and in markdown as a\n\
+             block ready to paste, with a line that says what its marks mean.\n\
+             Mermaid lays the diagram out, so it can look unlike the picture: it is\n\
+             a view to look at, and the .diagram file stays what is edited.\n\n\
              A diagram is typed by its name, which is its file's name without\n\
              .diagram. Where two piles keep a diagram of one name, the name is typed\n\
              after its pile: @lib/flow, or :/packages/lib/flow for a pile with no name.\n\
@@ -104,24 +112,29 @@ fn render_command() -> Command {
              --since draws the diagram with how a change touched it, as pile diagram\n\
              list says. An edited diagram is drawn as its two versions in one: as a\n\
              page or a picture, the second with what was added, removed and changed\n\
-             marked, and listed under it; as a gif, the first becoming the second. A\n\
+             marked, and listed under it; as a gif, the first becoming the second; as\n\
+             mermaid, the second with what was added, removed and changed marked +,\n\
+             − and ~ in its labels, and what was removed put back where it stood. A\n\
              diagram that stands for something the change touched is drawn with each\n\
              such box and line marked, and is still, so it is a page or a picture. An\n\
              added diagram, or one the change does not touch, is drawn as it is. {SINCE}"
         ))
-        .override_usage("pile diagram render [--since <revision>] [--as html|png|gif] [-o <file>] <diagram>")
+        .override_usage("pile diagram render [--since <revision>] [--as html|png|gif|mermaid] [-o <file>] <diagram>")
         .after_help(
             "Examples:\n  \
              pile diagram render crates                      crates.html, a page\n  \
              pile diagram render --as png crates             crates.png, a picture\n  \
              pile diagram render -o docs/crates.gif crates   the reveal, as an animation\n  \
              pile diagram render @lib/flow                   the diagram flow that @lib keeps\n  \
-             pile diagram render --since main... -o c.gif crates   crates, becoming what the branch made it\n\n\
+             pile diagram render --since main... -o c.gif crates   crates, becoming what the branch made it\n  \
+             pile diagram render --as mermaid crates         crates as Mermaid, printed\n  \
+             pile diagram render --as mermaid --since main... --format markdown crates\n  \
+                                                             what the branch changed, as a block to paste\n\n\
              Refusals:\n  \
              no-such-diagram          1  no pile keeps a diagram of that name: the message lists them\n  \
              diagram-name-ambiguous   1  two piles keep one of that name: type it after its pile\n  \
              diagram-invalid          1  the diagram breaks a rule: pile doctor --diagrams says which\n  \
-             unknown-output           2  --as or -o's ending is not html, png or gif\n  \
+             unknown-output           2  --as or -o's ending is not html, png, gif or mermaid\n  \
              draw-failed              1  the picture could not be drawn: the message says why\n  \
              write-failed             1  the file could not be written\n  \
              diagram-still            2  --as gif for a diagram drawn still with --since: use png\n  \
@@ -134,15 +147,15 @@ fn render_command() -> Command {
         .arg(
             Arg::new("as")
                 .long("as")
-                .value_name("html|png|gif")
-                .help("what to draw the diagram as: html, png or gif"),
+                .value_name("html|png|gif|mermaid")
+                .help("what to draw the diagram as: html, png, gif or mermaid"),
         )
         .arg(
             Arg::new("out")
                 .short('o')
                 .long("out")
                 .value_name("file")
-                .help("the file to write, <name>.<html|png|gif> here unless given"),
+                .help("the file to write, <name>.<html|png|gif> here unless given; Mermaid only to a file given"),
         )
 }
 
@@ -495,7 +508,9 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
             format!("{} could not be drawn: {why}", shown(&diagram.path)),
         )
     };
-    let drawn = match (&change, &since, &then) {
+    // What Mermaid's first lines say it was drawn from.
+    let source_of = shown(&diagram.path);
+    let made = match (&change, &since, &then) {
         (Some(Change::Edited), Some(since), Some(then)) => {
             let not_comparable = |why: &str| {
                 Refusal::new(
@@ -533,9 +548,18 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
                 }
                 _ => diagrams::Swapped::default(),
             };
-            diagrams::draw_diff(&before_read.diagram, &read, &swapped, as_)
-                .ok_or_else(|| not_comparable("it was a diagram of another type"))?
-                .map_err(failed)?
+            if as_ == As::Mermaid {
+                Made::Mermaid(
+                    diagrams::mermaid_diff(&before_read.diagram, &read, &swapped, &source_of)
+                        .ok_or_else(|| not_comparable("it was a diagram of another type"))?,
+                )
+            } else {
+                Made::Drawn(
+                    diagrams::draw_diff(&before_read.diagram, &read, &swapped, as_)
+                        .ok_or_else(|| not_comparable("it was a diagram of another type"))?
+                        .map_err(failed)?,
+                )
+            }
         }
         (Some(Change::Piles(marked)), Some(_), _) => {
             if as_ == As::Gif {
@@ -554,51 +578,96 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
                     "draws it as a picture",
                 ));
             }
-            diagrams::draw_marked(&read, marked, as_).map_err(failed)?
+            if as_ == As::Mermaid {
+                Made::Mermaid(diagrams::mermaid_marked(&read, marked, &source_of))
+            } else {
+                Made::Drawn(diagrams::draw_marked(&read, marked, as_).map_err(failed)?)
+            }
         }
-        _ => diagrams::draw(&read, as_).map_err(failed)?,
+        _ if as_ == As::Mermaid => Made::Mermaid(diagrams::mermaid(&read, &source_of)),
+        _ => Made::Drawn(diagrams::draw(&read, as_).map_err(failed)?),
     };
 
-    let to = given.unwrap_or_else(|| PathBuf::from(format!("{}.{}", diagram.name, as_.word())));
-    if let Some(dir) = to.parent().filter(|d| !d.as_os_str().is_empty()) {
-        std::fs::create_dir_all(dir).map_err(|e| {
-            Refusal::new(
-                Code::WriteFailed,
-                format!("could not write {}: {}", to.display(), os_says(&e)),
-            )
-        })?;
+    // Mermaid is written to a file only when -o names one: without it,
+    // it is the answer.
+    let to = match (&made, given) {
+        (_, Some(given)) => Some(given),
+        (Made::Mermaid(_), None) => None,
+        (Made::Drawn(_), None) => Some(PathBuf::from(format!("{}.{}", diagram.name, as_.word()))),
+    };
+    let bytes: &[u8] = match &made {
+        Made::Drawn(drawn) => &drawn.bytes,
+        Made::Mermaid(mermaid) => mermaid.text.as_bytes(),
+    };
+    if let Some(to) = &to {
+        if let Some(dir) = to.parent().filter(|d| !d.as_os_str().is_empty()) {
+            std::fs::create_dir_all(dir).map_err(|e| {
+                Refusal::new(
+                    Code::WriteFailed,
+                    format!("could not write {}: {}", to.display(), os_says(&e)),
+                )
+            })?;
+        }
+        crate::write::replace(to, bytes)?;
     }
-    crate::write::replace(&to, &drawn.bytes)?;
 
     let pile = s.home_of(&diagram.path);
-    putln!(out, "{}  {}", diagram.name, shown(&diagram.path));
-    if let Some(p) = pile {
-        say(out, "pile", &p.heading());
+    match (&made, &to) {
+        // Without a file, the text answer is the Mermaid, to paste.
+        (Made::Mermaid(mermaid), None) => out.push_str(&mermaid.text),
+        _ => {
+            putln!(out, "{}  {}", diagram.name, shown(&diagram.path));
+            if let Some(p) = pile {
+                say(out, "pile", &p.heading());
+            }
+            say(out, "as", as_.word());
+            if since.is_some() {
+                say(out, "change", &change_said(change.as_ref()));
+            }
+            if let Some(to) = &to {
+                say(
+                    out,
+                    "wrote",
+                    &format!("{} ({})", to.display(), plural(bytes.len(), "byte")),
+                );
+            }
+            match &made {
+                Made::Drawn(drawn) => {
+                    say(out, "size", &format!("{} × {}", drawn.width, drawn.height));
+                    if let Some(ms) = drawn.duration_ms {
+                        say(out, "moves", &format!("{ms} ms"));
+                    }
+                }
+                Made::Mermaid(mermaid) => {
+                    if !mermaid.legend.is_empty() {
+                        say(out, "marks", &mermaid.legend);
+                    }
+                }
+            }
+        }
     }
-    say(out, "as", as_.word());
-    if since.is_some() {
-        say(out, "change", &change_said(change.as_ref()));
-    }
-    say(
-        out,
-        "wrote",
-        &format!("{} ({})", to.display(), plural(drawn.bytes.len(), "byte")),
-    );
-    say(out, "size", &format!("{} × {}", drawn.width, drawn.height));
-    if let Some(ms) = drawn.duration_ms {
-        say(out, "moves", &format!("{ms} ms"));
-    }
+    let (width, height, duration_ms) = match &made {
+        Made::Drawn(drawn) => (Some(drawn.width), Some(drawn.height), drawn.duration_ms),
+        Made::Mermaid(_) => (None, None, None),
+    };
     out.result(json!({
         "diagram": diagram.name,
         "pile": pile.map(|p| json!({"name": name_of(&p.name), "path": shown(&p.path), "id": p.id})),
         "path": shown(&diagram.path),
         "as": as_.word(),
-        "out": to.display().to_string(),
-        "bytes": drawn.bytes.len(),
-        "width": drawn.width,
-        "height": drawn.height,
-        "duration_ms": drawn.duration_ms,
+        "out": to.as_ref().map(|to| to.display().to_string()),
+        "bytes": bytes.len(),
+        "width": width,
+        "height": height,
+        "duration_ms": duration_ms,
     }));
+    if let (Made::Mermaid(mermaid), Some(result)) = (&made, out.result.as_mut()) {
+        result["mermaid"] = json!(mermaid.text);
+        result["marks"] = json!(mermaid.marks);
+        result["legend"] = json!(mermaid.legend);
+        result["dropped"] = json!(mermaid.dropped);
+        out.markdown = Some(markdown(&shown(&diagram.path), mermaid));
+    }
     if since.is_some()
         && let Some(result) = out.result.as_mut()
     {
@@ -608,6 +677,35 @@ fn render(m: &ArgMatches, out: &mut Out) -> Result {
         result["touched"] = json!(touched.map_or(&[][..], |t| &t.references[..]));
     }
     Ok(())
+}
+
+/// What `render` made: a drawing, or Mermaid.
+enum Made {
+    Drawn(diagrams::Drawn),
+    Mermaid(diagrams::Mermaid),
+}
+
+/// Mermaid as Markdown, ready to paste where Mermaid is drawn: the diagram's
+/// file, the block, in a fence longer than any run of backticks in it, and
+/// the line that says what its marks mean.
+fn markdown(path: &str, mermaid: &diagrams::Mermaid) -> String {
+    let mut longest = 0;
+    let mut run = 0;
+    for c in mermaid.text.chars() {
+        run = if c == '`' { run + 1 } else { 0 };
+        longest = longest.max(run);
+    }
+    let fence = "`".repeat((longest + 1).max(3));
+    let mut md = format!("`{path}`\n\n{fence}mermaid\n{}", mermaid.text);
+    if !mermaid.text.ends_with('\n') {
+        md.push('\n');
+    }
+    md.push_str(&fence);
+    md.push('\n');
+    if !mermaid.legend.is_empty() {
+        md.push_str(&format!("\n_{}_\n", mermaid.legend));
+    }
+    md
 }
 
 /// What to draw as: --as, or the ending of the file -o names, or html.
@@ -627,11 +725,11 @@ fn chosen(as_: Option<&str>, out: Option<&Path>) -> Result<As> {
         return Ok(As::Html);
     };
     let ending = out.extension().and_then(|e| e.to_str()).unwrap_or_default();
-    As::from_word(&ending.to_ascii_lowercase()).ok_or_else(|| {
+    As::from_ending(&ending.to_ascii_lowercase()).ok_or_else(|| {
         Refusal::new(
             Code::UnknownOutput,
             format!(
-                "{} does not end in .html, .png or .gif, so it does not say what to draw: give --as",
+                "{} does not end in .html, .png, .gif, .mmd or .mermaid, so it does not say what to draw: give --as",
                 out.display()
             ),
         )

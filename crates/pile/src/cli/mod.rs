@@ -216,11 +216,17 @@ pub fn execute() -> i32 {
 /// Runs the command asked for.
 fn dispatch(matches: &ArgMatches, out: &mut Out, mode: Mode) -> Result {
     if mode.format == answer::Format::Markdown
-        && let Some((name, _)) = matches.subcommand()
+        && let Some((name, sub)) = matches.subcommand()
         && name != "help"
-        && !answer::MARKDOWN.contains(&name)
     {
-        return Err(answer::no_markdown(&format!("pile {name}")));
+        // A command is named by its words: `gitdiff`, or `diagram render`.
+        let full = match sub.subcommand_name() {
+            Some(word) => format!("{name} {word}"),
+            None => name.to_string(),
+        };
+        if !answer::MARKDOWN.contains(&name) && !answer::MARKDOWN.contains(&full.as_str()) {
+            return Err(answer::no_markdown(&format!("pile {full}")));
+        }
     }
     match matches.subcommand() {
         Some(("init", m)) => init::run(m, out),

@@ -2,7 +2,7 @@
 role = reference
 summary = what a pile's diagrams are, where they are kept, and how one is drawn
 needs = diagram-includes
-see = piles doctor declarations links query gitpile-layouts
+see = piles doctor declarations links query gitpile-layouts diagrams-mermaid
 +++
 A pile can keep diagrams that explain it: how its parts fit together, how
 something moves through it, what it holds. Each is a file in the
@@ -77,11 +77,11 @@ file, as any other file in a `.pile/` is.
 
 `pile diagram render <name>` draws a diagram and writes it to a file:
 `--as html`, the default, a page that loads and runs nothing; `--as png`,
-a picture; or `--as gif`, the diagram revealed element by element.
-Without `--as`, the name `-o` is given decides by its ending. Where two
-piles keep a diagram of one name, type it after its pile: `@lib/flow`.
-A diagram with a box or a line that stands for nothing is not drawn.
-`pile diagram list` lists the diagrams, each with the name render takes.
+a picture; `--as gif`, the diagram revealed; or `--as mermaid`, text that
+GitHub draws (`pile guide diagrams-mermaid`). Without `--as`, `-o`'s
+ending decides. Where two piles keep a diagram of one name, type it after
+its pile: `@lib/flow`. A diagram with a box or a line that stands for
+nothing is not drawn. `pile diagram list` lists each diagram's name.
 
 ## Show what a change touched
 

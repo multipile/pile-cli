@@ -38,7 +38,7 @@ script needs is added to the shell's `packages` in `flake.nix`, and
 `nix flake lock --update-input <input>` moves what an input pins.
 
 multipile's diagrams are pinned in two places, to one commit:
-`crates/diagrams/Cargo.toml` pins the four `diagram-*` crates with `rev`,
+`crates/diagrams/Cargo.toml` pins the six `diagram-*` crates with `rev`,
 and `flake.lock` pins the flake input `diagrams`, whose cases the tests
 run. Move both together, and commit `Cargo.lock` and `flake.lock` with the
 manifest. `scripts/pins`, which the check runs first, fails when they
@@ -46,7 +46,7 @@ differ.
 
 ```sh
 # write the commit as the rev of each diagram-* crate, then
-cargo update -p diagram-format -p diagram-document -p diagram-html -p diagram-render
+cargo update -p diagram-format -p diagram-change -p diagram-document -p diagram-html -p diagram-render -p diagram-mermaid
 nix flake lock --override-input diagrams github:multipile/diagrams/<commit>
 ```
 
