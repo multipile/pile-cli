@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use diagram_format::finding::locate;
+use diagram_pipeline::format::finding::locate;
 use graph::{Edge, Node, Relations};
 use query::Database;
 use storage::memory::Memory;
@@ -887,7 +887,7 @@ fn a_diagram_that_misses_something_says_so_though_the_change_touched_nothing_it_
 #[test]
 fn a_touched_line_is_marked_by_its_two_keys() {
     let source = dependency(&format!("{}\n{SHOWN}", boxes()));
-    let read = diagram_format::read(&source).unwrap();
+    let read = diagram_pipeline::format::read(&source).unwrap();
     let touched = Touched {
         lines: vec![("web".to_string(), "billing".to_string())],
         ..Touched::default()
@@ -943,7 +943,7 @@ fn compared(then: &Built, before: &str, now: &Built, after: &str) -> (Swapped, S
         &standing(&diagram(before), Some(then.graph())),
         &standing(&diagram(after), Some(now.graph())),
     );
-    let read = |source: &str| diagram_format::read(source).unwrap().diagram;
+    let read = |source: &str| diagram_pipeline::format::read(source).unwrap().diagram;
     let page = draw_diff(&read(before), &read(after), &swapped, As::Html)
         .unwrap()
         .unwrap();
@@ -1006,7 +1006,7 @@ fn a_box_that_stands_for_another_pile_under_its_key_is_marked_with_its_line() {
     );
     assert!(page.contains("CHANGED: buyer → billing · buyer"), "{page}");
     // Without what the caller found, the two versions are drawn the same.
-    let read = |source: &str| diagram_format::read(source).unwrap().diagram;
+    let read = |source: &str| diagram_pipeline::format::read(source).unwrap().diagram;
     let plain = draw_diff(&read(&before), &read(&after), &Swapped::default(), As::Html)
         .unwrap()
         .unwrap();

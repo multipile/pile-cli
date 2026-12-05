@@ -58,7 +58,7 @@ impl Case {
     /// is no such finding: a case that reads may be written in an order
     /// that draws worse than another, and is drawn as written. Anything
     /// else found of it fails the case, a note too.
-    fn read(&self, key: &str) -> Result<diagram_format::Diagram, String> {
+    fn read(&self, key: &str) -> Result<diagram_pipeline::format::Diagram, String> {
         let diagram = self.diagram(key);
         let found: Vec<Finding> = findings(&diagram, None)
             .into_iter()
@@ -67,7 +67,7 @@ impl Case {
         if !found.is_empty() {
             return Err(format!("{key} has findings: {}", told(&found)));
         }
-        diagram_format::read(diagram.source.as_deref().unwrap_or_default())
+        diagram_pipeline::format::read(diagram.source.as_deref().unwrap_or_default())
             .map(|read| read.diagram)
             .map_err(|e| format!("{key} does not read: {e}"))
     }

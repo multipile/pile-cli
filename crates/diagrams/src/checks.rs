@@ -8,8 +8,8 @@
 
 use std::collections::BTreeSet;
 
-use diagram_format::Kind;
-use diagram_format::finding::nearest;
+use diagram_pipeline::format::Kind;
+use diagram_pipeline::format::finding::nearest;
 use graph::{Edge, Node, Relations};
 use query::{Database, Value};
 
@@ -414,7 +414,7 @@ fn unneeded(offset: usize, message: String) -> Wrong {
 }
 
 /// Holds one diagram that reads to the repository.
-pub(crate) fn hold(read: &diagram_format::Diagram, graph: Option<Graph>) -> Held {
+pub(crate) fn hold(read: &diagram_pipeline::format::Diagram, graph: Option<Graph>) -> Held {
     let mut said = meta::read(read);
     let mut held = Held {
         wrong: std::mem::take(&mut said.wrong),
