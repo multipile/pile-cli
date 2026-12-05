@@ -594,3 +594,77 @@ fn an_order_that_makes_lines_meet_is_hinted_as_a_note_and_breaks_nothing() {
     let v = r.result(&["doctor"]);
     assert_eq!(v["total"]["notes"], 0, "{v}");
 }
+
+#[test]
+fn render_as_mermaid_answers_with_it_and_writes_no_file_unless_asked() {
+    let r = with_diagram();
+    let v = r.result(&["diagram", "render", "--as", "mermaid", "deps"]);
+    assert_eq!(v["as"], "mermaid");
+    assert!(v["out"].is_null(), "no file: {v}");
+    assert!(v["width"].is_null() && v["height"].is_null());
+    let text = v["mermaid"].as_str().unwrap();
+    assert!(text.starts_with("flowchart TB\n"), "{text}");
+    assert!(
+        text.contains("Drawn from :/app/.pile/diagrams/deps.diagram"),
+        "{text}"
+    );
+    assert_eq!(v["marks"], serde_json::json!([]));
+    assert_eq!(v["legend"], "");
+    assert_eq!(v["dropped"], serde_json::json!(["focal"]), "lib is focal");
+    assert!(!r.path().join("deps.mermaid").exists());
+    assert!(!r.path().join("deps.html").exists());
+    // In text, the answer is the Mermaid itself, to paste.
+    let out = r.stdout(&[
+        "diagram", "render", "--as", "mermaid", "--format", "text", "deps",
+    ]);
+    assert_eq!(out, text);
+    // -o writes it, and .mmd and .mermaid say Mermaid without --as.
+    let v = r.result(&["diagram", "render", "-o", "out/deps.mmd", "deps"]);
+    assert_eq!(v["as"], "mermaid");
+    assert_eq!(v["out"], "out/deps.mmd");
+    assert_eq!(r.read("out/deps.mmd"), text);
+    let v = r.result(&["diagram", "render", "-o", "deps.mermaid", "deps"]);
+    assert_eq!(v["as"], "mermaid");
+}
+
+#[test]
+fn render_as_mermaid_in_markdown_is_a_block_to_paste_with_what_its_marks_mean() {
+    let r = with_change();
+    let md = r.stdout(&[
+        "diagram", "render", "--as", "mermaid", "--since", "main...", "--format", "markdown",
+        "flow",
+    ]);
+    assert!(
+        md.starts_with("`:/app/.pile/diagrams/flow.diagram`\n\n```mermaid\nflowchart TB\n"),
+        "{md}"
+    );
+    assert!(md.contains("\n```\n\n_+ added_\n"), "{md}");
+    // A command that answers no Markdown still refuses it.
+    let a = r.answered(&[], &["diagram", "list", "--format", "markdown"]);
+    assert_eq!(a.code, 2, "{}", a.stderr);
+}
+
+#[test]
+fn render_since_as_mermaid_marks_an_edited_diagram_and_one_a_change_touched() {
+    let r = with_change();
+    let v = r.result(&[
+        "diagram", "render", "--since", "main...", "--as", "mermaid", "flow",
+    ]);
+    assert_eq!(v["change"], "edited");
+    assert_eq!(v["marks"], serde_json::json!(["added"]));
+    let text = v["mermaid"].as_str().unwrap();
+    assert!(
+        text.contains("\"+ db\""),
+        "the db box is marked added: {text}"
+    );
+    assert!(text.contains("|\"+\"|"), "and the line to it: {text}");
+    // A diagram shown for a pile the change touched is marked, and its
+    // legend says so: it is still, but Mermaid is still too.
+    let v = r.result(&[
+        "diagram", "render", "--since", "main...", "--as", "mermaid", "deps",
+    ]);
+    assert_eq!(v["change"], "piles");
+    assert_eq!(v["marks"], serde_json::json!(["changed"]));
+    assert_eq!(v["legend"], "~ stands for what this change touched");
+    assert!(v["mermaid"].as_str().unwrap().contains("\"~ lib\""), "{v}");
+}

@@ -299,7 +299,7 @@ fn only_gitdiff_answers_in_markdown() {
         assert_eq!(
             a.stderr,
             format!(
-                "pile: pile {} answers in text or json, and only pile gitdiff answers in markdown\n",
+                "pile: pile {} answers in text or json, and only pile gitdiff and pile diagram render answer in markdown\n",
                 args[0]
             )
         );

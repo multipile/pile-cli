@@ -1,6 +1,7 @@
 The diagrams a repository keeps in the `diagrams/` of its piles' homes:
 which files they are, what each says of the graph, what doctor finds
-wrong with each, and how one is drawn as a page or a picture.
+wrong with each, and how one is drawn as a page or a picture, or written
+as Mermaid.
 
 What belongs here is what ties a diagram to the repository: finding the
 files among those the homes hold, and holding each to the rules of its
@@ -12,8 +13,8 @@ reason. So does what follows from them: which nodes and edges a diagram
 should show and does not, which of those it stands for a change
 touched, and what changed in an edited diagram: what its two versions
 draw differently, and each box or line that now stands for something
-else. Handing a diagram that reads to multipile's diagrams to draw
-belongs here too, with the change this crate decides, and so does
+else. Handing a diagram that reads to multipile's diagrams to draw, or to
+write as Mermaid, belongs here too, with the change this crate decides, and so does
 passing on, as a note of doctor's, each hint they give of a file's own
 choice that draws worse than another. What a diagram may
 say, how it is laid out, how it looks and how it is rendered do not

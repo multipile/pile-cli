@@ -6,7 +6,8 @@
 //! (github.com/multipile/diagrams): what a diagram shows, and never where.
 //! That project reads a file, holds it to the rules every diagram and its
 //! type are held to, paints it into a document, and writes the document as
-//! a page or renders it as a picture. This crate finds the files among a
+//! a page or renders it as a picture, or writes the diagram as Mermaid,
+//! which a review platform such as GitHub draws by itself. This crate finds the files among a
 //! repository's declarations, and holds each to what only the repository
 //! can say.
 //!
@@ -261,16 +262,28 @@ pub enum As {
     Png,
     /// The diagram revealed, element by element.
     Gif,
+    /// Mermaid text, which a review platform draws by itself: written by
+    /// [`mermaid`], [`mermaid_diff`] and [`mermaid_marked`], not drawn.
+    Mermaid,
 }
 
 impl As {
-    pub const WORDS: [&'static str; 3] = ["html", "png", "gif"];
+    pub const WORDS: [&'static str; 4] = ["html", "png", "gif", "mermaid"];
 
     pub fn word(self) -> &'static str {
         match self {
             As::Html => "html",
             As::Png => "png",
             As::Gif => "gif",
+            As::Mermaid => "mermaid",
+        }
+    }
+
+    /// What a file's ending says to draw: `.mmd` and `.mermaid` are Mermaid.
+    pub fn from_ending(ending: &str) -> Option<As> {
+        match ending {
+            "mmd" => Some(As::Mermaid),
+            word => As::from_word(word),
         }
     }
 
@@ -279,6 +292,7 @@ impl As {
             "html" => Some(As::Html),
             "png" => Some(As::Png),
             "gif" => Some(As::Gif),
+            "mermaid" => Some(As::Mermaid),
             _ => None,
         }
     }
@@ -319,13 +333,7 @@ pub fn draw_diff(
     swapped: &Swapped,
     as_: As,
 ) -> Option<Result<Drawn, String>> {
-    let mut report = diagram_document::compare(before, after).ok()?;
-    for key in &swapped.elements {
-        report.change(Subject::element(key));
-    }
-    for (from, to) in &swapped.lines {
-        report.change(Subject::line(from, to));
-    }
+    let report = diff_report(before, after, swapped)?;
     let still = diagram_document::diff_document(before, after, &report, false).ok()?;
     let moving = match as_ {
         As::Gif => Some(diagram_document::diff_document(before, after, &report, true).ok()?),
@@ -342,7 +350,33 @@ pub fn draw_marked(
     touched: &Touched,
     as_: As,
 ) -> Result<Drawn, String> {
-    let report = Report {
+    let report = touched_report(touched);
+    let still = diagram_document::changed_document(diagram, &report);
+    draw_documents(&still, None, as_)
+}
+
+/// What two versions draw differently, as multipile's diagrams report it,
+/// with each element and line of `swapped` added as changed. None when the
+/// two are of different types.
+fn diff_report(
+    before: &diagram_format::Diagram,
+    after: &diagram_format::Diagram,
+    swapped: &Swapped,
+) -> Option<Report> {
+    let mut report = diagram_document::compare(before, after).ok()?;
+    for key in &swapped.elements {
+        report.change(Subject::element(key));
+    }
+    for (from, to) in &swapped.lines {
+        report.change(Subject::line(from, to));
+    }
+    Some(report)
+}
+
+/// Each element and each line of `touched`, by its key, reported as
+/// changed.
+fn touched_report(touched: &Touched) -> Report {
+    Report {
         changed: touched
             .elements
             .iter()
@@ -355,9 +389,86 @@ pub fn draw_marked(
             )
             .collect(),
         ..Report::default()
+    }
+}
+
+/// A diagram written as Mermaid, which a review platform such as GitHub
+/// draws by itself: Mermaid lays it out, so it can look nothing like the
+/// page or the picture, and shows what the file says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mermaid {
+    /// The Mermaid, with no fence around it, ending in a line break.
+    pub text: String,
+    /// The marks it uses, of `added`, `removed` and `changed`, in that
+    /// order: each element marked carries `+`, `−` or `~` in its label.
+    pub marks: Vec<&'static str>,
+    /// One line that says what each mark used means; empty for none.
+    pub legend: String,
+    /// What the file says that Mermaid cannot show, each once.
+    pub dropped: Vec<&'static str>,
+}
+
+fn write_mermaid(marked: &diagram_change::Marked, source: &str, touched: bool) -> Mermaid {
+    let options = diagram_mermaid::Options {
+        source: Some(source.to_string()),
     };
-    let still = diagram_document::changed_document(diagram, &report);
-    draw_documents(&still, None, as_)
+    let written = diagram_mermaid::write(marked, &options);
+    let legend = if touched {
+        // Only what the change touched is marked, and only as changed.
+        if written.marks.is_empty() {
+            String::new()
+        } else {
+            "~ stands for what this change touched".to_string()
+        }
+    } else {
+        diagram_mermaid::legend(&written.marks)
+    };
+    Mermaid {
+        text: written.text,
+        marks: written.marks.iter().map(|mark| mark.word()).collect(),
+        legend,
+        dropped: written.dropped,
+    }
+}
+
+/// A diagram that reads, written as Mermaid, with nothing marked. `source`
+/// is what its first lines say it was drawn from.
+pub fn mermaid(diagram: &diagram_format::Diagram, source: &str) -> Mermaid {
+    write_mermaid(
+        &diagram_change::Marked::plain(diagram.clone()),
+        source,
+        false,
+    )
+}
+
+/// A diagram's two versions written as Mermaid in one: the second, with
+/// what [`draw_diff`] marks marked, and what only the first had put back
+/// where it stood. None when the two are of different types.
+pub fn mermaid_diff(
+    before: &diagram_format::Diagram,
+    after: &diagram_format::Diagram,
+    swapped: &Swapped,
+    source: &str,
+) -> Option<Mermaid> {
+    let report = diff_report(before, after, swapped)?;
+    let marked = diagram_change::Marked::from_report(before.clone(), after.clone(), report).ok()?;
+    Some(write_mermaid(&marked, source, false))
+}
+
+/// A diagram written as Mermaid with what a change touched marked, as
+/// [`draw_marked`] marks it.
+pub fn mermaid_marked(
+    diagram: &diagram_format::Diagram,
+    touched: &Touched,
+    source: &str,
+) -> Mermaid {
+    let marked = diagram_change::Marked::from_report(
+        diagram.clone(),
+        diagram.clone(),
+        touched_report(touched),
+    )
+    .expect("a diagram is of its own type");
+    write_mermaid(&marked, source, true)
 }
 
 /// A document written as a page, rendered as a picture, or, given the
@@ -395,6 +506,9 @@ fn draw_documents(
             .map_err(|e| e.to_string()),
         (As::Gif, None) => {
             Err("it is still, so it is drawn as html or png, not as a gif".to_string())
+        }
+        (As::Mermaid, _) => {
+            Err("Mermaid is written, not drawn: pile writes it with mermaid".to_string())
         }
     }
 }

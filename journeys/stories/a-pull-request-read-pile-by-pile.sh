@@ -76,8 +76,8 @@ says "- \`M\` \`:/blog/ui/page.tsx\`" "a path with its letter"
 lacks "@auth" "and the unchanged piles are left out"
 
 refuses status --format markdown
-exits 2 "only gitdiff answers in markdown"
-says "only pile gitdiff answers in markdown" "and the refusal says which does"
+exits 2 "only gitdiff and diagram render answer in markdown"
+says "only pile gitdiff and pile diagram render answer in markdown" "and the refusal says which do"
 
 say "III. what the branch rewrote, as the base had it"
 

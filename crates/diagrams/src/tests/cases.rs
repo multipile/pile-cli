@@ -140,26 +140,44 @@ fn told(findings: &[Finding]) -> String {
 }
 
 /// Runs `check` on every case of a kind, and fails with every case it
-/// failed on, each by its name. Each case has a thread of its own, because
-/// a picture is slow to draw in a build that is not optimized.
+/// failed on, each by its name. The cases are checked a few at a time, on
+/// threads of their own, because a picture is slow to draw in a build that
+/// is not optimized, and an animation takes much memory to draw: a thread
+/// for every case at once runs out of it.
 fn every(kind: &str, check: impl Fn(&Case) -> Result<(), String> + Sync) {
     let cases = cases(kind);
-    let failed: Vec<String> = std::thread::scope(|scope| {
-        let running: Vec<_> = cases
-            .iter()
-            .map(|case| (case, scope.spawn(|| check(case))))
-            .collect();
-        running
-            .into_iter()
-            .filter_map(|(case, thread)| {
-                let why = match thread.join() {
-                    Ok(result) => result.err()?,
-                    Err(_) => "the check panicked".to_string(),
-                };
-                Some(format!("{}: {why}", case.name))
+    let threads = std::thread::available_parallelism()
+        .map_or(1, usize::from)
+        .clamp(1, 4);
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let results: Vec<Vec<(usize, Result<(), String>)>> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut done = Vec::new();
+                    loop {
+                        let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(case) = cases.get(n) else { break };
+                        let result =
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| check(case)))
+                                .unwrap_or_else(|_| Err("the check panicked".to_string()));
+                        done.push((n, result));
+                    }
+                    done
+                })
             })
+            .collect();
+        workers
+            .into_iter()
+            .map(|worker| worker.join().unwrap())
             .collect()
     });
+    let mut results: Vec<(usize, Result<(), String>)> = results.into_iter().flatten().collect();
+    results.sort_by_key(|(n, _)| *n);
+    let failed: Vec<String> = results
+        .into_iter()
+        .filter_map(|(n, result)| Some(format!("{}: {}", cases[n].name, result.err()?)))
+        .collect();
     assert!(
         failed.is_empty(),
         "{} of {} {kind} cases failed:\n{}",
@@ -196,6 +214,13 @@ fn every_valid_case_has_no_finding_and_is_drawn_as_a_page_and_a_picture() {
         }
         starts(draw(&diagram, As::Html), As::Html, HTML)?;
         starts(draw(&diagram, As::Png), As::Png, PNG)?;
+        let written = mermaid(&diagram, "case.diagram");
+        if !written.text.contains("Drawn from case.diagram") || !written.marks.is_empty() {
+            return Err(format!(
+                "it is not written as plain Mermaid:\n{}",
+                written.text
+            ));
+        }
         Ok(())
     });
 }
@@ -327,6 +352,28 @@ fn every_diff_case_is_compared_and_drawn_as_a_change_still_and_animated() {
         let gif = drawn(As::Gif, GIF)?;
         if gif.duration_ms.is_none() {
             return Err("its animation has no duration".to_string());
+        }
+        let written = mermaid_diff(&before, &after, &Swapped::default(), "case.diagram")
+            .ok_or("its two versions are not written as Mermaid")?;
+        let marked = written.marks.iter().any(|mark| {
+            // A label starts with its glyph; a line with no label is
+            // its glyph alone.
+            let glyph = match *mark {
+                "added" => "+",
+                "removed" => "−",
+                _ => "~",
+            };
+            written.text.contains(&format!("\"{glyph} "))
+                || written.text.contains(&format!("\"{glyph}\""))
+                || written.text.contains(&format!(": {glyph} "))
+                || written.text.contains(&format!(" as {glyph} "))
+                || written.text.contains(&format!(" {glyph} "))
+        });
+        if !written.marks.is_empty() && !marked {
+            return Err(format!(
+                "its Mermaid marks nothing it says it marks:\n{}",
+                written.text
+            ));
         }
         Ok(())
     });

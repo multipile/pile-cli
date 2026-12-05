@@ -61,9 +61,11 @@ impl Format {
     }
 }
 
-/// The commands that answer in Markdown. Every other command refuses
-/// `--format markdown` before it does anything.
-pub const MARKDOWN: &[&str] = &["gitdiff"];
+/// The commands that answer in Markdown, each by its words. Every other
+/// command refuses `--format markdown` before it does anything.
+/// `diagram render` answers in Markdown when it writes Mermaid, and in text
+/// otherwise.
+pub const MARKDOWN: &[&str] = &["gitdiff", "diagram render"];
 
 /// The variables that say an agent is running `pile`, in the order they are
 /// read. The first one set to anything but the empty string turns agent mode
@@ -349,8 +351,9 @@ pub fn no_markdown(command: &str) -> Refusal {
     Refusal::new(
         Code::FormatNotAnswered,
         format!(
-            "{command} answers in text or json, and only {} answers in markdown",
-            only.join(" and ")
+            "{command} answers in text or json, and only {} {} in markdown",
+            only.join(" and "),
+            if only.len() == 1 { "answers" } else { "answer" }
         ),
     )
 }

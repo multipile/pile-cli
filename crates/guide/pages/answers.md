@@ -8,9 +8,10 @@ Every command answers in one of two formats, chosen with `--format`:
 asks for text (`pile guide agent-mode`). The format changes how an answer
 is printed, never what a command does or what it exits with.
 
-`pile gitdiff` also answers in a third format, `markdown`, for a person who
-reads the answer where Markdown is rendered, such as a comment on a pull
-request. Every other command refuses `--format markdown` with
+`pile gitdiff` and `pile diagram render` also answer in a third format,
+`markdown`, for a person who reads the answer where Markdown is rendered,
+such as a comment on a pull request: diagram render answers so with
+`--as mermaid`. Every other command refuses `--format markdown` with
 `format-not-answered`, before it does anything. A refusal in `markdown` is
 printed as it is in text.
 
@@ -76,7 +77,7 @@ give these, before it does anything of its own:
 unknown-command      2  pile has no such command: pile --help lists them
 unknown-flag         2  the command has no such flag: its --help lists them
 unknown-format       2  --format is text, json or markdown
-format-not-answered  2  only pile gitdiff answers in markdown: use text or json
+format-not-answered  2  only gitdiff and diagram render answer in markdown
 usage                2  the command cannot take what was typed: its --help
 ```
 

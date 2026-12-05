@@ -264,17 +264,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagram-change"
+version = "0.1.0"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+dependencies = [
+ "diagram-format",
+]
+
+[[package]]
 name = "diagram-document"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=92420ba42d2fe02bcb777d15e55ae0dfa1edba85#92420ba42d2fe02bcb777d15e55ae0dfa1edba85"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
 dependencies = [
+ "diagram-change",
  "diagram-format",
 ]
 
 [[package]]
 name = "diagram-format"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=92420ba42d2fe02bcb777d15e55ae0dfa1edba85#92420ba42d2fe02bcb777d15e55ae0dfa1edba85"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
 dependencies = [
  "kdl",
 ]
@@ -282,16 +291,25 @@ dependencies = [
 [[package]]
 name = "diagram-html"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=92420ba42d2fe02bcb777d15e55ae0dfa1edba85#92420ba42d2fe02bcb777d15e55ae0dfa1edba85"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
 dependencies = [
  "base64",
  "diagram-document",
 ]
 
 [[package]]
+name = "diagram-mermaid"
+version = "0.1.0"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+dependencies = [
+ "diagram-change",
+ "diagram-format",
+]
+
+[[package]]
 name = "diagram-render"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=92420ba42d2fe02bcb777d15e55ae0dfa1edba85#92420ba42d2fe02bcb777d15e55ae0dfa1edba85"
+source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
 dependencies = [
  "diagram-document",
  "takumi",
@@ -301,9 +319,11 @@ dependencies = [
 name = "diagrams"
 version = "0.0.0"
 dependencies = [
+ "diagram-change",
  "diagram-document",
  "diagram-format",
  "diagram-html",
+ "diagram-mermaid",
  "diagram-render",
  "graph",
  "layout",
