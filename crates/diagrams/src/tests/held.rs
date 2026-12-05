@@ -1004,7 +1004,7 @@ fn a_box_that_stands_for_another_pile_under_its_key_is_marked_with_its_line() {
         page.contains("data-changed=\"2\"") && page.contains("data-removed=\"0\""),
         "{page}"
     );
-    assert!(page.contains("CHANGED: buyer → billing · buyer"), "{page}");
+    assert!(page.contains("CHANGED: buyer · buyer → billing"), "{page}");
     // Without what the caller found, the two versions are drawn the same.
     let read = |source: &str| diagram_pipeline::format::read(source).unwrap().diagram;
     let plain = draw_diff(&read(&before), &read(&after), &Swapped::default(), As::Html)

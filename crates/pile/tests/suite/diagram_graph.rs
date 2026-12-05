@@ -780,7 +780,7 @@ fn an_edited_diagram_marks_a_box_that_stands_for_another_pile_under_its_key() {
     let (page, none) = marked(&r, "services");
     assert_eq!(none, [true, true, false]);
     assert!(
-        page.contains("data-changed=\"2\"") && page.contains("CHANGED: posts → db · db"),
+        page.contains("data-changed=\"2\"") && page.contains("CHANGED: db · posts → db"),
         "the box, and the line that stands for the link to another pile: {page}"
     );
     for as_ in ["png", "gif"] {
