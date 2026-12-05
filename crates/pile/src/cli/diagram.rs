@@ -703,7 +703,16 @@ fn markdown(path: &str, mermaid: &diagrams::Mermaid) -> String {
     md.push_str(&fence);
     md.push('\n');
     if !mermaid.legend.is_empty() {
-        md.push_str(&format!("\n_{}_\n", mermaid.legend));
+        // Markdown's own marks in it are escaped: a legend that starts
+        // with ~ is not read as italics otherwise.
+        let mut legend = String::new();
+        for c in mermaid.legend.chars() {
+            if matches!(c, '~' | '*' | '_' | '`' | '\\') {
+                legend.push('\\');
+            }
+            legend.push(c);
+        }
+        md.push_str(&format!("\n_{legend}_\n"));
     }
     md
 }
