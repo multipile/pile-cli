@@ -90,7 +90,7 @@ field -c '.result.mermaid | contains("+ store")' true "and so does the new actor
 
 pp diagram render --as mermaid --since main... --format markdown layers
 says '~ lib' "the library's box is marked, since its code changed"
-says '_~ stands for what this change touched_' "and a line says what the mark means"
+says '_\~ stands for what this change touched_' "and a line says what the mark means, its ~ escaped so it stays in italics"
 
 say "III. the person beside it reads the Mermaid as it is"
 

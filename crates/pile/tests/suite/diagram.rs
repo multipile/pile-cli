@@ -639,6 +639,15 @@ fn render_as_mermaid_in_markdown_is_a_block_to_paste_with_what_its_marks_mean() 
         "{md}"
     );
     assert!(md.contains("\n```\n\n_+ added_\n"), "{md}");
+    // A legend that starts with ~ escapes it, or it is no italics.
+    let md = r.stdout(&[
+        "diagram", "render", "--as", "mermaid", "--since", "main...", "--format", "markdown",
+        "deps",
+    ]);
+    assert!(
+        md.ends_with("\n_\\~ stands for what this change touched_\n"),
+        "{md}"
+    );
     // A command that answers no Markdown still refuses it.
     let a = r.answered(&[], &["diagram", "list", "--format", "markdown"]);
     assert_eq!(a.code, 2, "{}", a.stderr);
