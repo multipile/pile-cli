@@ -21,3 +21,11 @@ repository = "https://github.com/multipile/pile-cli"
 strip = true
 lto = true
 codegen-units = 1
+
+# Every dependency is optimised, in a debug build and in the tests too. The
+# tests draw every diagram case as a picture and an animation, through
+# takumi and the gif and png encoders, which unoptimised take many times
+# longer. The workspace's own crates stay unoptimised, so a change to one
+# still rebuilds fast.
+[profile.dev.package."*"]
+opt-level = 2

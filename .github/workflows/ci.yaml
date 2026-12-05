@@ -1,5 +1,6 @@
-# Every push and pull request runs scripts/check. A push to main that passes
-# is tagged, then released: scripts/tag claims the next major.minor.patch by
+# Every push and pull request runs scripts/check, with its cross builds in
+# jobs of their own beside it. A push to main that passes is tagged, then
+# released: scripts/tag claims the next major.minor.patch by
 # pushing v<that>, and scripts/release cross-compiles the tagged commit and
 # publishes it. mise's github backend finds the release there. A v* tag
 # pushed by hand is checked and released by its own run.
@@ -30,19 +31,58 @@ on:
 # Every job that builds runs its script in the flake's shell, so it builds
 # with the toolchain flake.nix pins and flake.lock locks, the same one as on
 # a developer's machine.
+#
+# check and cross compile through sccache, which keeps what rustc compiled in
+# the GitHub Actions cache, so a run recompiles only the crates that changed.
+# sccache-action puts sccache on PATH and hands it the cache's token, and
+# the flake's shell keeps both. sccache caches no incremental build, so
+# CARGO_INCREMENTAL is off. The release jobs compile everything afresh,
+# from nothing any earlier run left.
 
 jobs:
+  # scripts/check, but for the cross builds, which the cross job runs.
   check:
     runs-on: ubuntu-latest
+    env:
+      CROSS: 0
+      SCCACHE_GHA_ENABLED: 'true'
+      RUSTC_WRAPPER: sccache
+      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # scripts/build stamps the commit
       - uses: cachix/install-nix-action@v31
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - run: nix develop -c scripts/check
+      - if: always()
+        run: sccache --show-stats
+
+  # Each platform a release is built for, built beside check, one job each,
+  # so that a commit that no longer builds for one fails on its own push.
+  cross:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [darwin/arm64, darwin/amd64, linux/arm64, linux/amd64]
+    env:
+      PLATFORMS: ${{ matrix.platform }}
+      SCCACHE_GHA_ENABLED: 'true'
+      RUSTC_WRAPPER: sccache
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scripts/cross stamps the commit
+      - uses: cachix/install-nix-action@v31
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - run: nix develop -c scripts/cross
+      - if: always()
+        run: sccache --show-stats
 
   tag:
-    needs: check
+    needs: [check, cross]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -72,7 +112,7 @@ jobs:
 
   # A tag pushed by hand, whose own run this is.
   release:
-    needs: check
+    needs: [check, cross]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
