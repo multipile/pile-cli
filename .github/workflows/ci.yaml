@@ -11,6 +11,11 @@
 # release ask for contents: write, which covers pushing a tag and writing a
 # release; check only reads.
 #
+# On a pull request, the piles job shows it by pile, with
+# multipile/generate-pile-diff-action, run with the pile the cross job built
+# for linux/amd64 from the pull request: a change to how pile shows a pull
+# request is seen on the pull request that makes it.
+#
 # Once a release is published, the tap job moves the formula in
 # multipile/homebrew-tap to it, with scripts/tap; the attest job attests
 # where each of its archives was built; and the nix job points the flake's
@@ -80,6 +85,41 @@ jobs:
       - run: nix develop -c scripts/cross
       - if: always()
         run: sccache --show-stats
+      # The pile the piles job shows the pull request with.
+      - if: github.event_name == 'pull_request' && matrix.platform == 'linux/amd64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pile-linux-amd64
+          path: bin/pile-linux-amd64
+          retention-days: 1
+
+  # The pull request by pile: one comment with the piles it changed and the
+  # diagrams it touches, kept up to date on every push, drawn by the pile
+  # this pull request builds. A pull request from a fork gets no comment,
+  # and the job summary still shows it.
+  piles:
+    needs: cross
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # for the comment
+    steps:
+      # The pull request's own head, with its history, so pile can find
+      # where it left its base.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: pile-linux-amd64
+          path: ${{ runner.temp }}/pile
+      - run: chmod +x "$RUNNER_TEMP/pile/pile-linux-amd64"
+      - uses: multipile/generate-pile-diff-action@v0
+        with:
+          pile-binary: ${{ runner.temp }}/pile/pile-linux-amd64
+          diagrams: mermaid
 
   tag:
     needs: [check, cross]
