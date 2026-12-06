@@ -95,7 +95,8 @@ jobs:
 
   # The pull request by pile: one comment with the piles it changed and the
   # diagrams it touches, kept up to date on every push, drawn by the pile
-  # this pull request builds. A pull request from a fork gets no comment,
+  # this pull request builds, and an agent's review of it, which reads the
+  # repository with that pile too. A pull request from a fork gets no comment,
   # and the job summary still shows it.
   piles:
     needs: cross
@@ -103,7 +104,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write # for the comment
+      pull-requests: write # for the comments
+      id-token: write # for claude-code-action
     steps:
       # The pull request's own head, with its history, so pile can find
       # where it left its base.
@@ -116,10 +118,47 @@ jobs:
           name: pile-linux-amd64
           path: ${{ runner.temp }}/pile
       - run: chmod +x "$RUNNER_TEMP/pile/pile-linux-amd64"
-      - uses: multipile/generate-pile-diff-action@v0
+      - id: piles
+        uses: multipile/generate-pile-diff-action@v0
         with:
           pile-binary: ${{ runner.temp }}/pile/pile-linux-amd64
           diagrams: mermaid
+      # The agent's review of each changed pile against its intent, posted
+      # as one comment that pile-review-comment keeps up to date. The token
+      # comes from `claude setup-token`. Without it (a pull request from a
+      # fork gets no secrets), with no pile changed, or on a draft, there is
+      # no review.
+      - name: Decide whether to review
+        id: review
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set, so the review is skipped"
+          elif [ "$CHANGED" = 0 ]; then
+            echo "::notice::no pile changed, so the review is skipped"
+          elif [ "$DRAFT" = true ]; then
+            echo "::notice::the pull request is a draft, so the review is skipped"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CHANGED: ${{ steps.piles.outputs.changed-piles }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+      # The agent gets only the tools the review needs: it can't write to
+      # GitHub but through pile-review-comment.
+      - uses: anthropics/claude-code-action@v1
+        if: steps.review.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }} # for pile-review-comment and gh pr view
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          plugin_marketplaces: https://github.com/multipile/multipile-agent-plugins.git
+          plugins: gitrepo@multipile
+          prompt: ${{ steps.piles.outputs.prompt }}
+          # What pile guide review runs, and pile-review-comment to post.
+          claude_args: |
+            --allowedTools "Read,Glob,Grep,Write,Bash(pile:*),Bash(pile-review-comment:*),Bash(command -v pile),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(gh pr view:*),Bash(gh pr diff:*)"
 
   tag:
     needs: [check, cross]
