@@ -22,7 +22,7 @@ query = { path = "../query" }
 # written from it (html); the picture takumi renders from it (render); and
 # the Mermaid written from the marked diagram, which a review platform draws
 # by itself (mermaid).
-diagram-pipeline = { git = "https://github.com/multipile/diagrams", rev = "aa35bca5df2da17b646be8cc7a06d949aca543af" }
+diagram-pipeline = { git = "https://github.com/multipile/diagrams", rev = "8c6070a49a1ac64d637f4864107efb2049ca8f7b" }
 
 [dev-dependencies]
 # The tests read the manifest of the diagrams' cases.
