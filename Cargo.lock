@@ -266,7 +266,7 @@ dependencies = [
 [[package]]
 name = "diagram-change"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "diagram-format",
 ]
@@ -274,7 +274,7 @@ dependencies = [
 [[package]]
 name = "diagram-document"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "diagram-change",
  "diagram-format",
@@ -283,7 +283,7 @@ dependencies = [
 [[package]]
 name = "diagram-format"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "kdl",
 ]
@@ -291,7 +291,7 @@ dependencies = [
 [[package]]
 name = "diagram-html"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "base64",
  "diagram-document",
@@ -300,7 +300,7 @@ dependencies = [
 [[package]]
 name = "diagram-mermaid"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "diagram-change",
  "diagram-format",
@@ -309,7 +309,7 @@ dependencies = [
 [[package]]
 name = "diagram-pipeline"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "diagram-change",
  "diagram-document",
@@ -322,7 +322,7 @@ dependencies = [
 [[package]]
 name = "diagram-render"
 version = "0.1.0"
-source = "git+https://github.com/multipile/diagrams?rev=6d4b1566d2310fab2d57501bf7bb04f78b2367b3#6d4b1566d2310fab2d57501bf7bb04f78b2367b3"
+source = "git+https://github.com/multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b#8c6070a49a1ac64d637f4864107efb2049ca8f7b"
 dependencies = [
  "diagram-document",
  "takumi",
