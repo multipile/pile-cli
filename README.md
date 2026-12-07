@@ -42,7 +42,7 @@ Or download the archive for your platform from the [releases page](https://githu
 
 ## Build
 
-The toolchain is pinned in `flake.nix`, so building needs [Nix](https://nixos.org) with flakes.
+The toolchain is pinned in `flake.nix` and `.tack/`, so building needs [Nix](https://nixos.org) with flakes.
 
 ```sh
 nix develop -c scripts/build    # writes bin/pile

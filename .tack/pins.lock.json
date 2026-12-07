@@ -1,0 +1,54 @@
+{
+  "$declared": {
+    "crane": "github:ipetkov/crane",
+    "diagrams": "github:multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "nixpkgs-unstable": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "rust-overlay": "github:oxalica/rust-overlay"
+  },
+  "crane": {
+    "type": "github",
+    "owner": "ipetkov",
+    "repo": "crane",
+    "rev": "79fd63528501446749c09f08cad486a58c7d173e",
+    "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
+    "lastModified": 1793836618,
+    "public": true
+  },
+  "diagrams": {
+    "type": "github",
+    "owner": "multipile",
+    "repo": "diagrams",
+    "rev": "8c6070a49a1ac64d637f4864107efb2049ca8f7b",
+    "narHash": "sha256-VnY2p4SnPFRiWoQWcT87N8VKqk45cAB5UPVZMXvLZvE=",
+    "lastModified": 1796529982,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
+    "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
+    "lastModified": 1794042290,
+    "public": true
+  },
+  "nixpkgs-unstable": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+    "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+    "lastModified": 1796122893,
+    "public": true
+  },
+  "rust-overlay": {
+    "type": "github",
+    "owner": "oxalica",
+    "repo": "rust-overlay",
+    "rev": "b70538330f20adc9665afa2976471eb5b85ebd1f",
+    "narHash": "sha256-J+4v+Olc/2mN/bSc9CuAQ/PB7c0w1mzDJK8JvS7rKmM=",
+    "lastModified": 1794216702,
+    "public": true
+  }
+}
