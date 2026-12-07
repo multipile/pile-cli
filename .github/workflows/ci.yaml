@@ -40,43 +40,37 @@ on:
 # with the toolchain .tack pins and locks, the same one as on a developer's
 # machine.
 #
-# lint, test and cross compile through sccache, which keeps what rustc
-# compiled in the GitHub Actions cache, so a run recompiles only the crates
-# that changed. sccache-action puts sccache on PATH and hands it the cache's
-# token, and the flake's shell keeps both. sccache caches no incremental
-# build, so CARGO_INCREMENTAL is off. The release-build jobs compile
-# everything afresh, from nothing any earlier run left.
+# lint, test and cross keep what they compiled of the dependencies in the
+# GitHub Actions cache, with rust-cache: the whole of target/ but the
+# workspace's own crates, one entry for each job, keyed by Cargo.lock and the
+# toolchain. A run restores its job's entry, from its own branch or from main,
+# and recompiles only what changed. rust-cache asks rustc and cargo for the
+# key, which are in the flake's shell only, so it runs them there. The
+# release-build jobs compile everything afresh, from nothing any earlier run
+# left.
 
 jobs:
   # The pins of multipile's diagrams, the formatting and clippy.
   lint:
     runs-on: ubuntu-latest
-    env:
-      SCCACHE_GHA_ENABLED: 'true'
-      RUSTC_WRAPPER: sccache
-      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
-      - uses: mozilla-actions/sccache-action@v0.0.11
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          cmd-format: nix develop -c {0}
       - run: nix develop -c scripts/check pins lint
-      - if: always()
-        run: sccache --show-stats
 
   # Every crate's tests.
   test:
     runs-on: ubuntu-latest
-    env:
-      SCCACHE_GHA_ENABLED: 'true'
-      RUSTC_WRAPPER: sccache
-      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
-      - uses: mozilla-actions/sccache-action@v0.0.11
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          cmd-format: nix develop -c {0}
       - run: nix develop -c scripts/check test
-      - if: always()
-        run: sccache --show-stats
 
   # Each platform a release is built for, one job each, so that a commit
   # that no longer builds for one fails on its own push. The pile built for
@@ -89,22 +83,21 @@ jobs:
         platform: [darwin/arm64, darwin/amd64, linux/arm64, linux/amd64]
     env:
       PLATFORMS: ${{ matrix.platform }}
-      SCCACHE_GHA_ENABLED: 'true'
-      RUSTC_WRAPPER: sccache
-      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # scripts/cross stamps the commit
       - uses: cachix/install-nix-action@v31
-      - uses: mozilla-actions/sccache-action@v0.0.11
+      # One entry for each platform: each builds a target of its own.
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          cmd-format: nix develop -c {0}
+          key: ${{ matrix.platform }}
       - run: nix develop -c scripts/cross
       - if: matrix.platform == 'linux/amd64'
         run: nix develop -c scripts/check journeys doctor
         env:
           PILE_BIN: bin/pile-linux-amd64
-      - if: always()
-        run: sccache --show-stats
       # The pile the piles job shows the pull request with.
       - if: github.event_name == 'pull_request' && matrix.platform == 'linux/amd64'
         uses: actions/upload-artifact@v4
