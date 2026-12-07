@@ -3,8 +3,7 @@
 
   # Every tool a script here runs comes from these inputs, pinned by
   # flake.lock. Rust is an exact version, never latest. The rest are the
-  # versions nixpkgs holds at the pinned commit, and zig is named by its
-  # version, because nixpkgs' default zig moves.
+  # versions nixpkgs holds at the pinned commit.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rust-overlay = {
@@ -64,10 +63,11 @@
                 "x86_64-apple-darwin"
               ];
             };
-            zig = pkgs.zig_0_16;
-            # nixpkgs wraps cargo-zigbuild with its own zig. This is the same
-            # zig as the shell's, so every link uses one zig.
-            cargo-zigbuild = pkgs.cargo-zigbuild.override { inherit zig; };
+            # nixpkgs wraps cargo-zigbuild with the zig it builds it with,
+            # and that zig is the only one any build here uses. It is taken
+            # as nixpkgs builds it, so it comes from nixpkgs' binary cache:
+            # a zig of our own would make it a package nothing has built.
+            cargo-zigbuild = pkgs.cargo-zigbuild;
             craneLib = (crane.mkLib pkgs).overrideToolchain toolchain;
             src = pkgs.lib.cleanSourceWith {
               src = ./.;
@@ -99,7 +99,6 @@
             inherit
               pkgs
               toolchain
-              zig
               cargo-zigbuild
               craneLib
               common
@@ -209,7 +208,6 @@
         {
           pkgs,
           toolchain,
-          zig,
           cargo-zigbuild,
           diagramCases,
           ...
@@ -219,7 +217,6 @@
             DIAGRAM_CASES = "${diagramCases}";
             packages = [
               toolchain
-              zig
               cargo-zigbuild
               pkgs.jq
               pkgs.asciinema
@@ -227,13 +224,12 @@
               pkgs.curl
             ];
             # bin/ is first on PATH, so `pile` is what scripts/build last
-            # wrote. On Linux, a build for this machine links with zig
-            # (scripts/zig-cc), not with whatever cc the machine has.
+            # wrote. A build for this machine, the tests' among them, compiles
+            # and links with the cc the shell itself brings from nixpkgs, not
+            # with whatever cc the machine has.
             shellHook = ''
               root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
               export PATH="$root/bin:$PATH"
-              export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$root/scripts/zig-cc"
-              export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$root/scripts/zig-cc"
             '';
           };
         }
