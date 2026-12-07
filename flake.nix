@@ -22,6 +22,9 @@
       inputs.rust-overlay.follows = "rust-overlay";
       inputs.crane.follows = "crane";
     };
+    # nixpkgs-unstable, for tack alone: it holds a tack that builds, which
+    # cache.nixos.org has built, and nixpkgs above does not yet.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
   outputs =
@@ -31,6 +34,7 @@
       rust-overlay,
       crane,
       diagrams,
+      nixpkgs-unstable,
     }:
     let
       systems = [
@@ -94,6 +98,8 @@
             # and cases.json, which lists them. The tests are told where it
             # is in DIAGRAM_CASES, here in checks.test and in the shell.
             diagramCases = diagrams.packages.${system}.cases;
+            # tack, which pins Nix inputs.
+            tack = nixpkgs-unstable.legacyPackages.${system}.tack;
           in
           f {
             inherit
@@ -104,6 +110,7 @@
               common
               cargoArtifacts
               diagramCases
+              tack
               ;
           }
         );
@@ -210,6 +217,7 @@
           toolchain,
           cargo-zigbuild,
           diagramCases,
+          tack,
           ...
         }:
         {
@@ -222,6 +230,7 @@
               pkgs.asciinema
               pkgs.git
               pkgs.curl
+              tack
             ];
             # bin/ is first on PATH, so `pile` is what scripts/build last
             # wrote. A build for this machine, the tests' among them, compiles
