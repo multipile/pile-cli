@@ -1,0 +1,27 @@
+# What flake.nix is built from, each pin locked in pins.lock.json. tack
+# keeps both: `tack update <pin>` moves a pin and writes the lock, and
+# `tack look` says how far each pin is behind. pins.toml says where each
+# pin comes from, and the lock which commit it is at.
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.rust-overlay]
+url = "github:oxalica/rust-overlay"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.crane]
+url = "github:ipetkov/crane"
+
+# multipile's diagrams, for their cases, which the tests of crates/diagrams
+# run. The commit here is the one crates/diagrams/Cargo.toml pins the
+# crates to, and scripts/pins fails when the two differ. A plain
+# `tack update` leaves it where it is.
+[inputs.diagrams]
+url = "github:multipile/diagrams?rev=8c6070a49a1ac64d637f4864107efb2049ca8f7b"
+follows = { nixpkgs = "nixpkgs", rust-overlay = "rust-overlay", crane = "crane" }
+
+# nixpkgs-unstable, for tack alone: it holds a tack that builds, which
+# cache.nixos.org has built, and nixpkgs above does not yet.
+[inputs.nixpkgs-unstable]
+url = "github:NixOS/nixpkgs/nixpkgs-unstable"

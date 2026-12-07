@@ -34,8 +34,8 @@ on:
   pull_request:
 
 # Every job that builds runs its script in the flake's shell, so it builds
-# with the toolchain flake.nix pins and flake.lock locks, the same one as on
-# a developer's machine.
+# with the toolchain .tack pins and locks, the same one as on a developer's
+# machine.
 #
 # check and cross compile through sccache, which keeps what rustc compiled in
 # the GitHub Actions cache, so a run recompiles only the crates that changed.

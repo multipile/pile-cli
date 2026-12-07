@@ -1,42 +1,28 @@
 {
   description = "pile, the binary of multipile: the toolchain it is built, checked and released with";
 
-  # Every tool a script here runs comes from these inputs, pinned by
-  # flake.lock. Rust is an exact version, never latest. The rest are the
-  # versions nixpkgs holds at the pinned commit.
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    crane.url = "github:ipetkov/crane";
-    # multipile's diagrams, for their cases as data: the diagrams they
-    # promise something about, which the tests of crates/diagrams run. Only
-    # that output is used, never their code, which is a Cargo dependency.
-    # flake.lock pins this to the commit crates/diagrams/Cargo.toml pins the
-    # crates to, and scripts/pins fails when the two differ.
-    diagrams = {
-      url = "github:multipile/diagrams";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "rust-overlay";
-      inputs.crane.follows = "crane";
-    };
-    # nixpkgs-unstable, for tack alone: it holds a tack that builds, which
-    # cache.nixos.org has built, and nixpkgs above does not yet.
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  };
-
+  # Every tool a script here runs comes from the pins in .tack/pins.toml,
+  # locked by .tack/pins.lock.json: tack keeps them, the shell brings tack,
+  # and `import ./.tack` hands the pins over. Rust is an exact version,
+  # never latest. The rest are the versions nixpkgs holds at the pinned
+  # commit, and tack the one nixpkgs-unstable holds.
+  #
+  # Among the pins are multipile's diagrams, for their cases as data: the
+  # diagrams they promise something about, which the tests of
+  # crates/diagrams run. Only that output is used, never their code, which
+  # is a Cargo dependency. pins.toml pins them to the commit
+  # crates/diagrams/Cargo.toml pins the crates to, and scripts/pins fails
+  # when the two differ.
   outputs =
-    {
-      self,
-      nixpkgs,
-      rust-overlay,
-      crane,
-      diagrams,
-      nixpkgs-unstable,
-    }:
+    { self }:
     let
+      inherit (import ./.tack)
+        nixpkgs
+        nixpkgs-unstable
+        rust-overlay
+        crane
+        diagrams
+        ;
       systems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -77,13 +63,17 @@
               src = ./.;
               # More than Cargo's own files: the guide's pages are Markdown,
               # which the crates read when they are built, and the tests
-              # read their fixtures, piles among them.
+              # read their fixtures, piles among them. Less than them too:
+              # .tack/pins.toml is TOML, but no crate's.
               filter =
                 path: type:
-                (craneLib.filterCargoSources path type)
-                || pkgs.lib.hasSuffix ".md" path
-                || pkgs.lib.hasInfix "/tests/fixtures" path
-                || pkgs.lib.hasInfix "/.pile" path;
+                !(pkgs.lib.hasInfix "/.tack" path)
+                && (
+                  (craneLib.filterCargoSources path type)
+                  || pkgs.lib.hasSuffix ".md" path
+                  || pkgs.lib.hasInfix "/tests/fixtures" path
+                  || pkgs.lib.hasInfix "/.pile" path
+                );
             };
             common = {
               inherit src;

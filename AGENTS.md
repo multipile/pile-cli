@@ -34,20 +34,27 @@ wrote. Git does not track it, so it can be stale.
 
 A dependency the code needs is a Cargo dependency. One that is not on
 crates.io is a `git` dependency pinned to a commit with `rev`. A tool a
-script needs is added to the shell's `packages` in `flake.nix`, and
-`nix flake lock --update-input <input>` moves what an input pins.
+script needs is added to the shell's `packages` in `flake.nix`.
+
+What `flake.nix` is built from is pinned with tack, which the shell
+brings: `.tack/pins.toml` says where each pin comes from, and
+`.tack/pins.lock.json` locks it. `tack add` adds a pin, `tack look` says
+how far each is behind, and `tack update <pin>` moves one. A plain
+`tack update` moves every pin it can. Commit `.tack/` with the change
+that needs it.
 
 multipile's diagrams are pinned in two places, to one commit:
 `crates/diagrams/Cargo.toml` pins their top crate, `diagram-pipeline`, with `rev`,
-and `flake.lock` pins the flake input `diagrams`, whose cases the tests
-run. Move both together, and commit `Cargo.lock` and `flake.lock` with the
-manifest. `scripts/pins`, which the check runs first, fails when they
-differ.
+and `.tack/pins.toml` pins `diagrams`, whose cases the tests run, with
+`?rev=` in its `url`. Move both together, and commit `Cargo.lock` and
+`.tack/pins.lock.json` with them. `scripts/pins`, which the check runs
+first, fails when they differ.
 
 ```sh
-# write the commit as the rev of diagram-pipeline, then
+# write the commit as the rev of diagram-pipeline, and as the rev in the
+# url of diagrams in .tack/pins.toml, then
 cargo update -p diagram-pipeline
-nix flake lock --override-input diagrams github:multipile/diagrams/<commit>
+tack update diagrams
 ```
 
 ### The piles
