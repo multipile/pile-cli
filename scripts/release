@@ -18,6 +18,16 @@
 # The release's page says only which commit it was built from. Release notes
 # are not part of this repository yet.
 #
+# A release can also be built and published in two goes, as CI does, so
+# that each platform builds on a machine of its own, side by side:
+#
+#   scripts/release --build [tag]   build PLATFORMS (all of them, unset)
+#                                   into bin/pile-<os>-<arch>, and publish
+#                                   nothing; it needs no RELEASE_TOKEN
+#   scripts/release --built [tag]   publish the binaries already in bin/,
+#                                   built by --build at this same tag, and
+#                                   build nothing
+#
 # The release is made as a draft, filled, and only then published. It is
 # published only when every platform built: a release with a platform
 # missing is no release. A run that fails halfway deletes its draft and
@@ -27,7 +37,14 @@
 # release is left alone, and so is one that GitHub could not say about:
 # only a "not found" means the tag is not released yet.
 set -eu
-: "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}"
+mode=all
+case ${1:-} in
+  --build) mode=build; shift ;;
+  --built) mode=built; shift ;;
+esac
+if [ "$mode" != build ]; then
+  : "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}"
+fi
 server=${GITHUB_SERVER_URL:-https://github.com}
 repo=${GITHUB_REPOSITORY:-multipile/pile-cli}
 platforms="darwin/arm64 darwin/amd64 linux/arm64 linux/amd64"
@@ -68,6 +85,11 @@ if [ "$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)" != "$commi
   exit 1
 fi
 
+if [ "$mode" = build ]; then
+  PLATFORMS=${PLATFORMS:-$platforms} VERSION=$version scripts/cross
+  exit 0
+fi
+
 request() {
   curl -sS -H "Authorization: Bearer $RELEASE_TOKEN" \
     -H "Accept: application/vnd.github+json" \
@@ -100,12 +122,33 @@ cleanup() {
 trap cleanup EXIT
 
 # scripts/cross runs on its own, not into a pipe, so that set -e stops here
-# when any platform fails to build.
-PLATFORMS=$platforms VERSION=$version scripts/cross >"$dist/built"
+# when any platform fails to build. With --built, the binaries are the ones
+# already in bin/, and a platform missing there fails below.
+if [ "$mode" = built ]; then
+  # Each binary says which commit and version it was built as, in strings
+  # it holds as they are. One that does not say this commit and this
+  # version was built from something else, and is no part of this release.
+  short=$(printf '%s' "$commit" | cut -c1-7)
+  for platform in $platforms; do
+    out=bin/pile-${platform%/*}-${platform#*/}
+    if [ ! -f "$out" ]; then
+      continue
+    fi
+    if ! LC_ALL=C grep -qaF "$short" "$out" || ! LC_ALL=C grep -qaF "$version" "$out"; then
+      echo "$out was not built as $version at $short; nothing was published" >&2
+      exit 1
+    fi
+    echo "$out"
+  done >"$dist/built"
+else
+  PLATFORMS=$platforms VERSION=$version scripts/cross >"$dist/built"
+fi
 while read -r out; do
   name=${out#bin/pile-}
   mkdir "$dist/$name"
+  # A binary carried from another machine may have lost its mode on the way.
   cp "$out" "$dist/$name/pile"
+  chmod 755 "$dist/$name/pile"
   tar -czf "$dist/pile-$version-$name.tar.gz" -C "$dist/$name" pile
   rm -rf "${dist:?}/$name"
 done <"$dist/built"

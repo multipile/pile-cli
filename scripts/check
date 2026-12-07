@@ -2,27 +2,51 @@
 # The whole check: hold the two pins of multipile's diagrams to one commit,
 # build bin/pile, check the formatting, run clippy and every crate's tests,
 # run every journey against bin/pile, build for every platform a release is
-# built for, then ask bin/pile doctor about this repository's own piles. Run it from the root, in the flake's shell. CI runs it on every push and
-# pull request.
+# built for, then ask bin/pile doctor about this repository's own piles. Run
+# it from the root, in the flake's shell. CI runs it on every push and pull
+# request.
+#
+# Each of those is a step, and naming steps runs only those, in the order
+# given: scripts/check lint test. The steps are pins, build, lint (the
+# formatting and clippy), test, journeys, cross and doctor. With none named,
+# it runs them all, in that order. CI runs them in jobs of their own, side by
+# side.
+#
+# journeys and doctor ask bin/pile, or the binary PILE_BIN names, so they can
+# run against a pile built elsewhere. CI runs them against the one its cross
+# job built for linux/amd64.
 #
 # cross is here so that a commit that no longer compiles or links for one of
 # a release's platforms fails on its own push, not at the next release. It
 # proves only that the binaries build. No runner here is a Mac, so the macOS
 # binaries are linked and never run.
 #
-# CROSS=0 leaves the cross builds out. CI does, because it builds each
-# release platform in a job of its own, beside this one.
-#
 # doctor is last, and prints its report only when it finds a problem, so
 # the check fails with the report in front of whoever ran it.
 set -eu
-scripts/pins
-scripts/build
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
-QUIET=1 PILE_BIN="$PWD/bin/pile" journeys/run
-if [ "${CROSS:-1}" != 0 ]; then
-  scripts/cross >/dev/null
+pile=${PILE_BIN:-bin/pile}
+case $pile in
+  /*) ;;
+  *) pile=$PWD/$pile ;;
+esac
+if [ $# -eq 0 ]; then
+  set -- pins build lint test journeys cross doctor
 fi
-bin/pile doctor --format text >/dev/null || bin/pile doctor --format text
+for step; do
+  case $step in
+    pins) scripts/pins ;;
+    build) scripts/build ;;
+    lint)
+      cargo fmt --all --check
+      cargo clippy --workspace --all-targets --locked -- -D warnings
+      ;;
+    test) cargo test --workspace --locked ;;
+    journeys) QUIET=1 PILE_BIN="$pile" journeys/run ;;
+    cross) scripts/cross >/dev/null ;;
+    doctor) "$pile" doctor --format text >/dev/null || "$pile" doctor --format text ;;
+    *)
+      echo "scripts/check has no step $step; its steps are pins, build, lint, test, journeys, cross and doctor" >&2
+      exit 2
+      ;;
+  esac
+done

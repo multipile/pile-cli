@@ -1,15 +1,18 @@
-# Every push and pull request runs scripts/check, with its cross builds in
-# jobs of their own beside it. A push to main that passes is tagged, then
-# released: scripts/tag claims the next major.minor.patch by
-# pushing v<that>, and scripts/release cross-compiles the tagged commit and
-# publishes it. mise's github backend finds the release there. A v* tag
-# pushed by hand is checked and released by its own run.
+# Every push and pull request runs scripts/check, its steps in jobs of their
+# own, side by side: lint, test, and cross, one job for each platform a
+# release is built for. The cross job for linux/amd64 also runs the journeys
+# and doctor, against the pile it built. A push to main that passes is
+# tagged, then released: scripts/tag claims the next major.minor.patch by
+# pushing v<that>, the release-build jobs build the tagged commit, each
+# platform on a machine of its own, and the release job publishes what they
+# built. mise's github backend finds the release there. A v* tag pushed by
+# hand is checked and released by its own run.
 #
 # The run on main releases its tag itself, because GitHub starts no run for
 # a push made with the GITHUB_TOKEN it hands a run. So the tag it pushes
 # would start nothing. Every job works with that token. The jobs that tag and
 # release ask for contents: write, which covers pushing a tag and writing a
-# release; check only reads.
+# release; the rest only read.
 #
 # On a pull request, the piles job shows it by pile, with
 # multipile/generate-pile-diff-action, run with the pile the cross job built
@@ -37,34 +40,47 @@ on:
 # with the toolchain .tack pins and locks, the same one as on a developer's
 # machine.
 #
-# check and cross compile through sccache, which keeps what rustc compiled in
-# the GitHub Actions cache, so a run recompiles only the crates that changed.
-# sccache-action puts sccache on PATH and hands it the cache's token, and
-# the flake's shell keeps both. sccache caches no incremental build, so
-# CARGO_INCREMENTAL is off. The release jobs compile everything afresh,
-# from nothing any earlier run left.
+# lint, test and cross compile through sccache, which keeps what rustc
+# compiled in the GitHub Actions cache, so a run recompiles only the crates
+# that changed. sccache-action puts sccache on PATH and hands it the cache's
+# token, and the flake's shell keeps both. sccache caches no incremental
+# build, so CARGO_INCREMENTAL is off. The release-build jobs compile
+# everything afresh, from nothing any earlier run left.
 
 jobs:
-  # scripts/check, but for the cross builds, which the cross job runs.
-  check:
+  # The pins of multipile's diagrams, the formatting and clippy.
+  lint:
     runs-on: ubuntu-latest
     env:
-      CROSS: 0
       SCCACHE_GHA_ENABLED: 'true'
       RUSTC_WRAPPER: sccache
       CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # scripts/build stamps the commit
       - uses: cachix/install-nix-action@v31
       - uses: mozilla-actions/sccache-action@v0.0.11
-      - run: nix develop -c scripts/check
+      - run: nix develop -c scripts/check pins lint
       - if: always()
         run: sccache --show-stats
 
-  # Each platform a release is built for, built beside check, one job each,
-  # so that a commit that no longer builds for one fails on its own push.
+  # Every crate's tests.
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SCCACHE_GHA_ENABLED: 'true'
+      RUSTC_WRAPPER: sccache
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - run: nix develop -c scripts/check test
+      - if: always()
+        run: sccache --show-stats
+
+  # Each platform a release is built for, one job each, so that a commit
+  # that no longer builds for one fails on its own push. The pile built for
+  # linux/amd64, which the runner can run, also runs the journeys and doctor.
   cross:
     runs-on: ubuntu-latest
     strategy:
@@ -83,6 +99,10 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: nix develop -c scripts/cross
+      - if: matrix.platform == 'linux/amd64'
+        run: nix develop -c scripts/check journeys doctor
+        env:
+          PILE_BIN: bin/pile-linux-amd64
       - if: always()
         run: sccache --show-stats
       # The pile the piles job shows the pull request with.
@@ -161,7 +181,7 @@ jobs:
             --allowedTools "Read,Glob,Grep,Write,Bash(pile:*),Bash(pile-review-comment:*),Bash(command -v pile),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(gh pr view:*),Bash(gh pr diff:*)"
 
   tag:
-    needs: [check, cross]
+    needs: [lint, test, cross]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -173,50 +193,74 @@ jobs:
       - id: tag
         run: scripts/tag
 
-  # The tag this run pushed, which starts no run of its own.
-  release-main:
-    needs: tag
+  # The release's binaries, each platform built on a machine of its own, side
+  # by side, from the tag: the one this run pushed, which starts no run of
+  # its own, or the one pushed by hand whose run this is. tag runs only on
+  # main, and is skipped on a tag's run, so each job here says for itself
+  # what it needs.
+  release-build:
+    needs: [lint, test, cross, tag]
+    if: >-
+      !cancelled() &&
+      needs.lint.result == 'success' && needs.test.result == 'success' &&
+      needs.cross.result == 'success' &&
+      (needs.tag.result == 'success' ||
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    strategy:
+      matrix:
+        platform: [darwin/arm64, darwin/amd64, linux/arm64, linux/amd64]
+    env:
+      PLATFORMS: ${{ matrix.platform }}
+      TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.tag.outputs.tag }}
+          ref: ${{ needs.tag.outputs.tag || github.ref }}
           fetch-depth: 0
       - uses: cachix/install-nix-action@v31
-      - run: nix develop -c scripts/release "${{ needs.tag.outputs.tag }}"
-        env:
-          RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: built
+        run: |
+          out=$(nix develop -c scripts/release --build "$TAG")
+          echo "path=$out" >>"$GITHUB_OUTPUT"
+          echo "name=${out#bin/}" >>"$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.built.outputs.name }}
+          path: ${{ steps.built.outputs.path }}
+          retention-days: 1
 
-  # A tag pushed by hand, whose own run this is.
+  # Publishes what release-build built, once every platform has.
   release:
-    needs: [check, cross]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [tag, release-build]
+    if: '!cancelled() && needs.release-build.result == ''success'''
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-      - uses: cachix/install-nix-action@v31
-      - run: nix develop -c scripts/release
+          ref: ${{ needs.tag.outputs.tag || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-pile-*
+          merge-multiple: true
+          path: bin
+      - run: scripts/release --built "$TAG"
         env:
           RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Moves the tap's formula to the release this run published. It follows
-  # whichever release job ran, and the other is skipped. The token that
+  # Moves the tap's formula to the release this run published. The token that
   # GitHub hands a run cannot write to another repository, so the job makes
   # one of the tap's GitHub App, which can write only to the tap. The App's
   # key is a secret of the homebrew-tap environment, which only main and v*
   # tags may use. One tap job runs at a time, so releases reach the tap in
   # order.
   tap:
-    needs: [tag, release-main, release]
-    if: >-
-      !cancelled() &&
-      (needs.release-main.result == 'success' || needs.release.result == 'success')
+    needs: [tag, release]
+    if: '!cancelled() && needs.release.result == ''success'''
     runs-on: ubuntu-latest
     environment: homebrew-tap
     concurrency:
@@ -242,10 +286,8 @@ jobs:
   # this workflow, at this commit. Anyone can check an archive with
   # `gh attestation verify <archive> -R multipile/pile-cli`.
   attest:
-    needs: [tag, release-main, release]
-    if: >-
-      !cancelled() &&
-      (needs.release-main.result == 'success' || needs.release.result == 'success')
+    needs: [tag, release]
+    if: '!cancelled() && needs.release.result == ''success'''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -266,10 +308,8 @@ jobs:
   # started the run, and one nix job runs at a time, so releases reach
   # nix/release.json in order.
   nix:
-    needs: [tag, release-main, release]
-    if: >-
-      !cancelled() &&
-      (needs.release-main.result == 'success' || needs.release.result == 'success')
+    needs: [tag, release]
+    if: '!cancelled() && needs.release.result == ''success'''
     runs-on: ubuntu-latest
     concurrency:
       group: nix
