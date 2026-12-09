@@ -44,6 +44,7 @@ use piles::config::is_word;
 use piles::doctor::{Finding, Severity};
 use piles::{Pile, Position, shown};
 
+use crate::Unread;
 use crate::toml::{Entry, Header, Raw, RawIs, Table};
 use crate::{
     At, Edge, EdgeProp, HEADLINE, ID, Item, KIND, LEVELS, NAME, Node, NodeRow, ONE_OF, PATH, PILE,
@@ -130,12 +131,14 @@ impl Ctx<'_> {
 }
 
 /// Checks every table found, and adds a row for each thing that passes.
+/// What it gives back is each `[[properties]]` table that declares nothing,
+/// in the order they were found.
 pub fn check(
     piles: &[&Pile],
     found: Vec<Found>,
     findings: &mut Vec<Finding>,
     rows: &mut Relations,
-) {
+) -> Vec<Unread> {
     let mut cx = Ctx {
         piles,
         findings,
@@ -158,6 +161,29 @@ pub fn check(
     pile_values(&mut cx, &by(Header::Pile), &properties);
     let nodes = nodes(&mut cx, &by(Header::Node), &types, &properties);
     edges(&mut cx, &by(Header::Edge), &types, &nodes, &properties);
+    by(Header::Property)
+        .into_iter()
+        .map(|f| unread(&f.table))
+        .filter(|u| {
+            u.name
+                .as_ref()
+                .is_none_or(|name| !properties.exist.contains_key(name))
+        })
+        .collect()
+}
+
+/// A `[[properties]]` table as one that declares nothing: its name, when it
+/// gives one as text, and where the table starts.
+pub(crate) fn unread(t: &Table) -> Unread {
+    Unread {
+        name: t
+            .get(NAME)
+            .and_then(|e| e.value.text())
+            .filter(|name| !name.is_empty())
+            .map(str::to_string),
+        file: t.file.clone(),
+        line: t.at.line,
+    }
 }
 
 // ---------------------------------------------------------------- values

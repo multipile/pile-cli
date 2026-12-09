@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = which command reads what, and when to reach for each
-see = paths links doctor query start-a-change read-a-change
+see = paths links doctor query properties start-a-change read-a-change
 +++
 These commands read the repository by pile. None of them writes, and none
 judges: `pile doctor` is the one with a verdict. Each command's help says
@@ -16,6 +16,7 @@ pile files <pile>           # one pile's own files, and how long each is
 pile status                 # what changed since the last commit, by pile
 pile status --all --brief   # a line per pile, for the whole repository
 pile gitdiff <a>...<b>      # what b changed since it left a, by pile
+pile impact <a>...<b>       # that change's blast radius, on each measure
 pile log <pile>             # the commits that changed one pile
 pile query '<program>'      # a question of your own, asked of what is declared
 pile doctor                 # what is wrong with any pile
@@ -70,6 +71,15 @@ one revision against the working copy, two spaced or as `a..b`, or
 `a...b`, from where b left a. A branch read as a pull request into main
 is `pile gitdiff main...HEAD`. Each changed pile comes with its intent's
 headline, and says when the change rewrote its intent.
+
+`pile impact` names its revisions the same way, and answers for the same change.
+On each measure the repository declares, it gives the change's blast radius: the
+highest level among the piles the change touched (`pile guide properties`). A
+change cannot lower its own: a pile whose level it rewrote counts at the higher
+of the two, and a pile it removed at the level it had. A measure the change
+broke or removed is answered as the first side declares it, and its block says
+so. It judges nothing, and exits 0 whatever the levels are. A refusal, such as a
+revision that names nothing, or no repository, exits as `gitdiff`'s does.
 
 ## `log` is a pile's own history
 

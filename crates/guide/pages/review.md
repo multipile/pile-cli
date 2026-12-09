@@ -7,10 +7,9 @@ see = read-a-change links boundaries intent
 ## When to use
 
 A branch is to be merged into another, through a pull request or not yet,
-and you are to review it. A list of paths says which files changed. This
-review says, for each pile the branch changed, whether the task needed it
-and whether its intent admits it, and reports only what the author has to
-act on. It fixes nothing.
+and you are to review it. This review says, for each pile the branch
+changed, whether the task needed it and whether its intent admits it, and
+reports only what the author has to act on. It fixes nothing.
 
 ## What to have first
 
@@ -38,13 +37,27 @@ base is the branch the work goes into, such as `main`.
 pile gitdiff origin/<base>...HEAD
 ```
 
-Look for a block per changed pile, with its intent's headline and each
-path with its letter. `intent rewritten` and `declarations rewritten` mark
-a pile whose intent or links the branch wrote. Three dots compare from
-where HEAD left the base. A path that moved between piles shows in both,
-and one under `in no pile` is in no pile.
+Look for a block per changed pile, with its intent's headline and each path with
+its letter. `intent rewritten` and `declarations rewritten` mark a pile whose
+intent or links the branch wrote. A path that moved between piles shows in both.
 
-### 3. Read each changed pile, and answer for it
+### 3. See the change's blast radius
+
+```sh
+pile impact origin/<base>...HEAD
+```
+
+Look for each measure's `blast radius`: the highest level among the changed
+piles. A change cannot lower its own: a pile whose level it rewrote, or that it
+removed, counts at the higher level it had. A measure the change broke or
+removed is answered as the first side declares it: raise that. Read the piles by
+the highest level each counts at on any measure, highest first. Read each pile
+at the blast radius itself, on any measure, more closely: every changed line,
+each hunk held to a sentence of its intent, and the pile at the other end of
+each link the change touches, shown. With no level, no measure or an `unknown`
+blast radius, read as the steps below say. No finding changes its level.
+
+### 4. Read each changed pile, and answer for it
 
 ```sh
 pile show <pile>
@@ -55,26 +68,19 @@ Look for the sentence of the intent each part of the change is held to,
 and quote it. Then give the pile its two answers. Read the lines a pile at
 a time, now that you know what the pile is for.
 
-### 4. Compare what the branch rewrote
+### 5. Compare what the branch rewrote, and hold the links
 
 ```sh
 pile show <pile> --at origin/<base>
-```
-
-For a pile marked `intent rewritten`, look for whether the new intent is
-worse than this one (`pile guide quality`). For one marked `declarations
-rewritten`, look for each link the branch added, removed or retitled.
-
-### 5. Hold the links
-
-```sh
 pile show <aux pile>
 ```
 
-Look under each changed pile's `links` for each link to or from it, and
-hold it to what the change did. `next` names the aux pile that creates
-each type: show it for the type's `do` and `dont`. Where the change makes
-one pile use another, look for a link that says so.
+For a pile marked `intent rewritten`, look for whether the branch's intent is
+worse than the base's, as `quality` says. For one marked `declarations
+rewritten`, look for each link it added, removed or retitled. Under each changed
+pile's `links`, hold each link to or from it to what the change did. `next`
+names the aux pile that creates each type: show it for its `do` and `dont`.
+Where the change makes one pile use another, look for a link that says so.
 
 ### 6. Ask doctor
 
@@ -86,14 +92,15 @@ Look for its exit code, and for findings in the piles the change touched.
 
 ## Done when
 
+- The blast radius was given, on each measure there is.
 - Every changed pile was read whole, and has its two answers.
 - Each part of the change is held to a quoted sentence of its intent.
-- Every rewritten intent was compared with its base, and every link to or
-  from a changed pile was held to its type.
+- Each rewritten intent was compared with its base, each link held to its type.
 
 ## What to hand back
 
-Findings, and nothing else, in the shape `pile guide quality` shows. A
-pile with no finding is not listed. Leave out the `pile gitdiff` table,
-posted on its own, and doctor unless it found something. Change nothing,
-and post only where you were asked to.
+The `**Pile review**` title line, the blast radius directly under it, then the
+findings, and nothing else, as `pile guide quality` shows. The blast radius is
+given even with no finding, unless no measure is declared. A pile is named only
+where it has a finding. Leave out the `pile gitdiff` table, posted on its own,
+and doctor unless it found something. Change nothing, and post only where asked.

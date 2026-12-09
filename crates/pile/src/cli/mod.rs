@@ -38,6 +38,7 @@ macro_rules! putln {
     }};
 }
 
+mod change;
 mod complete;
 mod declared;
 mod diagram;
@@ -46,6 +47,7 @@ mod files;
 mod gitdiff;
 mod guide;
 mod id;
+mod impact;
 mod init;
 mod links;
 mod list;
@@ -106,6 +108,7 @@ pub fn command() -> Command {
         .subcommand(one_help(with_help(files::command())))
         .subcommand(one_help(with_help(status::command())))
         .subcommand(one_help(with_help(gitdiff::command())))
+        .subcommand(one_help(with_help(impact::command())))
         .subcommand(one_help(with_help(log::command())))
         .subcommand(one_help(with_help(query::command())))
         .subcommand(one_help(with_help(doctor::command())))
@@ -239,6 +242,7 @@ fn dispatch(matches: &ArgMatches, out: &mut Out, mode: Mode) -> Result {
         Some(("files", m)) => files::run(m, out),
         Some(("status", m)) => status::run(m, out),
         Some(("gitdiff", m)) => gitdiff::run(m, out),
+        Some(("impact", m)) => impact::run(m, out),
         Some(("log", m)) => log::run(m, out),
         Some(("query", m)) => query::run(m, out),
         Some(("doctor", m)) => doctor::run(m, out),

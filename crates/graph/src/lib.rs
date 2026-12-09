@@ -479,6 +479,21 @@ pub struct Declared {
     pub relations: Relations,
     /// Each one names its file from the top, as doctor's findings do.
     pub findings: Vec<Finding>,
+    /// Each `[[properties]]` table that declares nothing, since it has a
+    /// finding.
+    pub unread: Vec<Unread>,
+}
+
+/// A `[[properties]]` table that declares no property, since it has a
+/// finding: a key of its name is a key of its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unread {
+    /// The name the table gives, when it gives one as text.
+    pub name: Option<String>,
+    /// Its file, from the top, as a finding names it.
+    pub file: String,
+    /// The line the table starts at, counting from one.
+    pub line: usize,
 }
 
 /// A finding at a place in a declaration file: a line and a column, or the
@@ -510,6 +525,7 @@ pub(crate) fn finding(
 pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
     let mut findings = Vec::new();
     let mut found = Vec::new();
+    let mut unread = Vec::new();
     for c in files {
         if !is_toml(&c.path) {
             continue;
@@ -555,18 +571,23 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
                          (pile guide aux)"
                     ),
                 ));
+                if table.header == toml::Header::Property {
+                    unread.push(checks::unread(&table));
+                }
                 continue;
             }
             found.push(checks::Found { pile: i, table });
         }
     }
     let mut relations = Relations::default();
-    checks::check(piles, found, &mut findings, &mut relations);
+    unread.extend(checks::check(piles, found, &mut findings, &mut relations));
+    unread.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
     relations.sort();
     findings.sort_by(|a, b| (&a.file, a.line, a.column).cmp(&(&b.file, b.line, b.column)));
     Declared {
         relations,
         findings,
+        unread,
     }
 }
 

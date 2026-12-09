@@ -3,12 +3,11 @@ role = reference
 summary = the words a review judges a change by, and the shape it hands back
 see = review intent links boundaries
 +++
-A review judges a change, pile by pile, by three things: each pile's
-intent as the branch leaves it, the task, and what the change itself
-does. A branch may rewrite an intent, and the rest of the change is held
-to what the intent says now. A pile the change did not touch is not
-judged. This is not a code review: a bug, a security hole or a style
-problem is never a finding here.
+A review judges a change, pile by pile, by three things: each pile's intent as
+the branch leaves it, the task, and what the change itself does. A branch may
+rewrite an intent, and the rest of the change is held to what the intent says
+now. A pile the change did not touch is not judged. This is not a code review:
+a bug, a security hole or a style problem is never a finding here.
 
 Each changed pile gets two answers. The first is the task:
 
@@ -21,8 +20,7 @@ when it says that kind of thing does not belong. The closing pair, "Read
 this pile… Change it when…", admits nothing.
 
 - **fits the intent**: a sentence admits the change.
-- **outside the intent**: no sentence admits the change, or one refuses
-  it.
+- **outside the intent**: no sentence admits the change, or one refuses it.
 - **makes the intent untrue**: the change belongs, but a sentence is false
   after it, and the change did not rewrite that sentence.
 
@@ -55,10 +53,9 @@ Links are held to their own type, whatever the repository named it:
 
 ## Findings, and their two levels
 
-A finding of a review is one thing the author has to act on. A review
-reports findings, and nothing else. A finding's level is fixed by its
-kind, and is never raised or lowered, whatever else the change gets
-wrong:
+A finding of a review is one thing the author has to act on. Its level is
+fixed by its kind, and is never raised or lowered, whatever else the change
+gets wrong, and however high its blast radius:
 
 | Finding | Level |
 | --- | --- |
@@ -70,12 +67,12 @@ wrong:
 | outside the intent | consider: move the change, or rewrite the intent |
 | missing link | consider |
 
-A pile with no finding is not listed.
-
 ## How a review is written
 
 ````markdown
 **Pile review** · 2 blocking · 1 to consider
+
+**Blast radius** · sensitivity: critical, at `@db` · reach: unknown
 
 #### Blocking
 
@@ -97,9 +94,12 @@ A pile with no finding is not listed.
 </details>
 ````
 
-An entry is three lines at most: the pile, the finding and what happened
-in one sentence of at most 20 words; the quote it is judged by; one fix,
-as an action. A rewritten intent quotes base and head. Never quote the
-closing pair. Why goes in the folded part. With three findings or more,
-a table goes above the entries: level, pile, finding, fix. With none, the
-first line is the whole review: `**Pile review** · nothing to act on`.
+Directly under the title line is the blast radius, before any finding: each
+measure `pile impact` lists, with its blast radius and the piles that count at
+it, or `unknown`. It is no finding: it is given even with none, and left out
+only where no measure is declared. An entry is three lines at most: the pile,
+the finding and what happened in one sentence of at most 20 words; the quote it
+is judged by; one fix, as an action. A rewritten intent quotes base and head.
+Never quote the closing pair. Why goes in the folded part. With three findings
+or more, a table goes above the entries: level, pile, finding, fix. With none,
+the title line is `**Pile review** · nothing to act on`.
