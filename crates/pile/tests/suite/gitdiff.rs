@@ -330,6 +330,21 @@ fn what_it_cannot_compare_it_refuses() {
 }
 
 #[test]
+fn how_the_revisions_are_typed_is_refused_before_where_it_runs() {
+    let dir = outside();
+    let a = answered(
+        dir.path(),
+        &[],
+        &["gitdiff", "a", "b", "c", "--format", "json"],
+    );
+    assert_eq!(a.code, 2);
+    assert_eq!(a.json()["error"]["code"], "usage");
+    let a = answered(dir.path(), &[], &["gitdiff", "a", "b", "--format", "json"]);
+    assert_eq!(a.code, 1);
+    assert_eq!(a.json()["error"]["code"], "not-a-repository");
+}
+
+#[test]
 fn a_repository_with_no_pile_or_no_revision_is_refused() {
     let r = Repo::new();
     r.write("a", "a\n");

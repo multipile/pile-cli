@@ -13,7 +13,8 @@ do the checks, which hold everything a reader found to the format, and
 each value given for a declared property to that property's values,
 before it is a row, and give doctor a finding for each thing that does
 not check, and a warning for a key of its own that may be a declared
-property misspelled.
+property misspelled. They also say which tables that declare a property
+declared nothing, since each had a finding.
 What makes a subtree a pile, where a pile's home is, which pile a path is
 in and which pile holds which do not belong here: the rows are read off
 them as they are found.

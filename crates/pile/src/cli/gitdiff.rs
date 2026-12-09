@@ -1,14 +1,13 @@
 use std::fmt::Write as _;
 
-use clap::{Arg, ArgAction, ArgMatches, Command};
+use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
 use piles::changes::{Entry, Group, View, arrange};
-use storage::{ChangeKind, Revision, State};
 
+use super::change::{self, Ends};
 use super::status::{entry, heading, line};
 use super::{Out, Result, open, plural, say, switch, target};
-use crate::exit::{Code, Refusal};
 
 /// The first line of every Markdown answer, so a script can find a comment
 /// it posted before and update it.
@@ -17,18 +16,10 @@ const MARKER: &str = "<!-- pile gitdiff -->";
 pub(super) fn command() -> Command {
     Command::new("gitdiff")
         .about("What changed between two revisions, by pile, as git diff names them")
-        .long_about(
+        .long_about(format!(
             "Report what changed between two revisions, under the pile each change is\n\
              in, with what each changed pile is for: its intent's headline. The\n\
-             revisions are named as git diff names them:\n  \
-             pile gitdiff              HEAD and the working copy\n  \
-             pile gitdiff <a>          a and the working copy\n  \
-             pile gitdiff <a> <b>      a and b\n  \
-             pile gitdiff <a>..<b>     a and b, the same\n  \
-             pile gitdiff <a>...<b>    where b left a, their merge base, and b\n\
-             A side left out of .. or ... is HEAD. So a pull request into main is\n\
-             main...HEAD: what reached main after the branch left it is not part of\n\
-             the change.\n\n\
+             revisions are named as git diff names them:\n{}\n\n\
              The piles are the ones declared at the second side. Each path has one\n\
              letter, as in pile status: A added, M modified, D deleted, R moved\n\
              inside the pile with where it was, and U a conflict in the working copy.\n\
@@ -44,116 +35,20 @@ pub(super) fn command() -> Command {
              first line is <!-- pile gitdiff -->, then a table of the changed piles,\n\
              then each one's paths, folded. It is the only command that answers in\n\
              markdown.",
-        )
+            change::forms("gitdiff")
+        ))
         .override_usage("pile gitdiff [--all] [<a>] [<b>]\n       pile gitdiff [--all] <a>..<b>\n       pile gitdiff [--all] <a>...<b>")
-        .after_help(
+        .after_help(format!(
             "Examples:\n  \
              pile gitdiff                                 the working copy, against HEAD\n  \
              pile gitdiff main HEAD                       what HEAD has that main does not\n  \
              pile gitdiff origin/main...HEAD              a pull request into main\n  \
              pile gitdiff main... --format markdown       the same, as a pull request comment\n\n\
-             Refusals:\n  \
-             usage                    2  more than two revisions, or a range and a revision\n  \
-             unknown-revision         2  a side names no revision: git fetch, or name another\n  \
-             no-shared-history        1  the two sides of ... share no revision\n  \
-             no-piles                 1  the repository declares no pile: pile init declares one\n  \
-             unreadable-config        1  a pile's config is wrong: the message names the line\n  \
-             path-claimed-twice       1  two homes declare one path: pile doctor says how to keep one",
-        )
-        .arg(
-            Arg::new("revisions")
-                .value_name("revision")
-                .num_args(0..)
-                .action(ArgAction::Append),
-        )
+             Refusals:\n{}",
+            change::REFUSALS
+        ))
+        .arg(change::arg())
         .arg(switch("all", "list every pile, not just the changed ones"))
-}
-
-/// The revisions as they were typed: the first side, the second (None for
-/// the working copy), and whether it was `...`.
-struct Named {
-    from: String,
-    to: Option<String>,
-    merge_base: bool,
-}
-
-/// Reads the revisions the way git diff reads them.
-fn named(args: &[&String]) -> Result<Named> {
-    let side = |s: &str| {
-        if s.is_empty() {
-            "HEAD".to_string()
-        } else {
-            s.to_string()
-        }
-    };
-    let range = |s: &str| s.contains("..");
-    match args {
-        [] => Ok(Named {
-            from: "HEAD".into(),
-            to: None,
-            merge_base: false,
-        }),
-        [one] => {
-            if let Some((a, b)) = one.split_once("...") {
-                Ok(Named {
-                    from: side(a),
-                    to: Some(side(b)),
-                    merge_base: true,
-                })
-            } else if let Some((a, b)) = one.split_once("..") {
-                Ok(Named {
-                    from: side(a),
-                    to: Some(side(b)),
-                    merge_base: false,
-                })
-            } else {
-                Ok(Named {
-                    from: one.to_string(),
-                    to: None,
-                    merge_base: false,
-                })
-            }
-        }
-        [a, b] if !range(a) && !range(b) => Ok(Named {
-            from: a.to_string(),
-            to: Some(b.to_string()),
-            merge_base: false,
-        }),
-        [_, _] => Err(Refusal::new(
-            Code::Usage,
-            "pile gitdiff takes a range, a..b or a...b, or two revisions, and not both",
-        )),
-        many => Err(Refusal::new(
-            Code::Usage,
-            format!(
-                "pile gitdiff takes two revisions at most, and was given {}",
-                many.len()
-            ),
-        )),
-    }
-}
-
-/// Where the change starts and ends.
-struct Ends {
-    named: Named,
-    /// The first side.
-    from: Revision,
-    /// Where the second side left the first, with `...`.
-    merge_base: Option<Revision>,
-    /// The second side, or None for the working copy.
-    to: Option<Revision>,
-}
-
-impl Ends {
-    /// The revision the change is measured from.
-    fn start(&self) -> &Revision {
-        self.merge_base.as_ref().unwrap_or(&self.from)
-    }
-
-    /// The second side's name, or the working copy.
-    fn to_name(&self) -> &str {
-        self.named.to.as_deref().unwrap_or("the working copy")
-    }
 }
 
 /// The result is `from`, the first side, `name` as typed and `revision`;
@@ -167,54 +62,14 @@ impl Ends {
 /// many are `changed` and `unchanged`, the `paths` in them, the paths that
 /// `crossed`, and the paths `in_no_pile`.
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
-    let args: Vec<&String> = m
-        .get_many::<String>("revisions")
-        .into_iter()
-        .flatten()
-        .collect();
-    let named = named(&args)?;
     let all = m.get_flag("all");
+    let named = change::revisions("gitdiff", m)?;
     let r = open()?;
     let storage = r.storage();
-    let from = storage.resolve(&named.from)?;
-    let to = match &named.to {
-        Some(name) => Some(storage.resolve(name)?),
-        None => None,
-    };
-    let merge_base = if named.merge_base {
-        let b = to.as_ref().expect("a ... range has a second side");
-        let base = storage.merge_base(&from, b)?.ok_or_else(|| {
-            Refusal::new(
-                Code::NoSharedHistory,
-                format!(
-                    "{} and {} share no revision, so there is no merge base to compare from",
-                    named.from,
-                    named.to.as_deref().unwrap_or_default()
-                ),
-            )
-            .next(
-                "git log --oneline --graph --all",
-                "shows how the branches are related",
-            )
-        })?;
-        Some(base)
-    } else {
-        None
-    };
-    let state = match &to {
-        Some(rev) => State::At(rev.clone()),
-        None => State::Working,
-    };
-    let reading = r.read(&state)?;
+    let ends = Ends::read(named, storage)?;
+    let reading = r.read(&ends.state())?;
     let s = target::declared(&r, &reading)?;
-    let ends = Ends {
-        named,
-        from,
-        merge_base,
-        to,
-    };
-    let mut changes = storage.changes(Some(ends.start()), &state)?;
-    changes.retain(|c| c.kind != ChangeKind::Untracked);
+    let changes = ends.changes(storage)?;
     let view = arrange(s, piles::ROOT, &changes);
     report(out, &ends, &view, all);
     out.markdown = Some(markdown(&ends, &view));
@@ -250,54 +105,28 @@ fn result(ends: &Ends, view: &View, all: bool) -> Value {
         })
         .collect();
     let changed = view.groups.iter().filter(|g| g.changed()).count();
-    json!({
-        "from": {
-            "name": ends.named.from,
-            "revision": ends.from.as_str(),
-        },
-        "merge_base": ends.merge_base.as_ref().map(Revision::as_str),
-        "to": ends.to.as_ref().map(|t| json!({
-            "name": ends.named.to,
-            "revision": t.as_str(),
-        })),
-        "piles": piles,
-        "in_no_pile": view.in_no_pile.iter().map(entry).collect::<Vec<_>>(),
-        "total": {
+    let mut out = ends.result();
+    out.insert("piles".into(), piles.into());
+    out.insert(
+        "in_no_pile".into(),
+        view.in_no_pile.iter().map(entry).collect(),
+    );
+    out.insert(
+        "total".into(),
+        json!({
             "piles": view.groups.len(),
             "changed": changed,
             "unchanged": view.groups.len() - changed,
             "paths": view.groups.iter().map(|g| g.entries.len()).sum::<usize>(),
             "crossed": view.groups.iter().map(Group::crossed).sum::<usize>(),
             "in_no_pile": view.in_no_pile.len(),
-        },
-    })
+        }),
+    );
+    Value::Object(out)
 }
 
 fn report(out: &mut Out, ends: &Ends, view: &View, all: bool) {
-    match &ends.merge_base {
-        Some(base) => putln!(
-            out,
-            "from  {}  where {} left {}",
-            piles::short(base.as_str()),
-            ends.to_name(),
-            ends.named.from
-        ),
-        None => putln!(
-            out,
-            "from  {}  {}",
-            piles::short(ends.from.as_str()),
-            ends.named.from
-        ),
-    }
-    match &ends.to {
-        Some(to) => putln!(
-            out,
-            "to    {}  {}",
-            piles::short(to.as_str()),
-            ends.to_name()
-        ),
-        None => putln!(out, "to    the working copy"),
-    }
+    ends.report(out);
     for g in listed(view, all) {
         putln!(out);
         putln!(out, "{}", g.pile.heading());
@@ -370,7 +199,7 @@ fn markdown(ends: &Ends, view: &View) -> String {
         summary += &format!(", and {} in no pile", plural(nowhere, "path"));
     }
     let _ = writeln!(md, "{summary}\n");
-    let to = match &ends.to {
+    let to = match ends.to() {
         Some(to) => format!(
             "{} ({})",
             code(piles::short(to.as_str())),
@@ -378,17 +207,17 @@ fn markdown(ends: &Ends, view: &View) -> String {
         ),
         None => "the working copy".to_string(),
     };
-    let from = match &ends.merge_base {
+    let from = match ends.merge_base() {
         Some(base) => format!(
             "{}, where {} left {},",
             code(piles::short(base.as_str())),
             code(ends.to_name()),
-            code(&ends.named.from)
+            code(ends.first_name())
         ),
         None => format!(
             "{} ({})",
-            code(piles::short(ends.from.as_str())),
-            code(&ends.named.from)
+            code(piles::short(ends.first().as_str())),
+            code(ends.first_name())
         ),
     };
     let _ = writeln!(
@@ -595,40 +424,6 @@ mod tests {
             html_code("<a & \"b\">"),
             "<code>&lt;a &amp; &quot;b&quot;&gt;</code>"
         );
-    }
-
-    #[test]
-    fn revisions_are_read_as_git_diff_reads_them() {
-        let read = |args: &[&str]| {
-            let owned: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-            let refs: Vec<&String> = owned.iter().collect();
-            named(&refs).map(|n| (n.from, n.to, n.merge_base))
-        };
-        let s = |x: &str| x.to_string();
-        assert_eq!(read(&[]).ok(), Some((s("HEAD"), None, false)));
-        assert_eq!(read(&["main"]).ok(), Some((s("main"), None, false)));
-        assert_eq!(
-            read(&["main", "work"]).ok(),
-            Some((s("main"), Some(s("work")), false))
-        );
-        assert_eq!(
-            read(&["main..work"]).ok(),
-            Some((s("main"), Some(s("work")), false))
-        );
-        assert_eq!(
-            read(&["main...work"]).ok(),
-            Some((s("main"), Some(s("work")), true))
-        );
-        assert_eq!(
-            read(&["main..."]).ok(),
-            Some((s("main"), Some(s("HEAD")), true))
-        );
-        assert_eq!(
-            read(&["..work"]).ok(),
-            Some((s("HEAD"), Some(s("work")), false))
-        );
-        assert!(read(&["a..b", "c"]).is_err());
-        assert!(read(&["a", "b", "c"]).is_err());
     }
 
     #[test]
