@@ -105,6 +105,7 @@ fn show_prints_each_link_both_ways_with_its_type_other_end_and_title() {
             "title": "reads every repository through",
             "description": "Every read goes through the Storage trait.\n",
             "values": {},
+            "declared": {},
             "at": ":/cli/.pile/links.toml:3:1",
             "written_in": "@cli",
         })

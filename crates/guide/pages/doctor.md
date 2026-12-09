@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = what doctor's findings and severities mean, and when it must exit 0
-see = commit-a-change answers intent piles declarations diagrams diagram-includes gitpile-layouts
+see = commit-a-change answers intent piles declarations properties diagrams diagram-includes gitpile-layouts
 +++
 `pile doctor` says what every pile is, and what is wrong with any of them.
 It is the one command with a verdict: it exits 1 when it finds a problem.
@@ -19,7 +19,9 @@ command refuses over the repository, run `pile doctor` to find out why.
 
 doctor writes nothing. It reads what piles are (their configs, their
 intents and where they sit), the `.toml` files in each pile's home, whose
-every table it checks against the format (`pile guide declarations`), and
+every table it checks against the format (`pile guide declarations`) and
+whose every value of a declared property it checks against that
+property's values (`pile guide properties`), and
 the diagrams in each home's `diagrams/` (`pile guide diagrams`). It never
 reads what a pile's other files say. `pile doctor --diagrams` checks the
 diagrams and nothing else.
@@ -51,7 +53,9 @@ row holds its findings under `problems`, `warnings` and `notes`.
   problem makes doctor exit 1, and its answer refuses as
   `problems-found`, with the whole report still its result.
 - A **warning** is something to put right that breaks nothing yet, such
-  as a pile with no name. doctor still exits 0.
+  as a pile with no name. doctor still exits 0. One may be meant as it
+  is: `near-property` is a key of its own one letter from a declared
+  property's name. It is still read, and stays if it was meant.
 - A **note** is something to know, and breaks nothing, such as a pile
   whose config is not committed yet. doctor still exits 0.
 

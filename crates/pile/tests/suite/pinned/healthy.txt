@@ -991,13 +991,16 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [
       {
         "reference": "external:git",
         "type": "external",
         "name": "git",
         "title": "git, 2.40 or later",
+        "declared": {},
         "at": ":/.pile/nodes.toml:3:1"
       }
     ],
@@ -1011,6 +1014,7 @@ exit 0
         "title": "shells out to",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:13:1",
         "written_in": "@posts"
       },
@@ -1023,6 +1027,7 @@ exit 0
         "title": "is versioned by",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/store/.pile/links.toml:3:1",
         "written_in": "@db"
       },
@@ -1035,6 +1040,7 @@ exit 0
         "title": "is versioned by",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/shared/.pile/links.toml:3:1",
         "written_in": "@shared"
       }
@@ -1103,6 +1109,7 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [
       {
         "name": "external",
@@ -1132,6 +1139,7 @@ exit 0
         "at": ":/aux/words/.pile/types.toml:7:1"
       }
     ],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -1201,7 +1209,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1213,6 +1223,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:3:1",
         "written_in": "@posts"
       },
@@ -1225,6 +1236,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:8:1",
         "written_in": "@posts"
       },
@@ -1237,6 +1249,7 @@ exit 0
         "title": "shells out to",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:13:1",
         "written_in": "@posts"
       }
@@ -1314,7 +1327,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1326,6 +1341,7 @@ exit 0
         "title": "is versioned by",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/store/.pile/links.toml:3:1",
         "written_in": "@db"
       },
@@ -1338,6 +1354,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:3:1",
         "written_in": "@posts"
       }
@@ -1409,7 +1426,9 @@ exit 0
       "since": 1
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1421,6 +1440,7 @@ exit 0
         "title": "is versioned by",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/shared/.pile/links.toml:3:1",
         "written_in": "@shared"
       },
@@ -1433,6 +1453,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:8:1",
         "written_in": "@posts"
       }
@@ -1502,7 +1523,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -1572,7 +1595,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1584,6 +1609,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:3:1",
         "written_in": "@posts"
       },
@@ -1596,6 +1622,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:8:1",
         "written_in": "@posts"
       },
@@ -1608,6 +1635,7 @@ exit 0
         "title": "shells out to",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:13:1",
         "written_in": "@posts"
       }
@@ -1683,7 +1711,9 @@ exit 0
     "children": [],
     "written": null,
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1695,6 +1725,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:8:1",
         "written_in": "@posts"
       }
@@ -1822,7 +1853,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -1834,6 +1867,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:3:1",
         "written_in": "@posts"
       },
@@ -1846,6 +1880,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:8:1",
         "written_in": "@posts"
       },
@@ -1858,6 +1893,7 @@ exit 0
         "title": "shells out to",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/services/posts/.pile/links.toml:13:1",
         "written_in": "@posts"
       }

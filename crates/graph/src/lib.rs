@@ -1,6 +1,6 @@
-//! What a repository declares, as nine base relations: rows of `node`,
-//! `prop`, `edge`, `edge_prop`, `type`, `type_prop`, `allows`, `at` and
-//! `prop_at`. Each row's type below says what one row of it holds, and
+//! What a repository declares, as ten base relations: rows of `node`,
+//! `prop`, `edge`, `edge_prop`, `type`, `type_prop`, `allows`, `value`, `at`
+//! and `prop_at`. Each row's type below says what one row of it holds, and
 //! [`Relations`] holds them all.
 //!
 //! Every reader of a declaration file produces these rows and nothing else,
@@ -15,7 +15,9 @@
 //!   that does not is a finding, as `pile doctor` reports it.
 //!
 //! The types are not nodes, since nothing joins one. They have rows of
-//! their own: `type`, `type_prop` and `allows`.
+//! their own: `type`, `type_prop` and `allows`. A declared property has the
+//! same rows, as a type of sort `property`, and a row of `value` for each
+//! value it may take.
 //!
 //! What is derived stays derived. Which pile holds which, and which pile a
 //! path is in, are worked out as `piles` works them out, and are not rows
@@ -86,7 +88,7 @@ pub struct Edge {
 pub enum Item {
     Node(Node),
     Edge(Edge),
-    /// A type an aux pile creates, by its name.
+    /// A type or a declared property an aux pile creates, by its name.
     Type(String),
 }
 
@@ -184,11 +186,13 @@ pub struct PropAt {
     pub at: Position,
 }
 
-/// Whether a type is the type of nodes or of edges.
+/// What a row of `type` is: the type of nodes, the type of edges, or a
+/// declared property.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Sort {
     Node,
     Edge,
+    Property,
 }
 
 impl Sort {
@@ -197,15 +201,18 @@ impl Sort {
         match self {
             Sort::Node => "node",
             Sort::Edge => "edge",
+            Sort::Property => "property",
         }
     }
 }
 
-/// One end of an edge.
+/// One end of an edge, or `on`: what a declared property may be written
+/// on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum End {
     Source,
     Target,
+    On,
 }
 
 impl End {
@@ -214,13 +221,14 @@ impl End {
         match self {
             End::Source => "source",
             End::Target => "target",
+            End::On => "on",
         }
     }
 }
 
-/// A row of `type(Type, Sort, Home)`: a type an aux pile creates. A type is
-/// not a node: nothing joins one. `pile`, which the format creates, has no
-/// row.
+/// A row of `type(Type, Sort, Home)`: a type or a declared property an aux
+/// pile creates. Neither is a node: nothing joins one. `pile`, which the
+/// format creates, has no row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct TypeOf {
     pub name: String,
@@ -229,8 +237,10 @@ pub struct TypeOf {
     pub home: Node,
 }
 
-/// A row of `type_prop(Type, Property, Value)`: a type's `title`,
-/// `description`, and an edge type's `do` and `dont`.
+/// A row of `type_prop(Type, Property, Value)`: the `title` and
+/// `description` of a type or a declared property, an edge type's `do` and
+/// `dont`, and a declared property's `kind`, [`LEVELS`] or [`ONE_OF`], by
+/// which key gave its values.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct TypeProp {
     pub of_type: String,
@@ -239,13 +249,33 @@ pub struct TypeProp {
 }
 
 /// A row of `allows(EdgeType, End, NodeType)`: a node type one end of an
-/// edge type may be. `pile` is one.
+/// edge type may be, `pile` among them. For a declared property, the first
+/// column is the property, the end is [`End::On`], and the last column is
+/// one thing it may be written on: `pile`, a node type or an edge type.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Allows {
     pub edge_type: String,
     pub end: End,
     pub node_type: String,
 }
+
+/// A row of `value(Property, Value, Rank, Means)`: one value a declared
+/// property may take, and what it means. The rank is its place among the
+/// property's values as they are written, from 1. It orders levels, from
+/// least to most, and says nothing of the values of a one-of property.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ValueRow {
+    pub property: String,
+    pub rank: usize,
+    pub value: String,
+    pub means: String,
+}
+
+/// The property of a declared property's `type_prop` that says which key
+/// gave its values, and the two words it holds.
+pub const KIND: &str = "kind";
+pub const LEVELS: &str = "levels";
+pub const ONE_OF: &str = "one-of";
 
 /// The base relations of a repository, each sorted.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -259,6 +289,8 @@ pub struct Relations {
     pub types: Vec<TypeOf>,
     pub type_prop: Vec<TypeProp>,
     pub allows: Vec<Allows>,
+    /// The rows of `value`, each property's in the order of their rank.
+    pub value: Vec<ValueRow>,
 }
 
 impl Relations {
@@ -324,12 +356,44 @@ impl Relations {
             .find(|e| &e.source == source && e.of_type == of_type && &e.target == target)
     }
 
-    /// The types an aux pile creates, in order.
+    /// The node types and edge types an aux pile creates, in order.
     pub fn types_of(&self, pile: &Node) -> Vec<&TypeOf> {
-        self.types.iter().filter(|t| &t.home == pile).collect()
+        self.types
+            .iter()
+            .filter(|t| &t.home == pile && t.sort != Sort::Property)
+            .collect()
     }
 
-    /// The row of a type, when an aux pile creates one of that name.
+    /// The declared properties an aux pile declares, in order.
+    pub fn properties_of(&self, pile: &Node) -> Vec<&TypeOf> {
+        self.types
+            .iter()
+            .filter(|t| &t.home == pile && t.sort == Sort::Property)
+            .collect()
+    }
+
+    /// Whether a name is a declared property.
+    pub fn declared(&self, name: &str) -> bool {
+        self.type_of(name).is_some_and(|t| t.sort == Sort::Property)
+    }
+
+    /// The values a declared property may take, in the order of their rank.
+    pub fn values_of(&self, property: &str) -> Vec<&ValueRow> {
+        self.value
+            .iter()
+            .filter(|v| v.property == property)
+            .collect()
+    }
+
+    /// One value of a declared property, when it is one of its values.
+    pub fn value_of(&self, property: &str, value: &str) -> Option<&ValueRow> {
+        self.value
+            .iter()
+            .find(|v| v.property == property && v.value == value)
+    }
+
+    /// The row of a type or a declared property, when an aux pile creates
+    /// one of that name.
     pub fn type_of(&self, name: &str) -> Option<&TypeOf> {
         self.types.iter().find(|t| t.name == name)
     }
@@ -342,7 +406,8 @@ impl Relations {
             .map(|p| &p.value)
     }
 
-    /// The node types one end of an edge type may be, in sorted order.
+    /// The node types one end of an edge type may be, in sorted order. With
+    /// [`End::On`], what a declared property may be written on.
     pub fn allowed(&self, edge_type: &str, end: End) -> Vec<&str> {
         self.allows
             .iter()
@@ -380,6 +445,7 @@ impl Relations {
         self.types.sort();
         self.type_prop.sort();
         self.allows.sort();
+        self.value.sort();
     }
 
     fn extend(&mut self, other: Relations) {
@@ -392,6 +458,7 @@ impl Relations {
         self.types.extend(other.types);
         self.type_prop.extend(other.type_prop);
         self.allows.extend(other.allows);
+        self.value.extend(other.value);
         self.sort();
     }
 }
@@ -471,17 +538,18 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
         let read = toml::read(&c.path, &c.bytes);
         findings.extend(read.findings);
         for table in read.tables {
-            let declares_type = matches!(
-                table.header,
-                toml::Header::NodeType | toml::Header::EdgeType
-            );
-            if declares_type && pile.kind != AUX {
+            let declares = match table.header {
+                toml::Header::NodeType | toml::Header::EdgeType => Some("a type is created"),
+                toml::Header::Property => Some("a property is declared"),
+                _ => None,
+            };
+            if let Some(declares) = declares.filter(|_| pile.kind != AUX) {
                 findings.push(finding(
                     "types-outside-aux",
                     Severity::Problem,
                     &table.file,
                     Some(table.at),
-                    "a type is created only in an aux pile, and this pile is not one",
+                    format!("{declares} only in an aux pile, and this pile is not one"),
                     format!(
                         "move the table to an aux pile: a pile whose config says kind = {AUX} \
                          (pile guide aux)"

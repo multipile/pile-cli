@@ -414,6 +414,7 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [
       {
         "name": "external",
@@ -443,6 +444,7 @@ exit 0
         "at": ":/.pile/types.toml:7:1"
       }
     ],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -512,7 +514,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -524,6 +528,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/.pile/piles/posts/links.toml:3:1",
         "written_in": "@posts"
       },
@@ -536,6 +541,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/.pile/piles/posts/links.toml:8:1",
         "written_in": "@posts"
       }
@@ -613,7 +619,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -625,6 +633,7 @@ exit 0
         "title": "keeps every post in",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/.pile/piles/posts/links.toml:3:1",
         "written_in": "@posts"
       }
@@ -695,7 +704,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [
       {
@@ -707,6 +718,7 @@ exit 0
         "title": "takes its types from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/.pile/piles/posts/links.toml:8:1",
         "written_in": "@posts"
       }

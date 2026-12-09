@@ -77,15 +77,20 @@ pub(super) fn command() -> Command {
              unreadable-declaration   not TOML that reads, so nothing in it is read\n  \
              no-version               does not open with version = \"gitpile/1\": add it\n  \
              unknown-key              a key or header not taken, or one letter from one\n  \
-             missing-key              a key the table needs is not given\n  \
-             wrong-value              a name not a word, a title not text, a bad reference\n  \
+             missing-key              a key the table, or a property's value, needs\n  \
+             wrong-value              a key is not what it takes: a name not a word, a\n                           \
+             bad reference, a declared property's value not text\n  \
              unknown-type             a type no aux pile creates, or of the wrong sort\n  \
+             unknown-value            not one of the declared property's values\n  \
+             wrong-on                 a declared property on what its on does not list\n  \
              no-such-name             a link's reference names no node\n  \
              wrong-end                a link's end is of a type its edge type does not allow\n  \
              self-link                a link joins a node to itself\n  \
              declared-twice           written twice, so neither is read: keep one\n  \
-             reserved-name            pile as a type or a node; id, name, path, headline in [pile]\n  \
-             types-outside-aux        a type is created only in an aux pile\n\
+             reserved-name            pile as a type or a node; id, name, path, headline in [pile];\n                           \
+             a declared property named as a key the format gives,\n                           \
+             or one letter from one a table takes\n  \
+             types-outside-aux        a type or a property is declared only in an aux pile\n\
              In a diagram, each at its line and column:\n  \
              diagram-invalid          it breaks a rule of its format: fix what it says\n  \
              diagram-no-such-pile     a box's pile:id is the id of no pile\n  \
@@ -103,7 +108,9 @@ pub(super) fn command() -> Command {
              A warning is something to put right that breaks nothing yet. doctor\n\
              still exits 0:\n  \
              no-name                  typed by its path: pile set name gives it one\n  \
-             intent-heading           a heading goes stale when the pile moves: remove it\n\
+             intent-heading           a heading goes stale when the pile moves: remove it\n  \
+             near-property            a key of its own one letter from a declared property's\n                           \
+             name: it is still read, and may be meant\n\
              A note is something to know, and breaks nothing:\n  \
              unread-file              a file in a home, or beside them, that pile does not read\n  \
              diagram-ignore-unneeded  an ignore of what a diagram draws, or need not show\n  \

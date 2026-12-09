@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = node types and edge types, and when a type exists
-see = aux declarations links
+see = aux declarations links properties
 +++
 A type names what a node or an edge is. A **node type** is a name. An
 **edge type** also says which node types each end of its edges may be. A
@@ -46,14 +46,16 @@ takes:
   must not.
 
 A type table takes no other key. A type says nothing about the keys a
-node or a link carries of its own (`pile guide declarations`).
+node or a link carries of its own (`pile guide declarations`). What such
+a key may give is a declared property's to say, and it names the types
+it is on (`pile guide properties`).
 
 ## A type's name is one word
 
 A type's `name` is a word, such as `external` or `service`. One name is
 one type across the whole repository, whichever aux pile created it, and
 is written once. One name is never both a node
-type and an edge type.
+type and an edge type, nor a type and a declared property.
 
 ## See the types
 

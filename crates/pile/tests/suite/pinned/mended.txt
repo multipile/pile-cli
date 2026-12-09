@@ -41,7 +41,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],

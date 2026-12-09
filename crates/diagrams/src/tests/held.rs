@@ -235,6 +235,20 @@ fn a_node_that_is_not_at_home_in_the_pile_is_a_problem_that_says_its_home() {
     assert_eq!(codes(&found), vec!["diagram-no-such-node"]);
     assert_eq!(found[0].fix, "did you mean external:git?");
 
+    // A name that is a type, but not a node type, is no type a node has.
+    let source = dependency(&format!(
+        "  box git pile:id=\"{TOP}\" pile:node-type=tests\n  box other"
+    ));
+    let found = held(&source);
+    assert_eq!(codes(&found), vec!["diagram-no-such-node"]);
+    assert!(
+        found[0]
+            .fix
+            .starts_with("no aux pile creates the node type tests"),
+        "{:?}",
+        found[0]
+    );
+
     let source = dependency(&format!(
         "  box g \"git binary\" pile:id=\"{TOP}\" pile:node-type=external pile:name=git\n  box other"
     ));

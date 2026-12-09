@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = the .toml files in a pile's home: their version, and each table
-see = types aux links doctor piles diagrams gitpile-layouts
+see = types properties aux links doctor piles diagrams gitpile-layouts
 +++
 Every `.toml` file in a pile's home (`pile guide gitpile-layouts`) is a
 declaration file `pile` reads, whatever its name. A table says what it
@@ -40,9 +40,9 @@ and `pile doctor` reports it as `no-version`. It is not the config's
 | `[pile]` | this pile's own values; one table, not an array | any pile |
 | `[[node-types]]` | a node type (`pile guide types`) | an aux pile |
 | `[[edge-types]]` | an edge type | an aux pile |
+| `[[properties]]` | a declared property | an aux pile |
 
-A file may hold any of them, each as many times as it needs. What a table
-is about is in its keys.
+A file may hold any of them, each as many times as it needs.
 
 ## A node is a `[[nodes]]` table in its home
 
@@ -82,11 +82,11 @@ pile gives.
 
 Beyond the keys it takes, a `[[nodes]]`, `[[edges]]` or `[pile]` table
 may carry any key named by a word, with any TOML value: `port = 5432`,
-`labels = ["core"]`, `through = "http"`. No type declares these keys, and
-nothing checks their values. When a repository agrees on what one holds,
-its aux pile's intent says so (`pile guide aux`). A key one letter from a
-key the table takes, such as `targte` or `titel`, is refused as a
-mistake, so a misspelled end is never read as an end left out.
+`labels = ["core"]`, `through = "http"`. Nothing checks their values. The
+exception is a key an aux pile declares as a property: what it gives is
+then one of that property's values (`pile guide properties`). A key one
+letter from a key the table takes, such as `targte` or `titel`, is
+refused as a mistake, so a misspelled end is never read as an end left out.
 
 Such a value is never a reference: `owner = "@ledger"` is a string, not a
 link to `@ledger`. To join one node to another, write a link.
@@ -94,7 +94,7 @@ link to `@ledger`. To join one node to another, write a link.
 ## Each thing is written once
 
 - A node, by its type and its name, once in the repository.
-- A type, by its name, once in the repository.
+- A type or a declared property, by its name, once in the repository.
 - An edge, by its source, its type and its target, once in the repository.
 - A key of `[pile]`, once in its pile, though `[pile]` may span files.
 

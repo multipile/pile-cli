@@ -21,9 +21,9 @@ pub(super) fn command() -> Command {
         .about("Ask a Datalog program of what the repository declares")
         .long_about(format!(
             "Ask a Datalog program of what the repository declares: its piles, the\n\
-             nodes and links their .toml files declare, the types, and where each is\n\
-             written. query reads the working copy, from anywhere in it, and writes\n\
-             nothing.\n\n\
+             nodes and links their .toml files declare, the types, the declared\n\
+             properties with the values each may take, and where each is written.\n\
+             query reads the working copy, from anywhere in it, and writes nothing.\n\n\
              The program is one argument, so put it in single quotes, or give the\n\
              file that holds it with --file. A query is a clause that starts with\n\
              ?-, and a program may hold several, with rules of its own before them.\n\
