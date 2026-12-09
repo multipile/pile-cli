@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use diagram_pipeline::format::Kind;
 use diagram_pipeline::format::finding::nearest;
-use graph::{Edge, Node, Relations};
+use graph::{Edge, Node, Relations, Sort};
 use query::{Database, Value};
 
 use crate::meta::{self, Include, NamedAs, Place, Wrong};
@@ -250,10 +250,16 @@ fn node_of(
                 .collect();
             let fix = match nearest(&n.name, names.iter().copied()) {
                 Some(near) => format!("did you mean {of_type}:{near}?"),
-                None if g.rows.type_of(of_type).is_none() => format!(
-                    "no aux pile creates the node type {of_type}: name a node pile query '?- \
+                None if !g
+                    .rows
+                    .type_of(of_type)
+                    .is_some_and(|t| t.sort == Sort::Node) =>
+                {
+                    format!(
+                        "no aux pile creates the node type {of_type}: name a node pile query '?- \
                      node(Node, Type, Home).' lists"
-                ),
+                    )
+                }
                 None => format!(
                     "name a node there is, or declare it in a [[nodes]] table of {} (pile guide \
                      declarations)",

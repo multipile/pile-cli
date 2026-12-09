@@ -14,6 +14,8 @@ use serde_json::{Map, Value, json};
 use graph::{Edge, Node, Relations};
 use piles::{Pile, Structure};
 
+use super::declared;
+
 /// Which way an edge goes, seen from a pile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Direction {
@@ -42,6 +44,9 @@ pub(super) struct Link {
     pub description: Option<String>,
     /// Every other property the edge gives, with its values.
     pub values: Vec<(String, Vec<String>)>,
+    /// What it gives for each declared property, with what each value
+    /// means.
+    pub declared: Vec<declared::Given>,
     /// Where its table starts, as `:/path:line:column`.
     pub at: Option<String>,
     /// The pile whose `.pile/` writes the link, as it is typed.
@@ -97,6 +102,7 @@ impl Link {
             "title": self.title,
             "description": self.description,
             "values": values,
+            "declared": declared::result(&self.declared),
             "at": self.at,
             "written_in": self.written_in,
         })
@@ -187,6 +193,13 @@ pub(super) fn of(rows: &Relations, s: &Structure, pile: &Pile) -> Vec<Link> {
                 title: first("title"),
                 description: first("description"),
                 values,
+                declared: declared::of(
+                    rows,
+                    rows.edge_prop
+                        .iter()
+                        .filter(|p| &p.edge == e)
+                        .map(|p| (p.property.as_str(), &p.value)),
+                ),
                 at: at.map(|a| format!("{}:{}:{}", a.file, a.at.line, a.at.column)),
                 written_in: at.and_then(|a| pile_of(s, &a.file)).map(|p| p.handle()),
             }

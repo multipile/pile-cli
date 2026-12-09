@@ -3191,7 +3191,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -3257,13 +3259,16 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [
       {
         "reference": "external:beside-a-nested-config",
         "type": "external",
         "name": "beside-a-nested-config",
         "title": "the beside-a-nested-config",
+        "declared": {},
         "at": ":/outer/.pile/inner/.pile/links.toml:3:1"
       },
       {
@@ -3271,6 +3276,7 @@ exit 0
         "type": "external",
         "name": "in-a-folder",
         "title": "the in-a-folder",
+        "declared": {},
         "at": ":/outer/.pile/sub/links.toml:3:1"
       },
       {
@@ -3278,6 +3284,7 @@ exit 0
         "type": "external",
         "name": "under-a-nested-pile-dir",
         "title": "the under-a-nested-pile-dir",
+        "declared": {},
         "at": ":/outer/.pile/in/.pile/links.toml:3:1"
       }
     ],
@@ -3291,6 +3298,7 @@ exit 0
         "title": "takes its headings from",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/outer/.pile/links.toml:3:1",
         "written_in": "@outer"
       },
@@ -3303,6 +3311,7 @@ exit 0
         "title": "asks",
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/outer/.pile/links.toml:8:1",
         "written_in": "@outer"
       }
@@ -3377,7 +3386,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -3445,7 +3456,9 @@ exit 0
     "children": [],
     "written": null,
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],
@@ -3506,13 +3519,16 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [
       {
         "reference": "external:counted",
         "type": "external",
         "name": "counted",
         "title": null,
+        "declared": {},
         "at": ":/badtoml/.pile/wrong.toml:10:1"
       }
     ],
@@ -3526,6 +3542,7 @@ exit 0
         "title": null,
         "description": null,
         "values": {},
+        "declared": {},
         "at": ":/badtoml/.pile/wrong.toml:26:1",
         "written_in": "@badtoml"
       }
@@ -3595,7 +3612,9 @@ exit 0
       "since": 0
     },
     "values": {},
+    "declared": {},
     "types": [],
+    "properties": [],
     "nodes": [],
     "links": [],
     "unread": [],

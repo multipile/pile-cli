@@ -39,6 +39,7 @@ macro_rules! putln {
 }
 
 mod complete;
+mod declared;
 mod diagram;
 mod doctor;
 mod files;
@@ -422,9 +423,11 @@ fn say(out: &mut Out, label: &str, text: &str) {
 /// A label with a line for each item, the first beside it and the rest
 /// under the first.
 fn say_all(out: &mut Out, label: &str, items: &[String]) {
+    // A label wider than the others keeps its items in one column.
+    let width = label.chars().count().max(9);
     for (i, item) in items.iter().enumerate() {
         let l = if i == 0 { label } else { "" };
-        say(out, l, item);
+        putln!(out, "   {l:<width$} {item}");
     }
 }
 

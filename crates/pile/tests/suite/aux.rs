@@ -132,6 +132,7 @@ fn show_prints_the_values_a_pile_gives_its_types_and_the_nodes_at_home_in_it() {
             "type": "external",
             "name": "git",
             "title": "the git binary every read runs",
+            "declared": {},
             "at": ":/.pile/nodes.toml:3:1",
         }])
     );

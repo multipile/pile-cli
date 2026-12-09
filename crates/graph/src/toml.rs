@@ -3,7 +3,7 @@
 //! written at. Every `.toml` file in a `.pile/` is read the same way,
 //! whatever its name.
 //!
-//! The reader knows TOML and the five headers, and nothing of the types. It
+//! The reader knows TOML and the six headers, and nothing of the types. It
 //! turns a file into [`Table`]s, each what its header declares and the keys
 //! written under it, and leaves every check of what a key holds to
 //! [`crate::checks`]. A file that does not open with its version, or a key
@@ -32,6 +32,8 @@ pub enum Header {
     NodeType,
     /// `[[edge-types]]`: an edge type, in an aux pile.
     EdgeType,
+    /// `[[properties]]`: a declared property, in an aux pile.
+    Property,
 }
 
 impl Header {
@@ -43,6 +45,7 @@ impl Header {
             Header::Pile => "[pile]",
             Header::NodeType => "[[node-types]]",
             Header::EdgeType => "[[edge-types]]",
+            Header::Property => "[[properties]]",
         }
     }
 
@@ -53,6 +56,7 @@ impl Header {
             "pile" => Header::Pile,
             "node-types" => Header::NodeType,
             "edge-types" => Header::EdgeType,
+            "properties" => Header::Property,
             _ => return None,
         })
     }
@@ -83,8 +87,8 @@ pub enum RawIs {
     /// A date or a time, as it is written.
     Datetime(String),
     List(Vec<Raw>),
-    /// An inline table.
-    Table,
+    /// An inline table: its keys, each with its value, as they are written.
+    Table(Vec<Entry>),
 }
 
 impl Raw {
@@ -96,7 +100,7 @@ impl Raw {
             RawIs::Float(s) | RawIs::Datetime(s) => s.clone(),
             RawIs::Boolean(b) => b.to_string(),
             RawIs::List(_) => "a list".to_string(),
-            RawIs::Table => "a table".to_string(),
+            RawIs::Table(_) => "a table".to_string(),
         }
     }
 
@@ -125,6 +129,10 @@ pub struct Table {
     pub at: Position,
     pub header: Header,
     pub entries: Vec<Entry>,
+    /// The keys written under the header that the reader refused, each with
+    /// a finding of its own: a table or a dotted key. A check that finds a
+    /// key missing asks here first, so that one mistake is one finding.
+    pub refused: Vec<String>,
 }
 
 impl Table {
@@ -276,8 +284,8 @@ impl<'a> Walk<'a> {
                     out,
                     at,
                     format!("{name} is no header a declaration file takes"),
-                    "write [[nodes]], [[edges]], [pile], [[node-types]] or [[edge-types]] \
-                     (pile guide declarations)",
+                    "write [[nodes]], [[edges]], [pile], [[node-types]], [[edge-types]] or \
+                     [[properties]] (pile guide declarations)",
                 );
                 continue;
             };
@@ -311,6 +319,7 @@ impl<'a> Walk<'a> {
 
     fn table(&self, header: Header, t: &'a toml_edit::Table, at: Position, out: &mut Read) {
         let mut entries = Vec::new();
+        let mut refused = Vec::new();
         for (name, item) in t.iter() {
             let key_at = self.key_at(t, name);
             match item {
@@ -321,15 +330,19 @@ impl<'a> Walk<'a> {
                     },
                     value: self.raw(v),
                 }),
-                _ => self.unknown(
-                    out,
-                    key_at,
-                    format!(
-                        "{name} is a table under {}, and a table here holds only keys with values",
-                        header.written()
-                    ),
-                    "write it as a key with a value",
-                ),
+                _ => {
+                    refused.push(name.to_string());
+                    self.unknown(
+                        out,
+                        key_at,
+                        format!(
+                            "{name} is a table under {}, and a table here holds only keys with \
+                             values",
+                            header.written()
+                        ),
+                        "write it as a key with a value",
+                    );
+                }
             }
         }
         out.tables.push(Table {
@@ -337,6 +350,7 @@ impl<'a> Walk<'a> {
             at,
             header,
             entries,
+            refused,
         });
     }
 
@@ -358,7 +372,20 @@ impl<'a> Walk<'a> {
             V::Boolean(b) => RawIs::Boolean(*b.value()),
             V::Datetime(d) => RawIs::Datetime(self.written(v, d.value().to_string())),
             V::Array(a) => RawIs::List(a.iter().map(|v| self.raw(v)).collect()),
-            V::InlineTable(_) => RawIs::Table,
+            V::InlineTable(t) => {
+                let mut entries: Vec<Entry> = t
+                    .iter()
+                    .map(|(name, v)| Entry {
+                        key: Named {
+                            word: name.to_string(),
+                            at: self.key_at(t, name),
+                        },
+                        value: self.raw(v),
+                    })
+                    .collect();
+                entries.sort_by_key(|e| e.key.at);
+                RawIs::Table(entries)
+            }
         };
         Raw {
             at: self.at(v.span()),
@@ -497,6 +524,86 @@ x = 1
     }
 
     #[test]
+    fn a_declared_property_is_a_properties_table_whose_values_are_inline_tables() {
+        let r = read(
+            "/p/.pile/a.toml",
+            br#"version = "gitpile/1"
+
+[[properties]]
+name = "sensitivity"
+on = ["pile"]
+levels = [
+  { name = "low", means = "notes" },
+  { means = "what they need", name = "high" },
+]
+"#,
+        );
+        assert!(r.findings.is_empty(), "{:?}", r.findings);
+        assert_eq!(r.tables.len(), 1);
+        assert_eq!(r.tables[0].header, Header::Property);
+        let levels = r.tables[0].get("levels").unwrap();
+        let RawIs::List(items) = &levels.value.is else {
+            panic!("levels is a list");
+        };
+        // Each value is where its { is, and its keys are in the order they
+        // are written.
+        type Key<'a> = (&'a str, Position, Option<&'a str>);
+        let seen: Vec<(Position, Vec<Key>)> = items
+            .iter()
+            .map(|item| {
+                let RawIs::Table(entries) = &item.is else {
+                    panic!("each value is an inline table");
+                };
+                let keys = entries
+                    .iter()
+                    .map(|e| (e.key.word.as_str(), e.key.at, e.value.text()))
+                    .collect();
+                (item.at, keys)
+            })
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                (
+                    at(7, 3),
+                    vec![
+                        ("name", at(7, 5), Some("low")),
+                        ("means", at(7, 19), Some("notes"))
+                    ]
+                ),
+                (
+                    at(8, 3),
+                    vec![
+                        ("means", at(8, 5), Some("what they need")),
+                        ("name", at(8, 31), Some("high"))
+                    ]
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_header_nested_under_properties_is_an_unknown_key_and_is_remembered() {
+        let r = read(
+            "/p/.pile/a.toml",
+            br#"version = "gitpile/1"
+
+[[properties]]
+name = "sensitivity"
+on = ["pile"]
+
+[[properties.levels]]
+name = "low"
+means = "notes"
+"#,
+        );
+        assert_eq!(codes(&r), [("unknown-key", Some(7), Some(14))]);
+        assert_eq!(r.tables.len(), 1);
+        assert!(r.tables[0].get("levels").is_none());
+        assert_eq!(r.tables[0].refused, ["levels"]);
+    }
+
+    #[test]
     fn every_value_toml_writes_is_read_as_it_is() {
         let r = read(
             "/p/.pile/a.toml",
@@ -514,7 +621,16 @@ d = [1, "two"]
             [
                 &RawIs::Float("1.5".into()),
                 &RawIs::Datetime("1979-05-27".into()),
-                &RawIs::Table,
+                &RawIs::Table(vec![Entry {
+                    key: Named {
+                        word: "x".into(),
+                        at: at(5, 7)
+                    },
+                    value: Raw {
+                        at: at(5, 11),
+                        is: RawIs::Integer(1)
+                    },
+                }]),
                 &RawIs::List(vec![
                     Raw {
                         at: at(6, 6),

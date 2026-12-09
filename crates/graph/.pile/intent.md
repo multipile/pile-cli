@@ -4,12 +4,16 @@ is written.
 
 What belongs here is everything that turns the files in a pile's home
 into those rows:
-the types the aux piles create, which node a link's reference names, and
-the line and column a reader found each one at. Which nodes and edges
+the types the aux piles create, the properties they declare with the
+values each may take, which node a link's reference names, and the line
+and column a reader found each one at. Which nodes and edges
 differ between the rows of two states belongs here too, since it is read
 off the rows alone. A reader of each declaration file belongs here, and so
-do the checks, which hold everything a reader found to the format before
-it is a row, and give doctor a finding for each thing that does not check.
+do the checks, which hold everything a reader found to the format, and
+each value given for a declared property to that property's values,
+before it is a row, and give doctor a finding for each thing that does
+not check, and a warning for a key of its own that may be a declared
+property misspelled.
 What makes a subtree a pile, where a pile's home is, which pile a path is
 in and which pile holds which do not belong here: the rows are read off
 them as they are found.

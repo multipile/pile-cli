@@ -257,6 +257,7 @@ fn help_lists_query_and_its_help_names_every_relation_a_program_reads() {
         "type(Type, Sort, Home)",
         "type_prop(Type, Property, Value)",
         "allows(EdgeType, End, NodeType)",
+        "value(Property, Value, Rank, Means)",
         "at(Item, File, Line, Column)",
         "prop_at(Item, Property, File, Line, Column)",
         "parent(Child, Parent)",

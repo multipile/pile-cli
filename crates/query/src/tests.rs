@@ -273,7 +273,7 @@ fn parent_is_each_pile_and_the_pile_it_sits_in() {
 }
 
 #[test]
-fn the_relations_are_the_ten_a_program_reads() {
+fn the_relations_are_the_eleven_a_program_reads() {
     let names: Vec<&str> = RELATIONS.iter().map(|(name, _, _)| *name).collect();
     assert_eq!(
         names,
@@ -285,6 +285,7 @@ fn the_relations_are_the_ten_a_program_reads() {
             "type",
             "type_prop",
             "allows",
+            "value",
             "at",
             "prop_at",
             "parent"
@@ -504,4 +505,96 @@ fn a_name_two_piles_claim_names_neither_and_each_is_written_by_its_path() {
         asked(&db, "?- parent(\":/other\", P).")[0].rows,
         [row![":/"]]
     );
+}
+
+const PROPERTIES: &str = r#"version = "gitpile/1"
+
+[[properties]]
+name = "sensitivity"
+on = ["pile"]
+title = "how careful a change has to be"
+levels = [
+  { name = "low", means = "drafts and experiments" },
+  { name = "high", means = "what its users rely on" },
+]
+
+[[properties]]
+name = "tier"
+on = ["external"]
+one-of = [{ name = "paid", means = "it is billed" }]
+"#;
+
+/// [`repository`], whose aux pile also declares [`PROPERTIES`], with `@api`
+/// at `high`, `@app` at `low`, and the top at a level there is none of.
+fn with_properties() -> Database {
+    let mut m = repository();
+    m.write("/words/.pile/properties.toml", PROPERTIES);
+    let stands =
+        |level: &str| format!("version = \"gitpile/1\"\n[pile]\nsensitivity = \"{level}\"\n");
+    m.write("/api/.pile/pile.toml", stands("high"));
+    m.write("/app/.pile/pile.toml", stands("low"));
+    m.write("/.pile/pile.toml", stands("hgih"));
+    built(&m).0
+}
+
+#[test]
+fn a_declared_property_is_a_type_of_sort_property_with_what_it_is_on_and_its_values() {
+    let db = with_properties();
+    for row in [
+        row!["sensitivity", "property", "@words"],
+        row!["tier", "property", "@words"],
+    ] {
+        assert!(db.rows("type").contains(&row), "{row:?}");
+    }
+    for row in [
+        row!["sensitivity", "kind", "levels"],
+        row!["sensitivity", "title", "how careful a change has to be"],
+        row!["tier", "kind", "one-of"],
+    ] {
+        assert!(db.rows("type_prop").contains(&row), "{row:?}");
+    }
+    for row in [
+        row!["sensitivity", "on", "pile"],
+        row!["tier", "on", "external"],
+    ] {
+        assert!(db.rows("allows").contains(&row), "{row:?}");
+    }
+    // The rank is an integer, from 1 in the order the values are written.
+    assert_eq!(
+        db.rows("value"),
+        [
+            row!["sensitivity", "high", 2, "what its users rely on"],
+            row!["sensitivity", "low", 1, "drafts and experiments"],
+            row!["tier", "paid", 1, "it is billed"],
+        ]
+    );
+    // A database of a repository that declares none has no row of value.
+    assert!(super::tests::db().rows("value").is_empty());
+}
+
+#[test]
+fn a_rule_reads_the_level_each_node_stands_at_by_its_rank() {
+    let db = with_properties();
+    let program = "stands_at(N, M, R) :- type_prop(M, kind, levels), prop(N, M, V), \
+                   value(M, V, R, _).\n\
+                   ?- stands_at(Node, Measure, Rank).";
+    let answers = asked(&db, program);
+    // The top's level is none of the measure's, so it is no row of prop,
+    // and it stands nowhere.
+    assert_eq!(
+        answers[0].rows,
+        [
+            row!["@api", "sensitivity", 2],
+            row!["@app", "sensitivity", 1],
+        ]
+    );
+    // The highest level among some nodes is derived from the ranks.
+    let highest = "stands_at(N, M, R) :- type_prop(M, kind, levels), prop(N, M, V), \
+                   value(M, V, R, _).\n\
+                   lower(N, M) :- stands_at(N, M, R), stands_at(_, M, S), R < S.\n\
+                   ?- stands_at(Node, sensitivity, _), !lower(Node, sensitivity).";
+    assert_eq!(asked(&db, highest)[0].rows, [row!["@api"]]);
+    // A one-of property is found by its kind, quoted since it has a hyphen.
+    let one_of = "?- type_prop(Property, kind, \"one-of\").";
+    assert_eq!(asked(&db, one_of)[0].rows, [row!["tier"]]);
 }

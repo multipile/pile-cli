@@ -18,6 +18,7 @@
 //! type(Type, Sort, Home)
 //! type_prop(Type, Property, Value)
 //! allows(EdgeType, End, NodeType)
+//! value(Property, Value, Rank, Means)
 //! at(Item, File, Line, Column)
 //! prop_at(Item, Property, File, Line, Column)
 //! parent(Child, Parent)
@@ -38,7 +39,12 @@
 //!
 //! A property's value is an integer when it is written as one, and a symbol
 //! otherwise: text as it is, a number with a fraction as it is written, and
-//! a boolean as `true` or `false`. A line and a column are integers.
+//! a boolean as `true` or `false`. A line and a column are integers, and so
+//! is the rank of a declared property's value.
+//!
+//! A declared property is a row of `type` of sort `property`. What it may
+//! be written on is its rows of `allows`, with `on` as the end, and each
+//! value it may take is a row of `value`.
 //!
 //! `@word` in a program is a node the caller names. [`Database::pile_named`]
 //! is what every caller passes so far: the pile of that name.
@@ -84,17 +90,22 @@ pub const RELATIONS: &[(&str, &[&str], &str)] = &[
     (
         "type",
         &["Type", "Sort", "Home"],
-        "a type, node or edge as its sort, and the aux pile that creates it",
+        "a type or a declared property, its sort, and the aux pile that creates it",
     ),
     (
         "type_prop",
         &["Type", "Property", "Value"],
-        "one value of a type's property",
+        "one value of a type's property, or of a declared property's",
     ),
     (
         "allows",
         &["EdgeType", "End", "NodeType"],
-        "a node type an edge type allows at its source or its target",
+        "a node type an edge type allows at one end, or what a property is on",
+    ),
+    (
+        "value",
+        &["Property", "Value", "Rank", "Means"],
+        "a value a declared property may take, its rank from 1, and what it means",
     ),
     (
         "at",
@@ -310,6 +321,15 @@ pub fn database(rows: &Relations, s: &Structure) -> Database {
             symbol(&a.node_type),
         ];
         db.held.add_values("allows", &row);
+    }
+    for v in &rows.value {
+        let row = vec![
+            symbol(&v.property),
+            symbol(&v.value),
+            integer(v.rank),
+            symbol(&v.means),
+        ];
+        db.held.add_values("value", &row);
     }
     for a in &rows.at {
         let row = vec![
