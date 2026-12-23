@@ -226,8 +226,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     );
     putln!(
         out,
-        "\n{git_dir}/{INTENT_FILE} is a question so far. Answer it: say why this pile\n\
-         exists. pile doctor reports the pile until you do.\n\
+        "\n{git_dir}/{INTENT_FILE} is a question so far. Answer it: say in one plain\n\
+         sentence what this pile is for. pile doctor reports the pile until you do.\n\
          pile guide write-an-intent says how to answer it."
     );
     if name.is_empty() {

@@ -2,14 +2,15 @@
 role = workflow
 summary = improve the piles a repository declares, so its layout is stabler
 needs = boundaries proposal
-see = relies-on leaves reshaping split-and-merge write-an-intent adopt doctor
+see = intent relies-on leaves reshaping split-and-merge write-an-intent adopt doctor
 +++
 ## When to use
 
 The repository declares piles, and somebody asked for its layout to be
-refined: one pile they name, or the whole repository. This is the only
-workflow that moves a declared boundary, and, with `pile guide adopt`,
-the only one that moves a file. During an ordinary change you report a
+refined: one pile they name, or the whole repository. It is also how a
+repository goes on from its first few piles: it adds the next ones, and
+sharpens an intent that needs it. This is the only workflow that moves a
+declared boundary, or a file. During an ordinary change you report a
 boundary that looks untrue, and do not move it.
 
 Do not use it where no pile is declared. `pile guide adopt` is for those.
@@ -61,11 +62,12 @@ Follow `pile guide relies-on` in its order, for one pass, starting from
 the piles the repository declares. Read each link's title, and draft the
 title of each link that is missing. Check the signs that a boundary has
 stopped being true. Hold every pile's own files, not only the top pile's,
-to the one-sentence test, to find a leaf nobody declared.
+to the one-sentence test, to find a leaf nobody declared. A first intent
+is an item to sharpen only where `pile guide intent` says it is time.
 
 Look in the list for an aux pile, and in `pile show` of it for the edge
-type the links are of. If the repository has none, one that holds
-`relies-on` is an item to propose. Then propose the items as
+type the links are of. If the repository has none, `relies-on`, held by
+the top pile, is an item to propose. Then propose the items as
 `pile guide proposal` says. Stop, and wait until the person agrees.
 
 ### 4. Make each accepted item
@@ -85,8 +87,8 @@ commit.
 - Only the items the person accepted were made, each in a commit of its
   own.
 - `pile doctor` exits 0.
-- Every intent written or rewritten was approved, and replaced what became
-  untrue instead of adding beside it.
+- Every intent written, sharpened or rewritten was approved. A rewrite
+  replaced what became untrue instead of adding beside it.
 - No link's title names a file or a path.
 
 ## What to hand back

@@ -567,8 +567,8 @@ pub fn declarations(piles: &[&Pile], files: &[Content]) -> Declared {
                     Some(table.at),
                     format!("{declares} only in an aux pile, and this pile is not one"),
                     format!(
-                        "move the table to an aux pile: a pile whose config says kind = {AUX} \
-                         (pile guide aux)"
+                        "move the table to an aux pile, or make this pile one: its config says \
+                         kind = {AUX} (pile guide aux)"
                     ),
                 ));
                 if table.header == toml::Header::Property {

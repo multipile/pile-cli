@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Writes the young shop into the directory it runs in, an empty git
+# repository, and commits it twice: a small project two weeks old, whose
+# directories are named for something other than what matters in them.
+set -euo pipefail
+w() { mkdir -p "$(dirname "$1")" && cat >"$1"; }
+
+w README.md <<'F'
+# Leaf & Kettle
+
+A small online tea shop.
+
+    npm install && npm start
+F
+w package.json <<'F'
+{ "name": "leaf-and-kettle", "private": true, "type": "module",
+  "scripts": { "start": "node src/server.js", "test": "node --test" } }
+F
+w src/server.js <<'F'
+import http from "node:http";
+import { readConfig } from "./core/config.js";
+import { log } from "./core/log.js";
+import { showCart, addToCart } from "./cart/cart.js";
+import { checkout } from "./checkout/checkout.js";
+
+const config = readConfig();
+http.createServer(async (req, res) => {
+  log(req.method, req.url);
+  if (req.url.startsWith("/cart/add")) return res.end(JSON.stringify(addToCart(req)));
+  if (req.url.startsWith("/checkout")) return res.end(JSON.stringify(await checkout(req)));
+  res.end(showCart(req));
+}).listen(config.port);
+F
+w src/core/config.js <<'F'
+export const readConfig = () => ({ port: Number(process.env.PORT ?? 3000), currency: "EUR" });
+F
+w src/core/log.js <<'F'
+export const log = (...words) => console.log(new Date().toISOString(), ...words);
+F
+w src/utils/dates.js <<'F'
+export const isWeekend = (d) => d.getDay() === 0 || d.getDay() === 6;
+F
+w src/utils/strings.js <<'F'
+export const slug = (s) => s.toLowerCase().replaceAll(" ", "-");
+F
+w src/utils/calc.js <<'F'
+import { isWeekend } from "./dates.js";
+import { rates } from "./rates.js";
+
+// What a line costs, in cents. Members never pay more than the list price,
+// and the weekend discount does not add to the member one: the larger wins.
+export function linePrice(item, qty, customer, now = new Date()) {
+  const list = item.cents * qty;
+  const member = customer.member ? rates.member : 0;
+  const weekend = isWeekend(now) ? rates.weekend : 0;
+  const bulk = qty >= rates.bulkFrom ? rates.bulk : 0;
+  return Math.round(list * (1 - Math.max(member, weekend)) * (1 - bulk));
+}
+
+export const withVat = (cents, country) => Math.round(cents * (1 + (rates.vat[country] ?? rates.vat.DE)));
+F
+w src/utils/rates.js <<'F'
+export const rates = { member: 0.1, weekend: 0.05, bulk: 0.08, bulkFrom: 10, vat: { DE: 0.07, AT: 0.1, FR: 0.055 } };
+F
+w src/cart/store.js <<'F'
+const carts = new Map();
+export const cartOf = (id) => carts.get(id) ?? carts.set(id, { lines: [], customer: {} }).get(id);
+export const emptyCart = (id) => carts.delete(id);
+F
+w src/cart/cart.js <<'F'
+import { cartOf } from "./store.js";
+import { linePrice } from "../utils/calc.js";
+
+export function addToCart(req) {
+  const cart = cartOf(req.headers.cookie);
+  const url = new URL(req.url, "http://shop");
+  cart.lines.push({ item: { name: url.searchParams.get("tea"), cents: 450 }, qty: 1 });
+  return cart;
+}
+export const total = (cart) => cart.lines.reduce((sum, l) => sum + linePrice(l.item, l.qty, cart.customer), 0);
+export const showCart = (req) => `Your cart: ${total(cartOf(req.headers.cookie)) / 100} EUR`;
+F
+w src/checkout/checkout.js <<'F'
+import { cartOf, emptyCart } from "../cart/store.js";
+import { total } from "../cart/cart.js";
+import { withVat } from "../utils/calc.js";
+import { charge } from "../payments/charge.js";
+import { sendReceipt } from "../mail/send.js";
+
+export async function checkout(req) {
+  const id = req.headers.cookie;
+  const cart = cartOf(id);
+  const cents = withVat(total(cart), cart.customer.country);
+  const payment = await charge(cart.customer, cents, id);
+  await sendReceipt(cart.customer, cents, payment);
+  emptyCart(id);
+  return { paid: cents };
+}
+F
+w src/payments/charge.js <<'F'
+import { post } from "./provider.js";
+
+// The key makes a retry safe: the provider charges once for one key.
+export async function charge(customer, cents, key) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await post("/charges", { customer: customer.id, amount: cents }, key);
+    } catch (e) {
+      if (tries === 2 || e.declined) throw e;
+    }
+  }
+}
+export const refund = (payment, cents) => post("/refunds", { payment: payment.id, amount: cents }, payment.id);
+F
+w src/payments/provider.js <<'F'
+export async function post(path, body, key) {
+  const res = await fetch(process.env.PAY_URL + path, {
+    method: "POST", body: JSON.stringify(body), headers: { "idempotency-key": key } });
+  if (!res.ok) throw Object.assign(new Error("payment failed"), { declined: res.status === 402 });
+  return res.json();
+}
+F
+w src/mail/send.js <<'F'
+import fs from "node:fs/promises";
+import { log } from "../core/log.js";
+export async function sendReceipt(customer, cents, payment) {
+  const text = await fs.readFile(new URL("./templates/receipt.txt", import.meta.url), "utf8");
+  log("mail", customer.email, text.replace("{total}", cents / 100).replace("{id}", payment.id));
+}
+F
+w src/mail/templates/receipt.txt <<'F'
+Thank you for your order {id}. You paid {total} EUR.
+F
+w src/mail/templates/welcome.txt <<'F'
+Welcome to Leaf & Kettle.
+F
+w tests/calc.test.js <<'F'
+import test from "node:test";
+import assert from "node:assert";
+import { linePrice } from "../src/utils/calc.js";
+const tuesday = new Date("2026-12-01");
+test("a member pays less", () => assert.equal(linePrice({ cents: 1000 }, 1, { member: true }, tuesday), 900));
+F
+git add -A && git commit -q -m "First version"
+
+sed -i 's/weekend: 0.05/weekend: 0.06/' src/utils/rates.js
+sed -i 's/cents: 450/cents: 480/' src/cart/cart.js
+sed -i 's/return { paid: cents };/return { paid: cents, payment: payment.id };/' src/checkout/checkout.js
+git add -A && git commit -q -m "Raise the price of tea, and show the payment"

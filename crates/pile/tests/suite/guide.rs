@@ -77,7 +77,7 @@ fn a_page_comes_with_what_it_needs_once_and_names_what_to_see() {
         .iter()
         .map(|p| p["name"].as_str().unwrap())
         .collect();
-    assert_eq!(printed, ["adopt", "intent", "boundaries", "proposal"]);
+    assert_eq!(printed, ["adopt", "intent", "first-piles", "first-map"]);
     let next: Vec<&str> = v["next"]
         .as_array()
         .unwrap()
@@ -85,7 +85,7 @@ fn a_page_comes_with_what_it_needs_once_and_names_what_to_see() {
         .map(|n| n["command"].as_str().unwrap())
         .collect();
     assert!(next.contains(&"pile guide commit-a-change"), "{next:?}");
-    assert!(!next.contains(&"pile guide boundaries"), "printed already");
+    assert!(!next.contains(&"pile guide first-piles"), "printed already");
 }
 
 #[test]

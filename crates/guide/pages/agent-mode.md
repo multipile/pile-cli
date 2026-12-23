@@ -59,8 +59,9 @@ The section goes in each rules file the repository keeps, near its start:
 at the top where the person agrees, and always in its first 100 lines, so
 that an agent reads it before much else. A file that only points to
 another, as a `CLAUDE.md` that holds `@AGENTS.md`, gets nothing: the file
-it points to gets the section. A repository with no rules file gets the
-one the agent you are reads.
+it points to gets the section. A repository with no rules file gets an
+`AGENTS.md`, since most agents read it. Where the agents used there read
+another, such as `CLAUDE.md`, make that one hold `@AGENTS.md`.
 
 The section's heading carries the date its text last changed:
 `## Piles (2026-11-07)`. A rules file whose `## Piles` section has an older

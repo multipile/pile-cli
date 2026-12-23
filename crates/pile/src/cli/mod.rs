@@ -76,7 +76,8 @@ pub(crate) type Result<T = ()> = std::result::Result<T, Refusal>;
 const ABOUT: &str = "pile \u{2014} https://multipile.dev
 
 Let an agent drive pile. In a project with no piles yet, hand it the
-adopt workflow and it lays the project out in piles:
+adopt workflow and it gives the project its first few piles, linked, with
+a map of them:
 
   pile guide adopt | claude
 

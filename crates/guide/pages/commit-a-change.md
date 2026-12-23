@@ -2,7 +2,7 @@
 role = workflow
 summary = commit a change once doctor, status and each intent say it is ready
 needs = doctor
-see = write-an-intent read-a-change start-a-change links boundary-note
+see = intent write-an-intent read-a-change start-a-change links boundary-note
 +++
 ## When to use
 
@@ -47,7 +47,9 @@ pile show <pile>
 Look for a sentence the change made untrue. If there is one, rewrite it in
 this commit (`pile guide write-an-intent`), and say so in the message. If
 no sentence of the intent covers the change, write a boundary note, and
-do not change the boundary (`pile guide boundary-note`). Read the lines
+do not change the boundary (`pile guide boundary-note`). Where the intent
+is a first one, a plain sentence, propose to sharpen it instead
+(`pile guide intent`). Read the lines
 the change adds, with `git diff HEAD -U0`, for the note's other signs.
 
 Where the change added, changed or removed a link, run `pile show` for the

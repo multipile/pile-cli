@@ -401,8 +401,8 @@ fn intent_findings(row: &mut Row, file: &str, intent: Option<&Content>) {
             file,
             At::File,
             "the pile has no intent, so nothing says why it exists",
-            "write it: a headline that says what the pile is for, what belongs in it, and the \
-             closing pair. pile guide write-an-intent says how",
+            "write it: one plain sentence that says what the pile is for is enough to start. \
+             pile guide write-an-intent says how",
         ));
         return;
     };
@@ -436,8 +436,8 @@ fn intent_findings(row: &mut Row, file: &str, intent: Option<&Content>) {
             file,
             At::File,
             "the intent is empty, so nothing says why the pile exists",
-            "write a headline that says what the pile is for, then what belongs in it, then the \
-             closing pair. pile guide write-an-intent says how",
+            "write one plain sentence that says what the pile is for: it is enough to start. \
+             pile guide write-an-intent says how",
         ));
     } else if let Some(at) = intent::unclosed_comment(text) {
         row.findings.push(finding(
@@ -456,8 +456,8 @@ fn intent_findings(row: &mut Row, file: &str, intent: Option<&Content>) {
             At::File,
             "the intent has no headline: it is still the question pile init wrote, or holds no \
              prose",
-            "replace the comment with why the pile exists, starting with a headline. pile guide \
-             write-an-intent says how",
+            "replace the comment with one plain sentence that says what the pile is for: it is \
+             enough to start. pile guide write-an-intent says how",
         ));
     }
     if let Some(at) = intent::heading_at(text) {

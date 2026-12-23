@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = the note that reports a boundary found untrue during a change
-see = boundaries relies-on refine commit-a-change
+see = intent boundaries relies-on refine commit-a-change
 +++
 During an ordinary change, a boundary you find untrue is reported in a
 boundary note in what you hand back, and never moved. Moving it is for
@@ -16,7 +16,8 @@ Write a note when one of these four signs holds, and for nothing else:
    pile's path, as `pile list` prints it, followed by `/`.
 2. A link's title or description would have to name a path inside another
    pile.
-3. No sentence of the intent covers the change.
+3. No sentence of the intent covers the change, and the intent is a sharp
+   one (`pile guide intent`).
 4. A directory the change touched has its own build file, or a task that
    runs only it, but is not a pile.
 

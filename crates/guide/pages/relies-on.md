@@ -61,8 +61,8 @@ the intent's paragraphs on what belongs mention it in words
 package name, its exports, or `lib.rs`. A change to code is never a
 boundary to propose: hand it back as a question.
 
-When you lay a project out, no intent exists yet. Hold the part to the
-sentence you propose for `@Y` instead, with two outcomes. A part with a
+A pile you only propose has no intent yet. Hold the part to the sentence
+you propose for `@Y` instead, with two outcomes. A part with a
 sentence or a lifecycle of its own is split out. Any other part stays,
 and the draft intent names it.
 

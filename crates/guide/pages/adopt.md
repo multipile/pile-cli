@@ -1,19 +1,19 @@
 +++
 role = workflow
-summary = bring piles to a project that declares none yet
-needs = boundaries proposal
-see = leaves relies-on intent links aux gitpile-layouts refine commit-a-change agent-mode
+summary = give a project its first few piles, linked and drawn as a map
+needs = first-piles first-map
+see = refine intent leaves links diagrams gitpile-layouts commit-a-change agent-mode
 +++
 ## When to use
 
 A project in a git repository declares no pile, and somebody asked for
-it to be laid out in piles. You find the boundaries it has, and the ones
-a few moves of files would give it. You change no file except by a move
-the person picked. Where piles are declared, use `pile guide refine`.
+piles. You declare the few that help most, link them, and draw them as a
+map. You move no file, and change none but a rules file. `pile guide refine`
+adds the rest later, and is the one to use where piles are declared.
 
 ## What to have first
 
-- The person who owns the project: you stop twice to wait for them.
+- The person who owns the project: you wait for them, often twice.
 - The repository's own rules for a commit, such as its AGENTS.md.
 
 ## Steps
@@ -21,65 +21,67 @@ the person picked. Where piles are declared, use `pile guide refine`.
 ### 1. Make sure no pile is declared yet
 
 ```sh
-pile version
 pile list
+git status --short
 ```
 
-Look for `no pile in`. If it names piles, stop: they are declared.
+Look for `no pile in`, or for an empty `piles` in json. If it names piles,
+stop. Changes not committed yet are somebody's work: leave them out.
 
-### 2. Find the boundaries, and draft the links
+### 2. See what the project is, and where its work happens
 
 ```sh
 git ls-files
-git log --stat -n 50
+git log --since='1 year ago' --format='%an: %s' -- <dir>
+```
+
+Look for the directories that are something, then run the second for each:
+it lists the commits that changed it, by author. Count none by a bot. Read
+the README, and what each candidate does. With little history, go by that.
+
+### 3. Choose the group, propose it, and wait
+
+```sh
 git grep -n -F '<dir>/' -- ':!<dir>'
+git grep -n -E '(import|from|use|require).*<module>' -- ':!<dir>'
+git check-ignore -v <dir>/.pile/config
 ```
 
-Look for the leaves (`pile guide leaves`): a build file or a task of its
-own, a kind of thing, and a subject people call by a name. Hold each
-candidate to the one-sentence test. With no history to read, say so. Then
-run the search for each candidate, and follow `pile guide relies-on` in
-its order, for one pass. Draft a title and a description for each pair
-where one pile relies on another, and none that names a file or a path.
+Run each for each candidate, the second worded as its language imports, by
+module or package name. Look for what relies on what: the group is the few
+that matter most and connect. The page `first-piles`, below, says how to
+choose and propose it, and what each answer covers. Stop, and wait for the
+person. Make only what they agreed to, and ask again, shorter, about the
+rest: a second message is normal.
 
-### 3. Propose the layout, and wait
-
-```sh
-git ls-files -- ':(exclude)<dir>'
-```
-
-Exclude every candidate. Look in what is left for each file another pile
-relies on, and each build file candidates share: each is a move to show.
-Propose as `pile guide proposal` says, each pile in the tree or declared
-with `--central` (`pile guide gitpile-layouts`). Stop, and wait for them.
-
-### 4. Make each accepted move
+### 4. Declare each pile, the top first
 
 ```sh
-git mv <old path> <new path>
-git grep -n -F '<old path>'
-```
-
-Look for the search to find nothing once each reference is rewritten.
-Run the project's build and tests, and commit each move on its own,
-before any pile is declared. With no move accepted, skip this step.
-
-### 5. Declare each agreed pile, the top first, and draft its intent
-
-```sh
-pile init --set name=<name>
+pile init --set name=<name> --set kind=auxiliary-gitpile
 cd <dir> && pile init --set name=<name>
-cd <dir> && pile init --set name=<name> --set kind=auxiliary-gitpile
-pile doctor
+pile list
 ```
 
-The third declares the aux pile, whose `.pile/types.toml` you then write.
-Look for `intent-unanswered` against each pile you declared. Write a
-draft in each (`pile guide intent`), and name in it each part another
-pile relies on. Hand the drafts back, saying which sentences you are sure
-of and which you guessed. Stop, and wait until the person approves them.
+Run each from the top, and replace the whole of each `intent.md` with its
+agreed sentence. Look for every pile in the list: git ignores one that is
+missing, so `git add -f` its `.pile/`. Make only what was agreed. The kind
+lets the top hold the link type: with no link, leave it out, and skip step
+5.
 
-### 6. Write the links and the section, and make one commit
+### 5. Link them, and draw the map
+
+```sh
+pile list --full
+pile doctor
+pile diagram render map --as mermaid --format text
+pile diagram render map -o <a directory outside the repository>/map.png
+```
+
+Write the link type, the links and the map as the page `first-map` gives
+them. Look for doctor exiting 0. Then look at the picture: it shows the
+whole group, no label covers another, and it says only what was agreed.
+
+### 6. Write the section, and make one commit
 
 ```sh
 pile guide --agents
@@ -87,20 +89,18 @@ pile doctor
 pile status --all --brief
 ```
 
-Write each accepted link at its source (`pile guide links`), and the
-section near the start of each rules file (`pile guide agent-mode`). Look
-for doctor exiting 0, and for status to show only the piles' homes and
-the rules files as changed. Commit them in one commit.
+Write the section, if agreed, near the start of each rules file
+(`pile guide agent-mode`). Look for doctor exiting 0, and for status to show
+only the piles' homes and the rules files as yours. Commit only those.
 
 ## Done when
 
-- `pile doctor` exits 0, and every pile, link and intent is one the
-  person agreed to.
-- No link's title or description names a file or a path.
-- No file was changed, except by an accepted move, in its own commit.
-- One commit holds every pile's home and the rules files.
+- `pile doctor` exits 0. The person agreed to all the piles and map say.
+- The map shows the group and its links, or you said there was none.
+- One commit holds the piles' homes and the rules files, and nothing else.
 
 ## What to hand back
 
-The piles and their headlines, the links, each move with its commit's
-id, each question about code, each sentence you guessed, the last commit.
+The map first, as Mermaid and as the picture. Then the commit's id, the line
+that shows each link, any word they have not seen, what looked wrong in the
+project, and two or three things to add next.
