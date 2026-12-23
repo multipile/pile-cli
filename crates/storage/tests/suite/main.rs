@@ -29,6 +29,7 @@ every_backend!(
     the_files_of_a_subtree_leave_out_what_it_excepts,
     a_file_is_listed_with_its_kind,
     a_read_answers_each_path_in_order_and_none_where_no_file_is,
+    a_path_no_rule_keeps_out_is_ignored_by_none,
     the_changes_between_two_revisions_name_each_path_once,
     from_the_empty_repository_every_file_is_added,
     the_working_copy_is_compared_with_any_base,

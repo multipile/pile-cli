@@ -2,13 +2,14 @@ use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
 use piles::config::{self, AUX, KEY_KIND, KIND};
-use piles::{CONFIG_FILE, INTENT_FILE, intent};
-use storage::State;
+use piles::{CONFIG_FILE, Home, INTENT_FILE, intent};
+use storage::{IgnoreRule, State};
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
+use crate::answer::shell_word;
 use crate::exit::{Code, Refusal};
-use crate::repository::LAYOUTS;
+use crate::repository::{LAYOUTS, Repository};
 use crate::write::{Created, create};
 
 pub(super) fn command() -> Command {
@@ -31,6 +32,10 @@ pub(super) fn command() -> Command {
              pile takes the paths under it from the pile it sits in. init moves no\n\
              file and changes no history: git sees a new directory, to be committed\n\
              like any other. Committing it is what carries the pile to a clone.\n\n\
+             pile reads the files git sees, so a pile whose home git ignores is in no\n\
+             list, and doctor says nothing of it. init still declares it, and warns:\n\
+             it names the rule, with its file and line, and the git add -f that has\n\
+             git track the home. In json, that is result.ignored.\n\n\
              --set name=lib gives the new pile its name, as pile set would, and is\n\
              refused for the same reasons. Without it, init writes no name, and\n\
              offers pile set name with the directory's own name when that is a name\n\
@@ -94,11 +99,64 @@ pub(super) fn command() -> Command {
 const WHY_COMMIT: &str =
     "it is what says this subtree is a pile, and git is what carries it to a clone";
 
+/// The rule that ignores a file of the new pile's home.
+struct Ignored {
+    rule: IgnoreRule,
+    /// The file the rule is in: a `:/` path, or a path on disk when it is
+    /// outside the repository.
+    file: String,
+    /// Whether git sees the config all the same, so that only the intent is
+    /// ignored, and pile sees the pile and not its intent.
+    pile_seen: bool,
+    /// The command that has git track the home.
+    fix: String,
+}
+
+/// What [`Ignored::fix`] does.
+const WHY_ADD: &str = "has git track the pile's home, which is how pile comes to see it";
+
+impl Ignored {
+    /// The rule and where it is written, as a sentence names them.
+    fn by(&self) -> String {
+        format!(
+            "\"{}\", at {}:{}",
+            self.rule.text, self.file, self.rule.line
+        )
+    }
+}
+
+/// The rule that ignores the home, or None when git sees both of its files.
+/// Where the two are ignored by different rules, it is the config's, since
+/// the config is what declares the pile.
+fn ignored(r: &Repository, home: &Home) -> Result<Option<Ignored>> {
+    let (config, intent) = (home.file(CONFIG_FILE), home.file(INTENT_FILE));
+    let mut rules = r.storage().ignored(&[&config, &intent])?.into_iter();
+    let config = rules.next().flatten();
+    let pile_seen = config.is_none();
+    let Some(rule) = config.or(rules.next().flatten()) else {
+        return Ok(None);
+    };
+    let file = match rule.file.strip_prefix(r.top()?) {
+        Ok(rel) => piles::shown(&format!("/{}", rel.display())),
+        Err(_) => rule.file.display().to_string(),
+    };
+    Ok(Some(Ignored {
+        rule,
+        file,
+        pile_seen,
+        fix: format!("git add -f {}", shell_word(&piles::shown(&home.dir))),
+    }))
+}
+
 /// The result is the new pile, `name` (or `null`), `path`, `id` and `kind`;
 /// `layout`, `in-tree` or `central`, and `home`, the folder its
 /// declarations were written in; `inside`, the path of the pile it was in
-/// before, or `null`; and `to_commit`, each path to commit, as git spells
-/// it, with `why`. `next` offers `pile set name` when no name was given.
+/// before, or `null`; `to_commit`, each path to commit, as git spells
+/// it, with `why`; and `ignored`, `null` unless git ignores the home: the
+/// `rule`, its `file` and `line`, and `pile_seen`, `false` when pile does
+/// not see the pile, and `true` when only its intent is ignored. `next`
+/// starts with the `git add -f` that fixes an ignored home, and offers
+/// `pile set name` when no name was given.
 pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     if let Some(first) = m.get_many::<String>("args").and_then(|mut v| v.next()) {
         return Err(Refusal::new(
@@ -187,10 +245,26 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
             format!("could not read random bytes for an id: {e}"),
         )
     })?;
+    // Asked before anything is written, so that a git that cannot answer
+    // leaves nothing behind.
+    let ignored = ignored(&r, &home)?;
     let on_disk = |name: &str| top.join(home.file(name).trim_start_matches('/'));
     let rendered = layout.new_config(kind, &id, &name, &path);
     if let Created::There = create(&on_disk(CONFIG_FILE), &rendered)? {
-        return Err(already());
+        // A config the reading did not find, because git ignores it.
+        return Err(match &ignored {
+            Some(i) if !i.pile_seen => Refusal::new(
+                Code::AlreadyAPile,
+                format!(
+                    "a pile is declared in {} already, and pile does not see it, because git \
+                     ignores it by the rule {}",
+                    piles::shown(&home.dir),
+                    i.by()
+                ),
+            )
+            .next(i.fix.as_str(), WHY_ADD),
+            _ => already(),
+        });
     }
     create(&on_disk(INTENT_FILE), intent::template())?;
 
@@ -224,6 +298,25 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "\n{git_dir} is new, and should be committed: it is what says this\n\
          subtree is a pile, and git is what carries it to a clone."
     );
+    if let Some(i) = &ignored {
+        let unseen = if i.pile_seen {
+            "pile sees the pile, and will not see its intent until git tracks it."
+        } else {
+            "pile will not see this pile, in pile list, pile doctor or anywhere\n\
+             else, until git tracks it."
+        };
+        putln!(
+            out,
+            "\nwarning: git ignores {git_dir},\n\
+             by the rule {}.\n\
+             {unseen} To have git track it:\n  \
+             {}\n\
+             A file added to it later is ignored too, until the same is run again.",
+            i.by(),
+            i.fix
+        );
+        out.next(i.fix.as_str(), WHY_ADD);
+    }
     putln!(
         out,
         "\n{git_dir}/{INTENT_FILE} is a question so far. Answer it: say in one plain\n\
@@ -264,6 +357,12 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "home": piles::shown(&home.dir),
         "inside": inside.map(|p| piles::shown(&p.path)),
         "to_commit": [{"path": git_dir, "why": WHY_COMMIT}],
+        "ignored": ignored.as_ref().map(|i| json!({
+            "rule": i.rule.text,
+            "file": i.file,
+            "line": i.rule.line,
+            "pile_seen": i.pile_seen,
+        })),
     }));
     Ok(())
 }

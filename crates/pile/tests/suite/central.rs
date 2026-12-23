@@ -144,6 +144,32 @@ fn init_central_declares_the_directory_from_the_top() {
 }
 
 #[test]
+fn init_central_warns_when_git_ignores_the_home() {
+    let r = Repo::new();
+    r.write(".gitignore", ".pile/piles/bill*\n");
+    r.commit("Ignore a home");
+    r.write("services/pay.rs", "fn pay() {}\n");
+    let args = ["init", "--central", "--set", "name=billing"];
+    let a = r.answered_in("services", &[], &args);
+    assert_eq!(a.code, 0, "{}", a.stderr);
+    contains!(
+        a.stdout,
+        "warning: git ignores :/.pile/piles/billing,\n\
+         by the rule \".pile/piles/bill*\", at :/.gitignore:1.\n",
+        "\n  git add -f :/.pile/piles/billing\n"
+    );
+    assert!(!r.stdout(&["list"]).contains("@billing"));
+    r.git(&["add", "-f", ":/.pile/piles/billing"]);
+    contains!(r.stdout(&["list"]), "@billing  :/services");
+
+    // The home is what is asked about, and not the directory it covers.
+    let args = ["init", "--central", "--set", "name=lib"];
+    r.write("lib/a.rs", "a\n");
+    let v = r.result_in("lib", &args);
+    assert_eq!(v["ignored"], Value::Null);
+}
+
+#[test]
 fn init_central_refuses_with_no_name_at_the_top_and_where_a_pile_is() {
     let r = shop(true);
     r.write("tools/run.sh", "run\n");

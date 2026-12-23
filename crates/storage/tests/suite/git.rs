@@ -3,7 +3,7 @@
 //! branch, the upstream and the fork point from the repository's refs.
 
 use storage::git::Git;
-use storage::{BaseRole, Change, ChangeKind, Error, State, Storage, Subtree};
+use storage::{BaseRole, Change, ChangeKind, Error, IgnoreRule, State, Storage, Subtree};
 
 use crate::fixture::{Fixture, GitRepo, run};
 
@@ -48,6 +48,46 @@ fn an_ignored_file_is_not_in_the_working_copy() {
         [
             Change::new("/.gitignore", ChangeKind::Added),
             Change::new("/kept", ChangeKind::Untracked),
+        ]
+    );
+}
+
+#[test]
+fn an_ignored_path_names_its_rule_and_a_tracked_one_has_none() {
+    let mut r = GitRepo::new();
+    r.write("/.gitignore", "# built\ndb/\n*.log\n!kept.log\n");
+    r.write("/app/.gitignore", "/:odd x\n");
+    r.put("/.git/info/exclude", "mine\n");
+    r.put("/app/db/tracked", "in\n");
+    r.git(&["add", "-f", "app/db/tracked"]);
+    let top = std::fs::canonicalize(r.path()).unwrap();
+    let rule = |text: &str, file: &str, line| {
+        Some(IgnoreRule {
+            text: text.into(),
+            file: top.join(file),
+            line,
+        })
+    };
+    // None of these but the tracked one is on disk.
+    let got = r.storage().ignored(&[
+        "/app/db/.pile/config",
+        "/app/db/tracked",
+        "/kept.log",
+        "/app/:odd x/y",
+        "/mine",
+        "/:odd",
+        "/plain",
+    ]);
+    assert_eq!(
+        got.unwrap(),
+        [
+            rule("db/", ".gitignore", 2),
+            None,
+            None,
+            rule("/:odd x", "app/.gitignore", 1),
+            rule("mine", ".git/info/exclude", 1),
+            None,
+            None,
         ]
     );
 }

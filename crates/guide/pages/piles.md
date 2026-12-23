@@ -67,6 +67,11 @@ link that refers to the old name then names nothing, and `pile doctor`
 names each such link. Commit a new or changed config: git is what
 carries it to a clone.
 
+A home git ignores declares nothing: `pile` reads only the files git sees,
+so no command shows the pile. `pile init` warns of it, with the rule and
+the `git add -f` that has git track the home. Run it again for each file
+added there later: until then no command reads the file, or says so.
+
 ## A path is in the nearest pile at or above it
 
 Piles nest. A path is in the nearest pile at or above it, and in no other.

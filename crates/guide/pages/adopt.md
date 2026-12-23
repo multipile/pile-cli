@@ -6,10 +6,9 @@ see = refine intent leaves links diagrams gitpile-layouts commit-a-change agent-
 +++
 ## When to use
 
-A project in a git repository declares no pile, and somebody asked for
-piles. You declare the few that help most, link them, and draw them as a
-map. You move no file, and change none but a rules file. `pile guide refine`
-adds the rest later, and is the one to use where piles are declared.
+A project in git declares no pile, and somebody asked for piles. You declare
+the few that help most, link them, and draw them as a map. You move no file,
+and change none but a rules file. To add to piles, use `pile guide refine`.
 
 ## What to have first
 
@@ -48,11 +47,11 @@ git check-ignore -v <dir>/.pile/config
 ```
 
 Run each for each candidate, the second worded as its language imports, by
-module or package name. Look for what relies on what: the group is the few
-that matter most and connect. The page `first-piles`, below, says how to
-choose and propose it, and what each answer covers. Stop, and wait for the
-person. Make only what they agreed to, and ask again, shorter, about the
-rest: a second message is normal.
+module or package name. The last exits 1 where git ignores nothing. Look for
+what relies on what: the group is the few that matter most and connect. The
+page `first-piles`, below, says how to choose and propose it, and what each
+answer covers. Stop, and wait for the person. Make only what they agreed to,
+and ask again, shorter, about the rest: a second message is normal.
 
 ### 4. Declare each pile, the top first
 
@@ -63,10 +62,10 @@ pile list
 ```
 
 Run each from the top, and replace the whole of each `intent.md` with its
-agreed sentence. Look for every pile in the list: git ignores one that is
-missing, so `git add -f` its `.pile/`. Make only what was agreed. The kind
-lets the top hold the link type: with no link, leave it out, and skip step
-5.
+agreed sentence. When init warns that git ignores the home (in json,
+`result.ignored`), run the `git add -f` it prints, first in `next`. Look for
+every pile in the list. The kind lets the top hold the link type: with no
+link, leave it out, and skip step 5.
 
 ### 5. Link them, and draw the map
 
@@ -78,8 +77,9 @@ pile diagram render map -o <a directory outside the repository>/map.png
 ```
 
 Write the link type, the links and the map as the page `first-map` gives
-them. Look for doctor exiting 0. Then look at the picture: it shows the
-whole group, no label covers another, and it says only what was agreed.
+them. Then run each `git add -f` of step 4 again: git ignores the new files
+too, and neither doctor nor status says so. Look for doctor exiting 0, and
+at the picture: the whole group, no label over another, only what was agreed.
 
 ### 6. Write the section, and make one commit
 
