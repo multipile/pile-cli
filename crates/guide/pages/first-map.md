@@ -27,7 +27,8 @@ dont = "name a file or a path"
 
 ## The links, in the pile that relies
 
-`<dir>/.pile/links.toml`, with one `[[edges]]` table for each link
+`.pile/piles/<name>/links.toml`, or `<dir>/.pile/links.toml` for a pile
+declared in the tree, with one `[[edges]]` table for each link
 (`pile guide links`):
 
 ```toml

@@ -50,11 +50,12 @@ in-repo-path = services/billing
 
 ## Choose a layout
 
-In the tree, a pile moves with its directory: `git mv` takes its `.pile/`
-along. Centrally, the directories hold no `.pile/`, and every pile is declared
-in one place, at a price: after a `git mv` of the directory the config names
-the old path, and doctor reports `path-moved` until `in-repo-path` names the
-new one. Choose the tree unless the team wants no `.pile/` in its directories.
+Keep to the layout a repository's piles use. For its first, choose central:
+all are declared in one place, and no other directory gains a file. The price:
+after a `git mv` of a directory, doctor reports `path-moved` until
+`in-repo-path` names the new path. Choose the tree when directories move often,
+as `git mv` takes a `.pile/` along, or when each has owners who review only
+their own. A pile at the top is always in the tree.
 
 ## What doctor reports
 
@@ -94,8 +95,7 @@ git mv .pile/piles/billing services/billing/.pile
 Then, in `services/billing/.pile/config`, replace the `in-repo-path` line
 with `name = billing`, and run `pile doctor`. Until a config is edited,
 doctor names the key out of place, and the fix. Then it exits 0, with
-two notes until the move is committed: `unmade` for the home the pile
-left, and `not-committed` for the one it is in now.
+`unmade` and `not-committed` as notes until you commit.
 
 ## Rename a central pile
 

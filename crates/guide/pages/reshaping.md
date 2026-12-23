@@ -42,6 +42,8 @@ Propose a boundary to whoever owns the repository before you declare it.
 cd packages/lib && pile init --set name=lib
 ```
 
+Add `--central` where the other piles are declared centrally
+(`pile guide gitpile-layouts`).
 `pile init` declares the directory it runs in, and moves no file. Inside
 another pile, the new pile is that pile's child, and its paths leave the
 parent. Its intent is a question, so that nobody mistakes it for an
