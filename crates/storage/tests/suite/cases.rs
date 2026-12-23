@@ -43,6 +43,13 @@ pub fn a_repository_with_no_revision_has_no_head_and_no_history(f: &mut dyn Fixt
     assert!(s.declarations(&State::Working).unwrap().is_empty());
 }
 
+pub fn a_path_no_rule_keeps_out_is_ignored_by_none(f: &mut dyn Fixture) {
+    f.write("/a", "a\n");
+    let s = f.storage();
+    assert_eq!(s.ignored(&["/a", "/not/there"]).unwrap(), [None, None]);
+    assert!(s.ignored(&[]).unwrap().is_empty());
+}
+
 pub fn before_the_first_revision_every_file_is_added_or_untracked(f: &mut dyn Fixture) {
     f.write("/a", "a\n");
     f.write_untracked("/b/c", "c\n");

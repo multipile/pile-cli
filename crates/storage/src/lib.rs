@@ -18,6 +18,7 @@
 //!   names
 //! - the piles' declaration files, in the working copy or at a revision
 //! - the files under a path, and what one of them holds
+//! - which rule keeps a path out of the working copy
 //! - what changed between two revisions, or between a revision and the
 //!   working copy
 //! - the revisions that changed a part of the repository
@@ -105,7 +106,7 @@
 //! directory on disk beside it, or a refusal of its own for [`State::Working`].
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub mod git;
 pub mod memory;
@@ -427,6 +428,19 @@ pub struct Bases {
     pub named: Vec<Base>,
 }
 
+/// A rule the backend was given that keeps a path out of the working copy,
+/// and where somebody wrote it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IgnoreRule {
+    /// The rule, as it is written.
+    pub text: String,
+    /// The file it is written in, on disk. It may be outside the repository:
+    /// a person can have rules of their own for every repository.
+    pub file: PathBuf,
+    /// Its line in the file, from 1.
+    pub line: usize,
+}
+
 /// The read-only interface every read of a repository goes through.
 ///
 /// Every list it answers is sorted by path, unless the method says another
@@ -457,6 +471,12 @@ pub trait Storage {
     /// What each path holds, in the order asked. None for a path with no
     /// file, and for a directory or a submodule.
     fn read(&self, at: &State, paths: &[&str]) -> Result<Vec<Option<Vec<u8>>>>;
+
+    /// The rule that keeps each path out of the working copy, in the order
+    /// asked. None for a path no rule keeps out, and for a tracked one, which
+    /// is in the working copy whatever the rules say. A path need not be on
+    /// disk: the answer is what would become of a file written there.
+    fn ignored(&self, paths: &[&str]) -> Result<Vec<Option<IgnoreRule>>>;
 
     /// Every path that differs between from and to. A from of None is the
     /// empty repository, before any revision, so every file at `to` is new.

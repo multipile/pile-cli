@@ -34,8 +34,8 @@ use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
 use crate::{
-    Bases, Change, ChangeKind, Content, Error, File, FileKind, History, Result, Revision, State,
-    Storage, Subtree, Touched, is_declaration, sort,
+    Bases, Change, ChangeKind, Content, Error, File, FileKind, History, IgnoreRule, Result,
+    Revision, State, Storage, Subtree, Touched, is_declaration, sort,
 };
 use parse::{Listed, fields};
 
@@ -442,6 +442,26 @@ impl Storage for Git {
         }
     }
 
+    fn ignored(&self, paths: &[&str]) -> Result<Vec<Option<IgnoreRule>>> {
+        if paths.is_empty() {
+            return Ok(Vec::new());
+        }
+        // ./ keeps a path that starts with a colon from being read as magic.
+        let stdin: String = (paths.iter())
+            .map(|p| format!("./{}\0", to_git(p)))
+            .collect();
+        // -n answers for every path, so the answers are in the order asked.
+        let args = ["check-ignore", "-v", "-n", "-z", "--stdin"];
+        let out = output_with_stdin(&self.top, self.alone, &args, stdin.as_bytes())?;
+        // It exits 1 when no path is ignored, which is an answer.
+        let said = if out.status.code() == Some(1) && out.stderr.is_empty() {
+            out.stdout
+        } else {
+            finish(&args, out)?
+        };
+        parse::ignored(&said, paths.len(), &self.top)
+    }
+
     fn changes(&self, from: Option<&Revision>, to: &State) -> Result<Vec<Change>> {
         let base = self.end(from)?;
         // -M finds moves, whatever diff.renames says. --raw gives both ends'
@@ -683,6 +703,17 @@ fn run<S: AsRef<OsStr>>(dir: &Path, alone: bool, args: &[S]) -> Result<Vec<u8>> 
 /// Runs git with something on its stdin, and returns what it printed on
 /// stdout.
 fn run_with_stdin(dir: &Path, alone: bool, args: &[&str], stdin: &[u8]) -> Result<Vec<u8>> {
+    finish(args, output_with_stdin(dir, alone, args, stdin)?)
+}
+
+/// Runs git with something on its stdin, and returns how it finished, for a
+/// command whose exit code is an answer.
+fn output_with_stdin(
+    dir: &Path,
+    alone: bool,
+    args: &[&str],
+    stdin: &[u8],
+) -> Result<std::process::Output> {
     let mut child = command(dir, alone)
         .args(args)
         .stdin(Stdio::piped())
@@ -699,7 +730,7 @@ fn run_with_stdin(dir: &Path, alone: bool, args: &[&str], stdin: &[u8]) -> Resul
         .wait_with_output()
         .map_err(|e| Error::Failed(format!("running git {}: {e}", args[0])))?;
     let _ = writer.join();
-    finish(args, out)
+    Ok(out)
 }
 
 /// git's answer, or its refusal as a sentence naming the subcommand and

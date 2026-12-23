@@ -82,9 +82,9 @@ a note when its directory changes. Left for later: `search/`, used by nothing.
 The sentence under the table names every link. It is the map's `desc`, word
 for word, which the picture does not show. Keep the lines that show the links
 for the hand-back, or until they ask. Add a line for what could go wrong
-here: a directory that is shipped whole, that git ignores, or whose changes a
-tool counts. Notes can be kept out of them, all in the `.pile/` at the top:
-`pile guide gitpile-layouts` then has the commands and paths to use instead.
+here: a directory shipped whole, ignored by git, or whose changes a tool counts.
+Notes can all go in the `.pile/` at the top, as `pile guide gitpile-layouts`
+says. A rule such as `db/` ignores `.pile/piles/db/` too: avoid such a name.
 
 ## Read the answer for what it covers
 

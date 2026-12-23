@@ -60,6 +60,115 @@ fn init_works_in_a_repository_with_no_commit_and_leaves_an_intent_alone() {
     assert_eq!(r.read(".pile/intent.md"), "Already said.\n");
 }
 
+/// A repository whose .gitignore ignores every `db`, with a file in one.
+fn ignoring() -> Repo {
+    let r = Repo::new();
+    r.declare(".", "a", "top");
+    r.intent(".", "The top.\n");
+    r.write(".gitignore", "# local data\ndb/\n");
+    r.commit("Ignore the databases");
+    r.write("app/db/schema.sql", "create table t (a int);\n");
+    r
+}
+
+#[test]
+fn init_in_an_ignored_directory_warns_and_its_fix_brings_the_pile_to_the_list() {
+    let r = ignoring();
+    let a = r.answered_in("app/db", &[], &["init", "--set", "name=db"]);
+    assert_eq!((a.code, a.stderr.as_str()), (0, ""));
+    contains!(
+        a.stdout,
+        "\nwarning: git ignores :/app/db/.pile,\nby the rule \"db/\", at :/.gitignore:2.\n\
+         pile will not see this pile, in pile list, pile doctor or anywhere\n\
+         else, until git tracks it. To have git track it:\n  \
+         git add -f :/app/db/.pile\n"
+    );
+    assert!(!r.stdout(&["list"]).contains("@db"));
+
+    // The command it prints works from the directory it was printed in.
+    let out = command("git", &r.path().join("app/db"))
+        .args(["add", "-f", ":/app/db/.pile"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    contains!(r.stdout(&["list"]), "@db   :/app/db");
+    let v = r.refused(&["doctor"], 1);
+    assert_eq!(
+        v["result"]["piles"][1]["problems"][0]["code"],
+        "intent-unanswered"
+    );
+}
+
+#[test]
+fn init_says_in_json_which_rule_ignores_the_home_and_offers_the_fix_first() {
+    let r = ignoring();
+    let args = ["init", "--format", "json"];
+    let v = r.answered_in("app/db", &[], &args).json();
+    assert_eq!(v["ok"], true);
+    assert_eq!(
+        v["result"]["ignored"],
+        json!({"rule": "db/", "file": ":/.gitignore", "line": 2, "pile_seen": false})
+    );
+    assert_eq!(v["next"][0]["command"], "git add -f :/app/db/.pile");
+    assert_eq!(v["next"][1]["command"], "pile set name db :/app/db");
+
+    // Run again, it is a pile already, and the refusal says why no list has it.
+    let again = r.refused_in("app/db", &["init"], 1);
+    assert_eq!(again["error"]["code"], "already-a-pile");
+    contains!(
+        again["error"]["message"].as_str().unwrap(),
+        "declared in :/app/db/.pile already",
+        "git ignores it by the rule \"db/\", at :/.gitignore:2"
+    );
+    assert_eq!(again["next"][0]["command"], "git add -f :/app/db/.pile");
+}
+
+#[test]
+fn init_names_a_rule_from_outside_the_repository_and_quotes_an_odd_path() {
+    let r = Repo::new();
+    let elsewhere = outside();
+    let rules = elsewhere.path().join("ignore");
+    std::fs::write(&rules, "my notes/\n").unwrap();
+    r.git(&["config", "core.excludesFile", rules.to_str().unwrap()]);
+    r.write("my notes/a", "a\n");
+    let v = r.answered_in("my notes", &[], &["init", "--format", "json"]);
+    let v = v.json();
+    assert_eq!(v["result"]["ignored"]["file"], rules.to_str().unwrap());
+    assert_eq!(v["next"][0]["command"], "git add -f ':/my notes/.pile'");
+}
+
+#[test]
+fn init_says_when_only_the_intent_is_ignored() {
+    let r = Repo::new();
+    r.write(".gitignore", "*.md\n");
+    r.write("lib/a", "a\n");
+    let a = r.answered_in("lib", &[], &["init", "--set", "name=lib"]);
+    contains!(
+        a.stdout,
+        "by the rule \"*.md\", at :/.gitignore:1.\n\
+         pile sees the pile, and will not see its intent until git tracks it."
+    );
+    contains!(r.stdout(&["list"]), "@lib");
+}
+
+#[test]
+fn init_says_nothing_of_ignoring_where_no_rule_ignores_the_home() {
+    let r = ignoring();
+    // A rule for what is in the directory is not one for its home, and a
+    // rule that takes a path back ignores nothing.
+    r.write("app/web/.gitignore", "dist/\n*.log\n");
+    r.write("app/web/a.js", "a\n");
+    let a = r.answered_in("app/web", &[], &["init", "--set", "name=web"]);
+    assert_eq!(a.code, 0);
+    assert!(!a.stdout.contains("ignore"), "{}", a.stdout);
+    contains!(r.stdout(&["list"]), "@web");
+    r.write("kept/.gitignore", ".pile/\n!.pile/\n");
+    let v = r.answered_in("kept", &[], &["init", "--format", "json"]);
+    let v = v.json();
+    assert_eq!(v["result"]["ignored"], serde_json::Value::Null);
+    assert_eq!(v["next"][0]["command"], "pile set name kept :/kept");
+}
+
 #[test]
 fn init_takes_no_path() {
     let r = nested();

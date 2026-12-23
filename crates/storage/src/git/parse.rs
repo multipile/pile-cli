@@ -5,7 +5,11 @@
 //! them, from the top and without a leading `/`, except where a reader
 //! says otherwise.
 
-use crate::{Change, ChangeKind, Error, FileKind, Result, Revision, RevisionInfo, Touched};
+use std::path::Path;
+
+use crate::{
+    Change, ChangeKind, Error, FileKind, IgnoreRule, Result, Revision, RevisionInfo, Touched,
+};
 
 /// Splits output that git ended each record of with a NUL.
 ///
@@ -217,6 +221,40 @@ pub(super) fn unmerged(recs: &[String]) -> Vec<String> {
     out
 }
 
+/// Reads `check-ignore -v -n -z`: the file a rule is in, its line, the rule
+/// and the path, each ended by a NUL, for each path asked. The first three
+/// are empty for a path no rule matches. A file is relative to `top`, where
+/// git ran, unless it is absolute.
+///
+/// A rule that starts with `!` takes a path back in, so it ignores nothing.
+pub(super) fn ignored(out: &[u8], asked: usize, top: &Path) -> Result<Vec<Option<IgnoreRule>>> {
+    let text = String::from_utf8_lossy(out);
+    let words: Vec<&str> = text.split_terminator('\0').collect();
+    if words.len() != asked * 4 {
+        return Err(Error::Failed(format!(
+            "git check-ignore said {text:?}, which is not four fields for each of {asked} paths"
+        )));
+    }
+    (words.chunks(4))
+        .map(|rec| {
+            let (file, line, rule) = (rec[0], rec[1], rec[2]);
+            if file.is_empty() || rule.starts_with('!') {
+                return Ok(None);
+            }
+            let line = line.parse().map_err(|_| {
+                Error::Failed(format!(
+                    "git check-ignore said {line:?} of {file}, which is not a line"
+                ))
+            })?;
+            Ok(Some(IgnoreRule {
+                text: rule.to_string(),
+                file: top.join(file),
+                line,
+            }))
+        })
+        .collect()
+}
+
 /// Reads `git log` printed with the module's FORMAT, `--name-only` and
 /// `-z`.
 ///
@@ -384,6 +422,30 @@ mod tests {
         assert_eq!(got[1].info.subject, "");
         assert_eq!(got[1].info.author, "Bo");
         assert_eq!(got[1].paths, ["x/.pile/config"]);
+    }
+
+    #[test]
+    fn a_rule_is_read_for_each_path_and_one_that_takes_a_path_back_is_none() {
+        let out = b".gitignore\x003\0db/\0./db/x\0\0\0\0./y\0/h/ignore\x001\0*.z\0./a.z\0\
+                    .gitignore\x004\0!keep\0./keep\0";
+        let got = ignored(out, 4, Path::new("/top")).unwrap();
+        let rule = |text: &str, file: &str, line| {
+            Some(IgnoreRule {
+                text: text.into(),
+                file: file.into(),
+                line,
+            })
+        };
+        assert_eq!(
+            got,
+            [
+                rule("db/", "/top/.gitignore", 3),
+                None,
+                rule("*.z", "/h/ignore", 1),
+                None
+            ]
+        );
+        assert!(ignored(out, 3, Path::new("/top")).is_err());
     }
 
     #[test]

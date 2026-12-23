@@ -22,8 +22,9 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::{
-    Base, BaseRole, Bases, Change, ChangeKind, Content, Error, File, FileKind, History, Result,
-    Revision, RevisionInfo, State, Storage, Subtree, Touched, compare, is_declaration, sort,
+    Base, BaseRole, Bases, Change, ChangeKind, Content, Error, File, FileKind, History, IgnoreRule,
+    Result, Revision, RevisionInfo, State, Storage, Subtree, Touched, compare, is_declaration,
+    sort,
 };
 
 /// The author of every revision, unless a test sets another.
@@ -323,6 +324,10 @@ impl Storage for Memory {
             .into_iter()
             .filter(|c| is_declaration(&c.path) && c.kind != FileKind::Submodule)
             .collect())
+    }
+
+    fn ignored(&self, paths: &[&str]) -> Result<Vec<Option<IgnoreRule>>> {
+        Ok(vec![None; paths.len()])
     }
 
     fn files(&self, at: &State, of: &Subtree) -> Result<Vec<File>> {

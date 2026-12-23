@@ -215,7 +215,7 @@ pub fn command_line(argv: &[OsString]) -> String {
 
 /// A word as a shell needs it typed: bare when nothing in it means anything
 /// to a shell, and in single quotes otherwise.
-fn shell_word(s: &str) -> String {
+pub(crate) fn shell_word(s: &str) -> String {
     let plain = !s.is_empty()
         && s.chars().all(|c| {
             c.is_ascii_alphanumeric()
