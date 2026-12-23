@@ -35,6 +35,8 @@ use piles::doctor::{Finding, Severity};
 use piles::{Pile, Position, Structure, intent, is_toml, shown};
 use storage::{Content, FileKind};
 
+pub use checks::no_pile_named;
+
 pub mod checks;
 pub mod toml;
 

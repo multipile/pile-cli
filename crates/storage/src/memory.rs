@@ -330,6 +330,19 @@ impl Storage for Memory {
         Ok(vec![None; paths.len()])
     }
 
+    fn on_disk(&self, under: &[&str]) -> Result<Vec<String>> {
+        Ok((self.working.iter())
+            .filter(|(path, held)| {
+                held.kind != FileKind::Submodule && under.iter().any(|u| crate::under(path, u))
+            })
+            .map(|(path, _)| path.clone())
+            .collect())
+    }
+
+    fn ignored_declarations(&self) -> Result<Vec<Content>> {
+        Ok(Vec::new())
+    }
+
     fn files(&self, at: &State, of: &Subtree) -> Result<Vec<File>> {
         Ok(self
             .files_at(at, true)?

@@ -30,6 +30,10 @@ layout = { path = "../layout" }
 # lists in src/repository.rs and names nowhere else.
 layout-in-tree = { path = "../layout-in-tree" }
 layout-central = { path = "../layout-central" }
+# How a message names the rule that makes git ignore a pile's home, and the
+# command that has git track it: init and doctor say it alike. And how a word
+# of a command is quoted.
+layout-git-commons = { path = "../layout-git-commons" }
 # What the piles' .toml files declare, as rows, and what doctor finds wrong
 # with them.
 graph = { path = "../graph" }

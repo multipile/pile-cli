@@ -93,6 +93,46 @@ fn an_ignored_path_names_its_rule_and_a_tracked_one_has_none() {
 }
 
 #[test]
+fn an_ignored_declaration_is_on_disk_and_one_in_another_repository_is_not() {
+    let mut r = GitRepo::new();
+    r.write("/.gitignore", "db/\nruns/\n");
+    r.write("/lib/.pile/config", "lib\n");
+    r.put("/db/.pile/config", "db\n");
+    r.put("/db/notes", "no declaration\n");
+    r.put("/db/kept/.pile/config", "tracked\n");
+    r.git(&["add", "-f", "db/kept/.pile/config"]);
+    r.put("/runs/copy/.pile/config", "a copy\n");
+    r.put("/runs/other/.pile/config", "another repository's\n");
+    r.put("/runs/other/.git/HEAD", "ref: refs/heads/main\n");
+    std::fs::create_dir_all(r.path().join("runs/other/.git/objects")).unwrap();
+    std::fs::create_dir_all(r.path().join("runs/other/.git/refs")).unwrap();
+    std::os::unix::fs::symlink("db", r.path().join("link")).unwrap();
+    let s = r.storage();
+    assert_eq!(
+        s.on_disk(&["/db", "/runs", "/link", "/link/.pile"])
+            .unwrap(),
+        [
+            "/db/.pile/config",
+            "/db/kept/.pile/config",
+            "/db/notes",
+            "/link",
+            "/runs/copy/.pile/config",
+        ]
+    );
+    let ignored = s.ignored_declarations().unwrap();
+    let said: Vec<(&str, &[u8])> = (ignored.iter())
+        .map(|c| (c.path.as_str(), c.bytes.as_slice()))
+        .collect();
+    assert_eq!(
+        said,
+        [
+            ("/db/.pile/config", &b"db\n"[..]),
+            ("/runs/copy/.pile/config", &b"a copy\n"[..]),
+        ]
+    );
+}
+
+#[test]
 fn a_tracked_file_deleted_from_disk_is_deleted_and_not_listed() {
     let mut r = GitRepo::new();
     r.write("/a", "a");

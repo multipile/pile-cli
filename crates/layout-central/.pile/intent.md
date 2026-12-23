@@ -8,7 +8,8 @@ there; that a home's folder names its pile, and is renamed with `git mv`;
 what an `in-repo-path` may say, and how `pile set` moves a pile with it;
 how `pile init --central` writes a new home; the refusals of a key it does
 not keep; and what is wrong with a home of it, a folder that is not a
-name, an `in-repo-path` that is no path, and a path with no file under it.
+name, an `in-repo-path` that is no path, a path with no file under it, and
+a home git ignores, which another name may keep from being ignored.
 How git's history of moves says where that folder went belongs here too,
 since only a central pile's folder moves away from its home. Its tests
 read it on its own, and read it beside the in-tree layout only where the

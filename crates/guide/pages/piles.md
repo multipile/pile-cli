@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = what a pile is: its home, config, id and name, and nesting
-see = gitpile-layouts paths intent boundaries declarations links aux diagrams
+see = gitpile-layouts doctor paths intent boundaries declarations links aux diagrams
 +++
 A pile is a subtree of a git repository that a home declares, a `.pile/`
 in its directory or a folder of `.pile/piles/` at the top
@@ -68,9 +68,10 @@ names each such link. Commit a new or changed config: git is what
 carries it to a clone.
 
 A home git ignores declares nothing: `pile` reads only the files git sees,
-so no command shows the pile. `pile init` warns of it, with the rule and
+so no list has the pile. `pile init` warns of it, with the rule and
 the `git add -f` that has git track the home. Run it again for each file
-added there later: until then no command reads the file, or says so.
+added there later: until then `pile doctor` fails, and names the file.
+`pile guide doctor` says which ignored homes it names.
 
 ## A path is in the nearest pile at or above it
 

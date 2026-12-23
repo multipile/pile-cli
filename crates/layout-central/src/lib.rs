@@ -9,13 +9,19 @@
 //!
 //! A central pile does not move with its folder. When git sees no file
 //! under its path any more, git's history says where the folder went
-//! ([`moves`]), and doctor says how to follow it. That is the one thing
-//! here that asks the storage anything itself.
+//! ([`moves`]), and doctor says how to follow it.
+//!
+//! A home's own path has its pile's name in it, so a rule such as `db/`
+//! ignores the home of `@db`. Every folder of `/.pile/piles/` is this
+//! repository's own, so an ignored one is always reported, and the fix says
+//! when another name would not be ignored.
 //!
 //! It implements crates/layout's trait, and asks crates/layout-git-commons
 //! what history says of its homes. It uses no other layout: what it reserves it says through the trait, and
 //! where a message names the tree, as a fix that moves a pile into it
 //! does, that is only words.
+
+use std::collections::BTreeSet;
 
 use piles::config::{self, Config, KEY_NAME, Keys};
 use piles::doctor::{Finding, Severity};
@@ -163,11 +169,30 @@ impl Layout for Central {
         // The moves since each revision a gone path is looked for from,
         // asked of the storage once each, and only for a path that is gone.
         let mut moves = Moves::default();
+        let hidden = git_commons::hidden(ground, self, &[CENTRAL_DIR.to_string()])?;
+        let renamed = names_ignored(ground, &hidden)?;
         let mut homes = Vec::new();
         for home in git_commons::homes(ground, self)? {
-            let findings = placed(ground, &home, &mut moves)?;
+            let mut findings = hidden.in_home(&home, |file| {
+                lasting("git mv", &home, renamed.contains(file))
+            });
+            findings.extend(placed(ground, &home, &mut moves)?);
             homes.push(git_commons::site(ground, &home, findings, not_a_pile)?);
         }
+        let ignored = hidden.homes.iter().map(|(home, ignored)| {
+            let config = home.file(CONFIG_FILE);
+            let lasting = lasting("mv", home, renamed.contains(&config));
+            problem_at(
+                "central-home-ignored",
+                &config,
+                None,
+                git_commons::home_ignored(ignored),
+                format!(
+                    "have git track it: {}{lasting}",
+                    git_commons::track(&home.dir)
+                ),
+            )
+        });
         let unhomed = (ground.working.unhomed.iter())
             .filter(|file| under(CENTRAL_DIR, file))
             .map(|file| {
@@ -181,6 +206,7 @@ impl Layout for Central {
                      home, and a file here is no pile's",
                 )
             })
+            .chain(ignored)
             .collect();
         Ok(Sites {
             homes,
@@ -521,6 +547,45 @@ fn placed(ground: &Ground, home: &Home, moves: &mut Moves) -> Result<Vec<Finding
         _ => {}
     }
     Ok(findings)
+}
+
+/// The files git ignores only because of the name of the home they are in:
+/// each that no rule would ignore in a home of another name.
+fn names_ignored(
+    ground: &Ground,
+    hidden: &git_commons::Hidden,
+) -> Result<BTreeSet<String>, storage::Error> {
+    let configs = hidden.homes.iter().map(|(home, _)| home.file(CONFIG_FILE));
+    let files: Vec<String> = (hidden.files.iter().map(|(file, _)| file.clone()))
+        .chain(configs)
+        .collect();
+    let elsewhere: Vec<String> = (files.iter())
+        .map(|file| {
+            let in_home = file.splitn(5, '/').nth(4).unwrap_or_default();
+            join(CENTRAL_DIR, &["another-name", in_home])
+        })
+        .collect();
+    let asked: Vec<&str> = elsewhere.iter().map(String::as_str).collect();
+    let rules = ground.storage.ignored(&asked)?;
+    Ok((files.into_iter().zip(rules))
+        .filter(|(_, rule)| rule.is_none())
+        .map(|(file, _)| file)
+        .collect())
+}
+
+/// What the fix of an ignored home, or a file in one, says besides how git
+/// comes to track it: that another name lasts, when the name is why it is
+/// ignored.
+fn lasting(mv: &str, home: &Home, by_name: bool) -> String {
+    if !by_name {
+        return String::new();
+    }
+    format!(
+        ". A name no rule matches lasts longer, since git then sees each file added later too: \
+         {mv} {} {}",
+        git(&home.dir),
+        git(&self::home("<name>", "").dir)
+    )
 }
 
 /// Where git saw the folder at old move to, followed to where its files

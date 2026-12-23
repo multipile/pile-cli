@@ -50,6 +50,21 @@ pub fn a_path_no_rule_keeps_out_is_ignored_by_none(f: &mut dyn Fixture) {
     assert!(s.ignored(&[]).unwrap().is_empty());
 }
 
+pub fn what_is_on_disk_under_a_path_is_each_file_once(f: &mut dyn Fixture) {
+    f.write("/a/.pile/config", "a\n");
+    f.write_untracked("/a/.pile/diagrams/x.diagram", "x\n");
+    f.write("/a/b", "b\n");
+    f.write("/a.pile", "no\n");
+    let s = f.storage();
+    let got = s.on_disk(&["/a/.pile", "/not/there", "/a/.pile/config", "/a/b"]);
+    assert_eq!(
+        got.unwrap(),
+        ["/a/.pile/config", "/a/.pile/diagrams/x.diagram", "/a/b"]
+    );
+    assert!(s.on_disk(&[]).unwrap().is_empty());
+    assert!(s.ignored_declarations().unwrap().is_empty());
+}
+
 pub fn before_the_first_revision_every_file_is_added_or_untracked(f: &mut dyn Fixture) {
     f.write("/a", "a\n");
     f.write_untracked("/b/c", "c\n");

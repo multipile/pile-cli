@@ -11,9 +11,10 @@ repository.workspace = true
 # in a git repository asks this crate what history says of its homes, on the
 # ground crates/layout lays out for it.
 layout = { path = "../layout" }
-# The files git sees, as the storage interface names them. Nothing here asks
-# the storage anything itself: the head revision's declarations are read
-# once, for every layout, by crates/layout.
+# The files git sees, as the storage interface names them. The one thing asked
+# of the storage here is what is on disk in a home and which rule ignores it:
+# the head revision's declarations are read once, for every layout, by
+# crates/layout.
 storage = { path = "../storage" }
 # What a home is, and the shape of doctor's findings.
 piles = { path = "../piles" }

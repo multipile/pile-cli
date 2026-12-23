@@ -69,15 +69,26 @@ a note. So a diagram that should show a pile and does not fails doctor
 until the pile is drawn, or ignored with a reason: that is how a new
 pile reaches the diagrams it belongs in.
 
-A `diagram-hint` is a note of another sort, and needs no graph. The
-boxes of an architecture diagram's tier, or of a dependency diagram's
-rank, are drawn in the order the file writes them. Where another order
-has fewer lines meet, the hint says that order, at the line to rewrite.
+A `diagram-hint` is a note, and needs no graph. The boxes of an
+architecture diagram's tier, or of a dependency diagram's rank, are drawn
+in the order written. The hint says an order in which fewer lines meet.
 A hint is advice the file may ignore: the diagram is drawn as written.
 
 While any pile's config does not read, the graph is not whole. doctor
 then reports the config, and of each diagram only what its file alone
 shows. Fix the config first.
+
+## It names a declaration git ignores
+
+`pile` sees only the files git sees. doctor looks on disk for the rest, and
+gives the rule and the `git add -f` that has git track them:
+
+- `file-ignored`, a problem: a file `pile` would read, in a home git sees.
+- `central-home-ignored`, a problem: a home in `.pile/piles/`.
+- `home-ignored`, a warning: a `.pile/` in a directory git sees files in.
+
+A directory git ignores whole may hold copies of other projects, so a pile
+there is named only when a link's `@name` finds no pile (`no-such-name`).
 
 ## Work through a report
 
