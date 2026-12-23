@@ -921,6 +921,7 @@ dependencies = [
  "guide",
  "layout",
  "layout-central",
+ "layout-git-commons",
  "layout-in-tree",
  "piles",
  "query",

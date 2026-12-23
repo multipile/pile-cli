@@ -177,7 +177,12 @@ impl Git {
     fn working_files(&self, pathspecs: &[String]) -> Result<Vec<File>> {
         let mut args = vec!["ls-files", "-co", "--exclude-standard", "-z", "--"];
         args.extend(pathspecs.iter().map(String::as_str));
-        let listed: BTreeSet<String> = fields(&self.git(&args)?)
+        self.listed(&args)
+    }
+
+    /// The files an `ls-files` lists, less the ones gone from disk.
+    fn listed(&self, args: &[&str]) -> Result<Vec<File>> {
+        let listed: BTreeSet<String> = fields(&self.git(args)?)
             .into_iter()
             // An untracked repository inside this one is listed as a
             // directory, ending in a slash.
@@ -193,6 +198,33 @@ impl Git {
             }
         }
         Ok(out)
+    }
+
+    /// What each declaration file among these holds.
+    fn declared_in(&self, files: Vec<File>) -> Result<Vec<Content>> {
+        let mut out = Vec::new();
+        for f in files {
+            if f.kind == FileKind::Submodule || !is_declaration(&f.path) {
+                continue;
+            }
+            if let Some(bytes) = read_on_disk(&self.top, &f)? {
+                out.push(Content {
+                    path: f.path,
+                    kind: f.kind,
+                    bytes,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Whether a directory above a path, from the top, is a symbolic link.
+    /// Git refuses to say anything of a path beyond one.
+    fn beyond_a_link(&self, rel: &str) -> bool {
+        Path::new(rel)
+            .ancestors()
+            .skip(1)
+            .any(|dir| self.top.join(dir).is_symlink() && dir != Path::new(""))
     }
 
     /// Every file a commit records, with git's object id for each.
@@ -336,20 +368,7 @@ impl Storage for Git {
                 // **/ also matches no directory at all, so the root's own
                 // .pile/ is found with the rest.
                 let spec = vec![":(glob)**/.pile/**".to_string()];
-                let mut out = Vec::new();
-                for f in self.working_files(&spec)? {
-                    if f.kind == FileKind::Submodule || !is_declaration(&f.path) {
-                        continue;
-                    }
-                    if let Some(bytes) = read_on_disk(&self.top, &f)? {
-                        out.push(Content {
-                            path: f.path,
-                            kind: f.kind,
-                            bytes,
-                        });
-                    }
-                }
-                Ok(out)
+                self.declared_in(self.working_files(&spec)?)
             }
             State::At(r) => {
                 let listed: Vec<Listed> = self
@@ -460,6 +479,42 @@ impl Storage for Git {
             finish(&args, out)?
         };
         parse::ignored(&said, paths.len(), &self.top)
+    }
+
+    fn on_disk(&self, under: &[&str]) -> Result<Vec<String>> {
+        let mut out = BTreeSet::new();
+        for path in under {
+            let rel = to_git(path);
+            let at = self.top.join(rel);
+            // Most paths asked of have nothing there, and cost one look.
+            let Ok(meta) = at.symlink_metadata() else {
+                continue;
+            };
+            if self.beyond_a_link(rel) {
+                continue;
+            }
+            if meta.is_dir() {
+                walk(&at, path.trim_end_matches('/'), rel == ".", &mut out);
+            } else {
+                out.insert(from_git(rel));
+            }
+        }
+        Ok(out.into_iter().collect())
+    }
+
+    fn ignored_declarations(&self) -> Result<Vec<Content>> {
+        // Another repository inside an ignored directory is listed as a
+        // directory, and git lists nothing in it.
+        let files = self.listed(&[
+            "ls-files",
+            "-o",
+            "-i",
+            "--exclude-standard",
+            "-z",
+            "--",
+            ":(glob)**/.pile/**",
+        ])?;
+        self.declared_in(files)
     }
 
     fn changes(&self, from: Option<&Revision>, to: &State) -> Result<Vec<Change>> {
@@ -630,6 +685,30 @@ fn kind_on_disk(at: &Path) -> Result<Option<FileKind>> {
     } else {
         FileKind::File
     }))
+}
+
+/// Adds every file under the directory at, whose path from the top is dir,
+/// with no `/` at its end. Another repository, a directory other than the
+/// top with a `.git` in it, is not entered, and neither is what cannot be
+/// read.
+fn walk(at: &Path, dir: &str, top: bool, out: &mut BTreeSet<String>) {
+    let entries: Vec<_> = match std::fs::read_dir(at) {
+        Ok(entries) => entries.flatten().collect(),
+        Err(_) => return,
+    };
+    if !top && entries.iter().any(|e| e.file_name() == ".git") {
+        return;
+    }
+    for e in entries.iter().filter(|e| e.file_name() != ".git") {
+        let path = format!("{dir}/{}", e.file_name().to_string_lossy());
+        match e.file_type() {
+            Ok(t) if t.is_dir() => walk(&e.path(), &path, false, out),
+            Ok(_) => {
+                out.insert(path);
+            }
+            Err(_) => {}
+        }
+    }
 }
 
 /// What a file in the working copy holds, the way git would record it: a

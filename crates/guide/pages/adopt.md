@@ -78,7 +78,7 @@ pile diagram render map -o <a directory outside the repository>/map.png
 
 Write the link type, the links and the map as the page `first-map` gives
 them. Then run each `git add -f` of step 4 again: git ignores the new files
-too, and neither doctor nor status says so. Look for doctor exiting 0, and
+too, and doctor fails, naming each. Look for doctor exiting 0, and
 at the picture: the whole group, no label over another, only what was agreed.
 
 ### 6. Write the section, and make one commit

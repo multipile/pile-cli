@@ -208,24 +208,9 @@ pub fn command_line(argv: &[OsString]) -> String {
     words.extend(
         argv.iter()
             .skip(1)
-            .map(|a| shell_word(&a.to_string_lossy())),
+            .map(|a| layout_git_commons::shell_word(&a.to_string_lossy())),
     );
     words.join(" ")
-}
-
-/// A word as a shell needs it typed: bare when nothing in it means anything
-/// to a shell, and in single quotes otherwise.
-pub(crate) fn shell_word(s: &str) -> String {
-    let plain = !s.is_empty()
-        && s.chars().all(|c| {
-            c.is_ascii_alphanumeric()
-                || matches!(c, '-' | '_' | '.' | '/' | '@' | ':' | '=' | ',' | '+')
-        });
-    if plain {
-        s.to_string()
-    } else {
-        format!("'{}'", s.replace('\'', r"'\''"))
-    }
 }
 
 /// The commands once each, in the order first named. Where one naming gave

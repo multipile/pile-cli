@@ -6,13 +6,19 @@
 //! outer one's home. Its config says the pile's name. A folder another
 //! layout reserves is none of its homes, and none of their files.
 //!
+//! A `.pile/` git ignores is looked for only in a directory git sees files
+//! in. There it is this repository's own. An ignored directory may hold
+//! copies of any project's piles, and none of those is reported.
+//!
 //! It implements crates/layout's trait, and asks crates/layout-git-commons
 //! what history says of its homes. It uses no other layout.
+
+use std::collections::BTreeSet;
 
 use piles::config::{self, KEY_NAME, Keys};
 use piles::doctor::{Finding, Severity};
 use piles::{CONFIG_FILE, Home, Homes, PILE_DIR, Pile, ROOT, Words, join, under};
-use storage::Content;
+use storage::{Content, File};
 
 use layout::{Ground, Key, Layout, Refused, Setting, Sites, Why, finding};
 use layout_git_commons::{self as git_commons, GUIDE};
@@ -119,13 +125,28 @@ impl Layout for InTree {
     }
 
     fn survey(&self, ground: &Ground) -> Result<Sites, storage::Error> {
+        let hidden = git_commons::hidden(ground, self, &may_be_homes(&ground.seen))?;
         let mut homes = Vec::new();
         for home in git_commons::homes(ground, self)? {
-            homes.push(git_commons::site(ground, &home, Vec::new(), not_a_pile)?);
+            let ignored = hidden.in_home(&home, |_| String::new());
+            homes.push(git_commons::site(ground, &home, ignored, not_a_pile)?);
         }
+        let mut loose = git_commons::loose(&ground.seen);
+        loose.extend(hidden.homes.iter().map(|(home, ignored)| {
+            finding(
+                "home-ignored",
+                Severity::Warning,
+                &home.file(CONFIG_FILE),
+                git_commons::home_ignored(ignored),
+                format!(
+                    "have git track it: {}. Or remove it, if it is no pile of this repository",
+                    git_commons::track(&home.dir)
+                ),
+            )
+        }));
         Ok(Sites {
             homes,
-            loose: git_commons::loose(&ground.seen),
+            loose,
             unhomed: Vec::new(),
         })
     }
@@ -187,6 +208,27 @@ impl Layout for InTree {
             "says what each layout keeps where, and how a pile moves between them",
         ))
     }
+}
+
+/// The `.pile/` of each directory that holds a file git sees, and the top's:
+/// every folder that is an in-tree home, or would be if git did not ignore
+/// it. Most are not there.
+fn may_be_homes(seen: &[File]) -> Vec<String> {
+    let mut dirs: BTreeSet<&str> = BTreeSet::from([""]);
+    for f in seen {
+        let mut path = f.path.as_str();
+        // Up to a directory already found, whose own are found too.
+        while let Some((dir, _)) = path.rsplit_once('/') {
+            if !dirs.insert(dir) {
+                break;
+            }
+            path = dir;
+        }
+    }
+    (dirs.into_iter())
+        .filter(|dir| !dir.split('/').any(|part| part == PILE_DIR))
+        .map(|dir| join(dir, &[PILE_DIR]))
+        .collect()
 }
 
 /// What a `.pile/` with no config, never committed, is.

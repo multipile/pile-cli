@@ -95,6 +95,18 @@ const KEYS_THE_FORMAT_GIVES: &[&str] = &[
 /// property is named so either.
 const KEYS_A_TABLE_TAKES: &[&str] = &[TYPE, NAME, SOURCE, TARGET, TITLE, DESCRIPTION];
 
+/// How the finding of a link that names no pile starts, before the name.
+const NO_PILE_NAMED: &str = "no pile is named @";
+
+/// The fix of such a finding when no pile is known to be the one meant.
+const NAME_A_PILE: &str = "name a pile that is named: pile list shows each name";
+
+/// The name a finding says no pile has, when that is what it says and its fix
+/// does not say which pile is meant.
+pub fn no_pile_named(f: &Finding) -> Option<&str> {
+    (f.message.strip_prefix(NO_PILE_NAMED)).filter(|_| f.fix == NAME_A_PILE)
+}
+
 struct Ctx<'a> {
     piles: &'a [&'a Pile],
     findings: &'a mut Vec<Finding>,
@@ -1554,9 +1566,9 @@ fn end(cx: &mut Ctx, f: &Found, key: &str, nodes: &Nodes) -> Option<End> {
                             shown(&p.path),
                             shown(&p.path)
                         ),
-                        None => "name a pile that is named: pile list shows each name".to_string(),
+                        None => NAME_A_PILE.to_string(),
                     };
-                    return no_such(cx, format!("no pile is named @{name}"), fix);
+                    return no_such(cx, format!("{NO_PILE_NAMED}{name}"), fix);
                 }
                 // A name two piles claim names neither, and the config's
                 // finding says so.

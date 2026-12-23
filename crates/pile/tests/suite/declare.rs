@@ -79,8 +79,8 @@ fn init_in_an_ignored_directory_warns_and_its_fix_brings_the_pile_to_the_list() 
     contains!(
         a.stdout,
         "\nwarning: git ignores :/app/db/.pile,\nby the rule \"db/\", at :/.gitignore:2.\n\
-         pile will not see this pile, in pile list, pile doctor or anywhere\n\
-         else, until git tracks it. To have git track it:\n  \
+         pile will not see this pile, in pile list or anywhere else, until git\n\
+         tracks it. To have git track it:\n  \
          git add -f :/app/db/.pile\n"
     );
     assert!(!r.stdout(&["list"]).contains("@db"));

@@ -18,7 +18,8 @@
 //!   names
 //! - the piles' declaration files, in the working copy or at a revision
 //! - the files under a path, and what one of them holds
-//! - which rule keeps a path out of the working copy
+//! - which rule keeps a path out of the working copy, what is on disk under
+//!   a path whatever the rules say, and the declaration files they keep out
 //! - what changed between two revisions, or between a revision and the
 //!   working copy
 //! - the revisions that changed a part of the repository
@@ -477,6 +478,24 @@ pub trait Storage {
     /// is in the working copy whatever the rules say. A path need not be on
     /// disk: the answer is what would become of a file written there.
     fn ignored(&self, paths: &[&str]) -> Result<Vec<Option<IgnoreRule>>>;
+
+    /// Every file on disk at or under these paths, each once, whether or not
+    /// a rule keeps it out of the working copy. A path with nothing on disk
+    /// has none. No symbolic link is followed, another repository is not
+    /// entered, and what cannot be read is left out.
+    ///
+    /// It costs what is under the paths, so it is asked of paths that hold
+    /// little, and never of the whole repository.
+    fn on_disk(&self, under: &[&str]) -> Result<Vec<String>>;
+
+    /// Every declaration file on disk that a rule keeps out of the working
+    /// copy, with what it holds, wherever it is, less those in another
+    /// repository.
+    ///
+    /// It looks through every ignored directory, build output and installed
+    /// packages among them, so it can cost more than every other question
+    /// together. It is asked only once something is known to be missing.
+    fn ignored_declarations(&self) -> Result<Vec<Content>>;
 
     /// Every path that differs between from and to. A from of None is the
     /// empty repository, before any revision, so every file at `to` is new.

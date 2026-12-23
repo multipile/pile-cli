@@ -20,6 +20,7 @@ mod doctor;
 mod files;
 mod gitdiff;
 mod guide;
+mod ignored;
 mod impact;
 mod links;
 mod list;

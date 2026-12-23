@@ -1,13 +1,15 @@
 use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
+use layout_git_commons::{FILE_IGNORED, Ignored, track};
+use piles::config::{self, Keys};
 use piles::doctor::{self, Finding, Is, Row, Severity, Survey};
-use piles::{Pile, shown};
+use piles::{CONFIG_FILE, Home, INTENT_FILE, Pile, shown};
 use storage::State;
 
 use super::{Declared, Out, Result, name_of, no_args, no_positional, open, plural, say, switch};
 use crate::exit::{Code, Refusal};
-use crate::repository::{LAYOUTS, layout_of};
+use crate::repository::{LAYOUTS, Repository, layout_of};
 
 /// How much of a headline the text prints, without --full.
 const HEADLINE: usize = 64;
@@ -32,6 +34,12 @@ pub(super) fn command() -> Command {
              box stands for, the link a line does, and what the diagram should show\n\
              (pile guide diagrams, pile guide diagram-includes). It never reads a\n\
              pile's other files.\n\n\
+             pile sees only the files git sees. doctor looks on disk for a declaration\n\
+             git ignores, and names the rule and the git add -f that has git track it:\n\
+             in each home git sees, in .pile/piles/, and in a .pile/ of each directory\n\
+             git sees files in. In a directory git ignores whole, such as build output,\n\
+             a .pile/ may be another project's copy, so doctor names one there only\n\
+             when a link names its pile and finds none.\n\n\
              --diagrams checks the diagrams and nothing else. Its report has a block\n\
              for each diagram, in path order, headed by its name and its file, then\n\
              the pile that keeps it and a line for each finding, and it exits 1 when\n\
@@ -71,7 +79,9 @@ pub(super) fn command() -> Command {
              path-invalid             a central pile's in-repo-path is no path: write one\n  \
              path-gone                git sees no file under a central pile's in-repo-path\n  \
              path-moved               git moved a central pile's directory: set in-repo-path\n  \
-             invalid-name             a central pile's folder is not a name: git mv it\n\
+             invalid-name             a central pile's folder is not a name: git mv it\n  \
+             file-ignored             git ignores a file of a home it sees: git add -f it\n  \
+             central-home-ignored     git ignores a central pile's home: git add -f it\n\
              In a .toml file in a .pile/, each at its line and column where it has\n\
              them, and at the file where it does not:\n  \
              unreadable-declaration   not TOML that reads, so nothing in it is read\n  \
@@ -83,7 +93,8 @@ pub(super) fn command() -> Command {
              unknown-type             a type no aux pile creates, or of the wrong sort\n  \
              unknown-value            not one of the declared property's values\n  \
              wrong-on                 a declared property on what its on does not list\n  \
-             no-such-name             a link's reference names no node\n  \
+             no-such-name             a link's reference names no node: it says where git\n                           \
+             ignores a home that declares the pile, if one does\n  \
              wrong-end                a link's end is of a type its edge type does not allow\n  \
              self-link                a link joins a node to itself\n  \
              declared-twice           written twice, so neither is read: keep one\n  \
@@ -108,6 +119,7 @@ pub(super) fn command() -> Command {
              A warning is something to put right that breaks nothing yet. doctor\n\
              still exits 0:\n  \
              no-name                  typed by its path: pile set name gives it one\n  \
+             home-ignored             git ignores a .pile/ in a directory it sees files in\n  \
              intent-heading           a heading goes stale when the pile moves: remove it\n  \
              near-property            a key of its own one letter from a declared property's\n                           \
              name: it is still read, and may be meant\n\
@@ -160,7 +172,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
     // The .toml files of every pile whose config reads: a pile whose config
     // is refused has its own finding already.
     let piles: Vec<Pile> = s.rows.iter().filter_map(Row::pile).collect();
-    let (rows, declared) = graph::findings(&piles, reading.files());
+    let (rows, mut declared) = graph::findings(&piles, reading.files());
+    named_where_ignored(&r, &mut declared)?;
     s.add(declared);
     // A diagram is held to the graph only when every pile's config reads:
     // a node declared in a pile whose config does not is not in the rows,
@@ -215,13 +228,18 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
 /// joins the pile whose path holds it. A declaration file no home holds
 /// is in no pile. What every later stage finds is
 /// added after, each to the row of the home that holds its file.
-fn assemble(sites: layout::Sites, keys: &piles::config::Keys) -> Survey {
+fn assemble(sites: layout::Sites, keys: &Keys) -> Survey {
     let rows = sites
         .homes
         .iter()
         .map(|site| {
             let mut row = doctor::examine_pile(&site.home, keys);
             let mut findings = site.findings.clone();
+            // An intent git ignores is there, and is not to be written.
+            let intent = site.home.file(INTENT_FILE);
+            if (findings.iter()).any(|f| f.code == FILE_IGNORED && f.file == intent) {
+                row.findings.retain(|f| f.code != "no-intent");
+            }
             findings.append(&mut row.findings);
             row.findings = findings;
             row.committed = site.committed;
@@ -237,6 +255,55 @@ fn assemble(sites: layout::Sites, keys: &piles::config::Keys) -> Survey {
     // A declaration file no home holds is in no pile: no row holds it.
     s.add(sites.unhomed);
     s
+}
+
+/// Says, of each link that names no pile, where a pile of that name is
+/// declared in a home git ignores, when one is.
+///
+/// Only a name nothing answers to is looked for, because the search goes
+/// through every ignored directory: it costs nothing where every link finds
+/// its pile, and a copy of some project's pile in one is named only when a
+/// link asks for its name. A link whose fix already points at a pile git
+/// sees, one with no name yet, keeps that fix.
+fn named_where_ignored(r: &Repository, findings: &mut [Finding]) -> Result {
+    if !findings.iter().any(|f| graph::no_pile_named(f).is_some()) {
+        return Ok(());
+    }
+    let homes = layout::homes(&r.storage().ignored_declarations()?, LAYOUTS);
+    for f in findings {
+        let Some(name) = graph::no_pile_named(f) else {
+            continue;
+        };
+        // The one nearest the top: a copy is most often deeper.
+        let home = (homes.homes.iter())
+            .filter(|h| declares(h, name, &homes.keys))
+            .min_by_key(|h| h.dir.matches('/').count());
+        let Some(home) = home else { continue };
+        let config = home.file(CONFIG_FILE);
+        let Some(rule) = r.storage().ignored(&[&config])?.pop().flatten() else {
+            continue;
+        };
+        f.fix = format!(
+            "a pile of that name is declared in {}, and pile does not see it, because git \
+             ignores it by the rule {}. If it is the one meant, have git track it: {}",
+            shown(&home.dir),
+            Ignored::new(rule, r.storage().working_copy()).by(),
+            track(&home.dir)
+        );
+    }
+    Ok(())
+}
+
+/// Whether a home declares a pile of this name: the name its layout gives
+/// it, or the one its config says.
+fn declares(home: &Home, name: &str, keys: &Keys) -> bool {
+    let Some(config) = home.get(CONFIG_FILE) else {
+        return false;
+    };
+    match &home.name {
+        Some(given) => given == name,
+        None => config::parse(&config.bytes, keys).is_ok_and(|c| c.name == name),
+    }
 }
 
 fn report(out: &mut Out, s: &Survey, full: bool) {

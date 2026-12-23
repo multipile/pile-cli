@@ -1,13 +1,13 @@
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 
+use layout_git_commons::{Ignored, WHY_TRACK, track};
 use piles::config::{self, AUX, KEY_KIND, KIND};
 use piles::{CONFIG_FILE, Home, INTENT_FILE, intent};
-use storage::{IgnoreRule, State};
+use storage::State;
 
 use super::set::{check_key, name_free};
 use super::{Out, Result, open};
-use crate::answer::shell_word;
 use crate::exit::{Code, Refusal};
 use crate::repository::{LAYOUTS, Repository};
 use crate::write::{Created, create};
@@ -33,9 +33,10 @@ pub(super) fn command() -> Command {
              file and changes no history: git sees a new directory, to be committed\n\
              like any other. Committing it is what carries the pile to a clone.\n\n\
              pile reads the files git sees, so a pile whose home git ignores is in no\n\
-             list, and doctor says nothing of it. init still declares it, and warns:\n\
-             it names the rule, with its file and line, and the git add -f that has\n\
-             git track the home. In json, that is result.ignored.\n\n\
+             list. init still declares it, and warns: it names the rule, with its file\n\
+             and line, and the git add -f that has git track the home. In json, that is\n\
+             result.ignored. doctor names such a home too, but not one in a directory\n\
+             git ignores whole, unless a link names its pile (pile doctor --help).\n\n\
              --set name=lib gives the new pile its name, as pile set would, and is\n\
              refused for the same reasons. Without it, init writes no name, and\n\
              offers pile set name with the directory's own name when that is a name\n\
@@ -100,11 +101,8 @@ const WHY_COMMIT: &str =
     "it is what says this subtree is a pile, and git is what carries it to a clone";
 
 /// The rule that ignores a file of the new pile's home.
-struct Ignored {
-    rule: IgnoreRule,
-    /// The file the rule is in: a `:/` path, or a path on disk when it is
-    /// outside the repository.
-    file: String,
+struct HomeIgnored {
+    ignored: Ignored,
     /// Whether git sees the config all the same, so that only the intent is
     /// ignored, and pile sees the pile and not its intent.
     pile_seen: bool,
@@ -112,23 +110,10 @@ struct Ignored {
     fix: String,
 }
 
-/// What [`Ignored::fix`] does.
-const WHY_ADD: &str = "has git track the pile's home, which is how pile comes to see it";
-
-impl Ignored {
-    /// The rule and where it is written, as a sentence names them.
-    fn by(&self) -> String {
-        format!(
-            "\"{}\", at {}:{}",
-            self.rule.text, self.file, self.rule.line
-        )
-    }
-}
-
 /// The rule that ignores the home, or None when git sees both of its files.
 /// Where the two are ignored by different rules, it is the config's, since
 /// the config is what declares the pile.
-fn ignored(r: &Repository, home: &Home) -> Result<Option<Ignored>> {
+fn ignored(r: &Repository, home: &Home) -> Result<Option<HomeIgnored>> {
     let (config, intent) = (home.file(CONFIG_FILE), home.file(INTENT_FILE));
     let mut rules = r.storage().ignored(&[&config, &intent])?.into_iter();
     let config = rules.next().flatten();
@@ -136,15 +121,10 @@ fn ignored(r: &Repository, home: &Home) -> Result<Option<Ignored>> {
     let Some(rule) = config.or(rules.next().flatten()) else {
         return Ok(None);
     };
-    let file = match rule.file.strip_prefix(r.top()?) {
-        Ok(rel) => piles::shown(&format!("/{}", rel.display())),
-        Err(_) => rule.file.display().to_string(),
-    };
-    Ok(Some(Ignored {
-        rule,
-        file,
+    Ok(Some(HomeIgnored {
+        ignored: Ignored::new(rule, r.storage().working_copy()),
         pile_seen,
-        fix: format!("git add -f {}", shell_word(&piles::shown(&home.dir))),
+        fix: track(&home.dir),
     }))
 }
 
@@ -259,10 +239,10 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
                     "a pile is declared in {} already, and pile does not see it, because git \
                      ignores it by the rule {}",
                     piles::shown(&home.dir),
-                    i.by()
+                    i.ignored.by()
                 ),
             )
-            .next(i.fix.as_str(), WHY_ADD),
+            .next(i.fix.as_str(), WHY_TRACK),
             _ => already(),
         });
     }
@@ -302,8 +282,8 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         let unseen = if i.pile_seen {
             "pile sees the pile, and will not see its intent until git tracks it."
         } else {
-            "pile will not see this pile, in pile list, pile doctor or anywhere\n\
-             else, until git tracks it."
+            "pile will not see this pile, in pile list or anywhere else, until git\n\
+             tracks it."
         };
         putln!(
             out,
@@ -312,10 +292,10 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
              {unseen} To have git track it:\n  \
              {}\n\
              A file added to it later is ignored too, until the same is run again.",
-            i.by(),
+            i.ignored.by(),
             i.fix
         );
-        out.next(i.fix.as_str(), WHY_ADD);
+        out.next(i.fix.as_str(), WHY_TRACK);
     }
     putln!(
         out,
@@ -358,9 +338,9 @@ pub(super) fn run(m: &ArgMatches, out: &mut Out) -> Result {
         "inside": inside.map(|p| piles::shown(&p.path)),
         "to_commit": [{"path": git_dir, "why": WHY_COMMIT}],
         "ignored": ignored.as_ref().map(|i| json!({
-            "rule": i.rule.text,
-            "file": i.file,
-            "line": i.rule.line,
+            "rule": i.ignored.rule.text,
+            "file": i.ignored.file,
+            "line": i.ignored.rule.line,
             "pile_seen": i.pile_seen,
         })),
     }));

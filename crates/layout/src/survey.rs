@@ -28,12 +28,14 @@ pub struct Sites {
     /// two homes of one path by their folders.
     pub homes: Vec<Site>,
     /// What is wrong among the files the storage sees that are in no home:
-    /// another repository, and a `.pile` that is a file. Each belongs to
+    /// another repository, a `.pile` that is a file, and a home on disk that
+    /// the storage is told to ignore. Each belongs to
     /// the pile whose path holds it, or to none, which only the piles can
     /// say. Two layouts that find the same are heard once.
     pub loose: Vec<Finding>,
     /// What is wrong among the declaration files no home holds: each is
-    /// read by nothing. No pile's home holds it, so it is in no pile.
+    /// read by nothing. No pile's home holds it, so it is in no pile. A home
+    /// that is ignored is here too, where no pile's path holds it.
     pub unhomed: Vec<Finding>,
 }
 
@@ -75,7 +77,7 @@ pub struct Ground<'a> {
     pub working: &'a Homes,
     /// Every layout surveyed.
     pub layouts: &'a [&'a dyn Layout],
-    /// Every file the storage sees in the working copy.
+    /// Every file the storage sees in the working copy, sorted by path.
     pub seen: Vec<File>,
     /// Each path a home with a config declares, with the folders of the
     /// homes that declare it, in the order of the working copy's homes.
@@ -108,6 +110,13 @@ impl Ground<'_> {
             files: found.into_iter().map(|c| c.path).collect(),
         };
         Ok(self.head.get_or_init(|| head))
+    }
+
+    /// Whether the storage sees a file, from the top, in the working copy.
+    pub fn sees(&self, path: &str) -> bool {
+        (self.seen)
+            .binary_search_by(|f| f.path.as_str().cmp(path))
+            .is_ok()
     }
 
     /// The working copy's homes this layout keeps.
