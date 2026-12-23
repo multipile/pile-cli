@@ -1,2 +1,4 @@
 target/
 bin/
+/playground/runs/
+/playground/cache/

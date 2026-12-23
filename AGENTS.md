@@ -57,6 +57,27 @@ cargo update -p diagram-pipeline
 tack update diagrams
 ```
 
+### What a session learns
+
+This repository is self-contained. What a session learns about it, and
+anybody working on it needs, is written here, or on the page or in the
+README it is about, and not only in an agent's own memory.
+
+Only what is true on every machine is written here. What comes from how one
+machine is set up, such as a tool installed there that gets in the way,
+stays out: keep it in that machine's own notes, or change the repository so
+that it no longer matters.
+
+### The playground
+
+`playground/` tries `pile guide adopt` on copies of real projects: one agent
+brings the piles, and another answers as the project's owner. Any number run
+at once. When somebody asks to try an adopt, or a page the adopt workflow
+prints has changed, carry out `playground/README.md`: this session starts
+the agents. Runs stay in `playground/runs/`, which git ignores. When a run
+shows something to fix, fix the page, and say what the run showed in the
+commit.
+
 ### The piles
 
 This repository declares its own piles, and each has a `.pile/config` and an

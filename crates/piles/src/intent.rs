@@ -169,20 +169,15 @@ pub fn template() -> &'static str {
     r#"<!--
 Why this pile exists: the one thing about it that git cannot answer.
 
-Replace this comment with three parts, and no heading:
+Replace this comment with one plain sentence that says what the pile is
+for, with no heading. For example:
 
-- First, one claim about what the pile is for: its headline. A reader
-  decides from this paragraph alone whether a new file belongs here.
-- Then, if the claim needs more, what belongs here, and what sort of thing
-  does not.
-- Last, two sentences and nothing after them, usually:
+    Charges each customer once a month.
 
-      Read this pile to find out <X>. Change it when <Y>.
-
-`pile guide intent` says what each part holds, and
-`pile guide write-an-intent` how to write them. Until this comment is
-replaced, the pile has no headline, and `pile doctor` reports it as a
-problem.
+That is enough to start with. Say what does not belong here too, if you
+know it. `pile guide intent` says how to sharpen it later, when a sentence
+is not enough. Until this comment is replaced, `pile doctor` reports the
+pile as a problem.
 -->
 "#
 }

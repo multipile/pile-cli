@@ -4598,8 +4598,8 @@ inside    :/, whose paths under :/fresh are now this pile's
 :/fresh/.pile is new, and should be committed: it is what says this
 subtree is a pile, and git is what carries it to a clone.
 
-:/fresh/.pile/intent.md is a question so far. Answer it: say why this pile
-exists. pile doctor reports the pile until you do.
+:/fresh/.pile/intent.md is a question so far. Answer it: say in one plain
+sentence what this pile is for. pile doctor reports the pile until you do.
 pile guide write-an-intent says how to answer it.
 
 it has no name yet:
@@ -4809,7 +4809,7 @@ exit 1
 :/fresh  <minted>  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     will not have this pile until its config is committed
-   problem   :/fresh/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/fresh/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
    warning   :/fresh/.pile/config: the pile has no name, so it is typed and shown by its path. pile set name <name> :/fresh gives it one
    note      :/fresh/.pile/config: the config is not in the last commit, so a clone would not have this pile. Commit :/fresh/.pile to carry the pile to a clone
 
@@ -4917,7 +4917,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [

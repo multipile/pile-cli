@@ -1481,8 +1481,8 @@ inside    :/, whose paths under :/tools are now this pile's
 :/.pile/piles/tools is new, and should be committed: it is what says this
 subtree is a pile, and git is what carries it to a clone.
 
-:/.pile/piles/tools/intent.md is a question so far. Answer it: say why this pile
-exists. pile doctor reports the pile until you do.
+:/.pile/piles/tools/intent.md is a question so far. Answer it: say in one plain
+sentence what this pile is for. pile doctor reports the pile until you do.
 pile guide write-an-intent says how to answer it.
 
 $ (tools) pile init --central --set name=tools --format json
@@ -1647,7 +1647,7 @@ exit 1
    parent    @top  :/  aaaaaaaa
    home      :/.pile/piles/tools, central
    clone     will not have this pile until its config is committed
-   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
    note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
 
 6 piles, 3 needing attention: 3 problems, 1 warning, 3 notes
@@ -1826,7 +1826,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -1925,7 +1925,7 @@ exit 1
    parent    @top  :/  aaaaaaaa
    home      :/.pile/piles/tools, central
    clone     will not have this pile until its config is committed
-   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
    note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
 
 in no pile
@@ -2060,7 +2060,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -2166,7 +2166,7 @@ exit 1
    parent    @top  :/  aaaaaaaa
    home      :/.pile/piles/tools, central
    clone     will not have this pile until its config is committed
-   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/.pile/piles/tools/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
    note      :/.pile/piles/tools/config: the config is not in the last commit, so a clone would not have this pile. Commit :/.pile/piles/tools to carry the pile to a clone
 
 in no pile
@@ -2292,7 +2292,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],

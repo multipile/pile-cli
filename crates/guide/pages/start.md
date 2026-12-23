@@ -2,7 +2,7 @@
 role = start
 summary = where a session begins, and how to read the rest of the guide
 needs = piles paths
-see = adopt refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping gitpile-layouts doctor quality declarations types properties aux links diagrams diagram-includes query answers agent-mode
+see = adopt first-piles first-map refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping gitpile-layouts doctor quality declarations types properties aux links diagrams diagram-includes query answers agent-mode
 +++
 This is `pile guide`: pages of prose that the `pile` binary carries, about
 the binary that printed them. Read this page and the two printed under it
@@ -39,8 +39,10 @@ look for in each answer, what is true once it is done, and what to hand
 back.
 Print it, and follow it in order. Do not carry one out from memory.
 
-- `pile guide adopt`: a project that declares no pile yet.
-- `pile guide refine`: the piles a repository declares, made stabler.
+- `pile guide adopt`: a project that declares no pile yet, to give it its
+  first few.
+- `pile guide refine`: the piles a repository declares, added to, sharpened
+  and made stabler.
 - `pile guide start-a-change`: before you write in a file, to find the pile
   it is in and read that pile first.
 - `pile guide write-an-intent`: a pile whose intent is missing, still a
@@ -52,6 +54,8 @@ Print it, and follow it in order. Do not carry one out from memory.
 ## Read a reference page when it applies
 
 - `pile guide reading`: which command reads what, and when to reach for it.
+- `pile guide first-piles`: which few piles a project gets first.
+- `pile guide first-map`: the files that link those and draw them.
 - `pile guide intent`: before you write or change an intent.
 - `pile guide boundaries`: when you decide whether a subtree is one pile.
 - `pile guide leaves`: which directories are piles.

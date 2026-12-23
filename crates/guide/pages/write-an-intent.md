@@ -7,9 +7,9 @@ see = commit-a-change boundaries boundary-note links
 ## When to use
 
 A pile has no intent, its intent is still the question `pile init` wrote,
-or a change has made it untrue. `pile doctor` reports the first two as
-`no-intent`, `intent-empty` or `intent-unanswered`. Only a reader notices
-the third.
+a change has made it untrue, or a first intent is to be sharpened. `pile
+doctor` reports the first two as `no-intent`, `intent-empty` or
+`intent-unanswered`. Only a reader notices the others.
 
 ## What to have first
 
@@ -38,9 +38,7 @@ pile list
 ```
 
 Look for how the parent and the piles beside this one write a headline and
-a closing pair. Match their shape, and do not claim what one of them
-claims. Note what each of them claims: step 4 asks which of them admits
-what yours says does not belong.
+a closing pair, if they have one. Do not claim what one of them claims.
 
 ### 3. Read what the pile holds, and what has changed it
 
@@ -54,19 +52,20 @@ piles it changes together with. The authors are who to ask what it is for.
 
 ### 4. Write the draft, and ask doctor about it
 
-Write `.pile/intent.md`: the headline, what belongs and at least one sort
-of thing that does not, and the closing pair, with no heading. When you
-rewrite, replace the sentences that became untrue.
+Choose the level (`pile guide intent`). A pile with no intent yet gets a
+first one, a plain sentence, unless the person asks for more. Sharpen one
+when a sentence is not enough. When you rewrite, keep the level, and
+replace the sentences that became untrue.
 
 ```sh
 pile doctor
 ```
 
 Look for the pile with no finding on its intent, and read the headline
-doctor prints beside it. Hold the draft to the four tests
-(`pile guide intent`).
+doctor prints beside it.
 
-Then take what the draft says does not belong, and look for the pile whose
+Hold a sharp draft, and no other, to the four tests. Then take what it
+says does not belong, and look for the pile whose
 intent admits it, among the intents you read in step 2. If no intent
 admits it, ask the person where it goes: that is a question about the
 boundary.
@@ -84,9 +83,8 @@ change it as they say.
 ## Done when
 
 - `pile doctor` reports nothing about this pile's intent.
-- The intent starts with its headline, and ends with its closing pair.
-- It says at least one sort of thing that does not belong, and a change
-  alone settles whether something is of that sort.
+- A first intent says in plain words what the pile is for.
+- A sharp one has its three parts, and passes the four tests.
 - A person approved it.
 - A rewrite replaced what became untrue, and added nothing beside it.
 

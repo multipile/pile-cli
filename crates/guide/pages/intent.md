@@ -1,96 +1,90 @@
 +++
 role = reference
-summary = what an intent says, the shape it takes, and how it is kept true
-see = write-an-intent boundaries links doctor
+summary = what an intent says, first in a sentence, then sharpened
+see = write-an-intent boundaries boundary-note links doctor
 +++
 A pile's intent, the `intent.md` in its home, says why the subtree is a pile. It
 is the one thing about a pile that neither git nor `pile` can work out, so
-only a person can say it. `pile init` writes the intent as a question, in a
-comment, and `pile doctor` reports the pile as a problem until somebody
-answers it.
+a person has to agree to it. It has two levels. A **first intent** is a
+plain sentence. A **sharp intent** says enough to settle whether a change
+belongs. Both are right: start with the first, and sharpen it when the
+pile needs it.
 
-## An intent opens with its headline and ends with its closing pair
+## A first intent is one plain sentence
 
 ```markdown
-One claim about what the pile owns or hides. This paragraph is its headline.
-
-What belongs in it, and at least one sort of thing that does not.
-
-Read this pile to find out <X>. Change it when <Y>.
+Charges each customer once a month.
 ```
 
-- **The headline** is the first paragraph of prose. `pile doctor` and
-  `pile which` print it beside the pile. Make it a claim about what the
-  pile owns or hides, from which a stranger could say whether a new file
-  belongs here. A pile owns what is decided or kept in it and nowhere
-  else, and hides what nothing outside it has to know: "the only place
-  that knows the payment provider". A role is not such a claim: "handles
-  billing" admits anything near billing. Nor is a topic, an address or a
-  list. The headline runs to the first blank line, or to a line that
-  opens a block of its own: a heading, a rule, a bullet, a quote or a
-  numbered item. Its lines are joined into one, so wrap where you like.
-  Text inside `<!-- -->` is not prose.
-- **What belongs** is the paragraphs between. Say more of what belongs
-  only if the headline needs it. Always say at least one sort of thing
-  that does not belong, and choose one a reader could expect to find
-  here. Write it so that the change alone settles it: a reader can hold
-  a diff to "anything that knows git", and cannot hold one to "anything
-  too low-level". Say what sort of thing it is, and not which pile holds
-  it: that pile's own intent says so. Name here, in a few words, each
-  part that other piles rely on, so that a link's title may name it: "the
-  parser that turns scripts into trees". It never goes in the headline.
-- **The closing pair** is the last two sentences. The first names what a
-  reader opens the pile to find out: a question somebody arrives with. The
-  second names where a change to the pile comes from: a decision,
-  something outside the repository, or somebody who asks, such as "when
-  the shop changes its payment provider". It is a source somebody can
-  point at today, not a guess at what will change, and not "when needed".
-  The words are the pile's own, and nothing follows them.
+It says what the pile is for, in the words the project uses. "Handles
+billing" will do. Add what does not belong only if you know it. It has to
+be true and agreed to, and it does not have to be complete.
 
-## An intent has no heading
+## Sharpen it when a sentence is not enough
 
-An intent starts with its headline. `pile` says where the pile is, and a
-path written in the file goes stale when the pile moves. A heading line on
-top is skipped when the headline is read, and `pile doctor` warns of it.
+Any of these is the time, and none of them is a mistake in the first one:
 
-## What an intent leaves out
+- somebody could not tell from it whether a change belonged;
+- two piles both seem to admit the same file;
+- the pile keeps taking in things nobody meant it to.
 
-- The piles it holds: `pile list` shows them.
-- What it is to another pile, such as what it calls there. A link says
-  that, at one of its ends (`pile guide links`).
-- How the pile is built inside, and why. That goes in a document beside
-  the pile's files, and the intent points to it.
-- Anything that would change when the code does and the purpose does not:
-  a file name, a function, a count.
+Then propose a sharp one (`pile guide write-an-intent`). Until then, a
+change a first intent does not settle is no boundary note. The same pile,
+sharpened:
 
-## Hold a draft to four tests
+```markdown
+The only place that decides what a customer owes, and asks for it.
 
-- **The headline alone.** Read it with nothing else. A stranger can say
-  from it whether a new file belongs.
-- **Placement.** Take four plausible changes: a new file, a new
-  dependency, a feature somebody would ask for, and something that belongs
-  in the parent. Each has a sentence that admits it or refuses it.
-- **Survival.** No sentence needs editing when the code changes and the
-  purpose does not.
-- **The pair is the pile's.** Pasted under a sibling pile, it would be
-  untrue there.
+Prices, discounts, retries of a failed charge and the payment provider's
+API belong here. How an invoice looks does not, and neither does anything
+that only reads what was charged.
+
+Read this pile to find out when and why a customer is charged. Change it
+when the pricing changes, or the payment provider does.
+```
+
+## A sharp intent has three parts
+
+A sharp intent ends with its closing pair, and a first one has none: that
+is how a reader tells them apart.
+
+- **The headline** is the first paragraph, and at either level it is what
+  `pile doctor` and `pile which` print beside the pile. Sharp, it claims
+  what the pile owns or hides: what is decided here and nowhere else, or
+  what nothing outside has to know. "Handles billing" admits anything near
+  billing. "The only place that decides what a customer owes" does not.
+- **What belongs**, and at least one sort of thing that does not, which a
+  reader could expect to find here. Write it so that a diff alone settles
+  it: "anything that knows git", not "anything too low-level". Do not say
+  which pile holds it instead. Name in a few words each part other piles
+  rely on, so that a link's title may name it.
+- **The closing pair** is the last two sentences. The first names the
+  question somebody opens the pile with. The second names where a change
+  comes from, a source somebody can point at today, and not "when needed".
+
+Hold a sharp intent to four tests:
+
+- From the headline alone, a stranger can say whether a new file belongs.
+- Four plausible changes, one of which belongs in the parent, each have a
+  sentence that admits or refuses them.
+- No sentence needs editing when the code changes and the purpose does not.
+- The closing pair would be untrue under a sibling pile.
+
+## What an intent leaves out, at either level
+
+- A heading: `pile` says where the pile is. `pile doctor` warns of one.
+- The piles it holds, and what it is to another pile. `pile list` shows
+  the first, and a link says the second (`pile guide links`).
+- How the pile is built inside, and what changes when the code does and
+  the purpose does not: a file name, a function, a count.
 
 ## Keep it true
 
-Read a pile's intent before you change the pile. When a change makes the
-intent untrue, rewrite it in the same commit. Replace the sentence that
-became untrue, and do not add one beside it.
-
-An intent can be untrue before your change. When the intent and the
-pile's files already disagree, report it, and say which of the two your
-change followed. Do not change files to match the intent without saying
-so.
+Read a pile's intent before you change the pile. When a change makes a
+sentence untrue, replace it in the same commit, and add none beside it. When
+the intent and the files already disagree, report it, and say which of the
+two your change followed.
 
 `pile show` says how many commits have changed the pile since its intent
-was written. The count is not a verdict. But an intent many commits behind
-its pile is one to read again, asking whether it is still true.
-
-An intent is drafted, then handed back to a person, and committed only once
-they approve it. A plausible sentence nobody approved is worse than none:
-it makes `pile doctor` pass while the file says nothing.
-`pile guide write-an-intent` is how a draft is made.
+was written: with many, ask whether it is still true. An intent nobody
+agreed to is worse than none, because `pile doctor` passes it.

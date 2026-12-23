@@ -8,11 +8,26 @@ An aux pile, an auxiliary pile, is a pile whose config says
 property declared. A repository that wants its own words, such as a type
 for what lives outside it, holds an aux pile that declares them.
 
-## Make one with `pile init`
+## Make the top pile one
+
+The top pile may be the aux pile, and with a few types it is the simplest
+place for them: it needs no directory of its own.
 
 ```sh
-mkdir -p piles && cd piles
-pile init --set name=piles --set kind=auxiliary-gitpile
+pile init --set name=<name> --set kind=auxiliary-gitpile
+```
+
+Where the top pile is declared already, change the line in its
+`.pile/config` to `kind = auxiliary-gitpile`. Nothing else about the pile
+changes, and its intent stays what it was.
+
+## Or give the words a pile of their own
+
+Do so when there are many, or when other people look after them.
+
+```sh
+mkdir -p words && cd words
+pile init --set name=words --set kind=auxiliary-gitpile
 ```
 
 `pile init` writes the config and the intent, as for any pile. Answer the

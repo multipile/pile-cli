@@ -32,8 +32,8 @@ exit 1
    problem   :/badtoml/.pile/links.toml:2:9: the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing. Correct the TOML where it stopped
    problem   :/badtoml/.pile/more.toml:5:10: no pile is named @nobody. Name a pile that is named: pile list shows each name
    problem   :/badtoml/.pile/more.toml:9:8: the edge type feeds is created by no aux pile. Name an edge type an aux pile creates, or create feeds in one (pile guide types)
-   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
-   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)
    problem   :/badtoml/.pile/unversioned.toml: the file does not open with its version, so it declares nothing. Write version = "gitpile/1" as the first line of the file
    problem   :/badtoml/.pile/wrong.toml:3:1: this [[nodes]] table gives no type, and a node is its type and its name. Give it type
    problem   :/badtoml/.pile/wrong.toml:7:8: a pile is declared by its config, and no [[nodes]] table declares one. Declare the pile with pile init in its directory
@@ -50,13 +50,13 @@ exit 1
 @dirintent  :/dirintent  88888888  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
-   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how
    note      :/dirintent/.pile/intent.md/text.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
 
 @empty  :/empty  22222222  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
-   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how
+   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
 
 @heading  :/heading  55555555  gitpile/1
    parent    @top  :/  aaaaaaaa
@@ -86,7 +86,7 @@ exit 1
 @nointent  :/nointent  11111111  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
-   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how
 
 @outer  :/outer  6f757465  gitpile/1
    parent    @top  :/  aaaaaaaa
@@ -98,7 +98,7 @@ exit 1
 @question  :/question  33333333  gitpile/1
    parent    @top  :/  aaaaaaaa
    clone     has this pile
-   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
 
 @same  :/same1  73616d65  gitpile/1
    parent    @top  :/  aaaaaaaa
@@ -357,7 +357,7 @@ exit 1
             "line": 3,
             "column": 1,
             "message": "a type is created only in an aux pile, and this pile is not one",
-            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+            "fix": "move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)"
           },
           {
             "code": "types-outside-aux",
@@ -365,7 +365,7 @@ exit 1
             "line": 7,
             "column": 1,
             "message": "a type is created only in an aux pile, and this pile is not one",
-            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+            "fix": "move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)"
           },
           {
             "code": "no-version",
@@ -479,7 +479,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the pile has no intent, so nothing says why it exists",
-            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+            "fix": "write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -517,7 +517,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent is empty, so nothing says why the pile exists",
-            "fix": "write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how"
+            "fix": "write one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -696,7 +696,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the pile has no intent, so nothing says why it exists",
-            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+            "fix": "write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -763,7 +763,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -1030,8 +1030,8 @@ exit 1
    problem   :/badtoml/.pile/links.toml:2:9: the file is not TOML that reads: unclosed array table, expected `]`, so it declares nothing. Correct the TOML where it stopped
    problem   :/badtoml/.pile/more.toml:5:10: no pile is named @nobody. Name a pile that is named: pile list shows each name
    problem   :/badtoml/.pile/more.toml:9:8: the edge type feeds is created by no aux pile. Name an edge type an aux pile creates, or create feeds in one (pile guide types)
-   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
-   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:3:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)
+   problem   :/badtoml/.pile/types.toml:7:1: a type is created only in an aux pile, and this pile is not one. Move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)
    problem   :/badtoml/.pile/unversioned.toml: the file does not open with its version, so it declares nothing. Write version = "gitpile/1" as the first line of the file
    problem   :/badtoml/.pile/wrong.toml:3:1: this [[nodes]] table gives no type, and a node is its type and its name. Give it type
    problem   :/badtoml/.pile/wrong.toml:7:8: a pile is declared by its config, and no [[nodes]] table declares one. Declare the pile with pile init in its directory
@@ -1048,13 +1048,13 @@ exit 1
 @dirintent  :/dirintent  88888888888888888888888888888888  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
-   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   problem   :/dirintent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how
    note      :/dirintent/.pile/intent.md/text.md: pile does not read this file, and refuses nothing for it. Another program may keep it here. Nothing, unless nothing uses it: deleting the .pile/ directory to unmake the pile would delete it too
 
 @empty  :/empty  22222222222222222222222222222222  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
-   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how
+   problem   :/empty/.pile/intent.md: the intent is empty, so nothing says why the pile exists. Write one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
 
 @heading  :/heading  55555555555555555555555555555555  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1084,7 +1084,7 @@ exit 1
 @nointent  :/nointent  11111111111111111111111111111111  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
-   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how
+   problem   :/nointent/.pile/intent.md: the pile has no intent, so nothing says why it exists. Write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how
 
 @outer  :/outer  6f757465726f757465726f757465726f  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1096,7 +1096,7 @@ exit 1
 @question  :/question  33333333333333333333333333333333  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
    clone     has this pile
-   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how
+   problem   :/question/.pile/intent.md: the intent has no headline: it is still the question pile init wrote, or holds no prose. Replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how
 
 @same  :/same1  73616d6573616d6573616d6573616d65  gitpile/1
    parent    @top  :/  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1355,7 +1355,7 @@ exit 1
             "line": 3,
             "column": 1,
             "message": "a type is created only in an aux pile, and this pile is not one",
-            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+            "fix": "move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)"
           },
           {
             "code": "types-outside-aux",
@@ -1363,7 +1363,7 @@ exit 1
             "line": 7,
             "column": 1,
             "message": "a type is created only in an aux pile, and this pile is not one",
-            "fix": "move the table to an aux pile: a pile whose config says kind = auxiliary-gitpile (pile guide aux)"
+            "fix": "move the table to an aux pile, or make this pile one: its config says kind = auxiliary-gitpile (pile guide aux)"
           },
           {
             "code": "no-version",
@@ -1477,7 +1477,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the pile has no intent, so nothing says why it exists",
-            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+            "fix": "write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -1515,7 +1515,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent is empty, so nothing says why the pile exists",
-            "fix": "write a headline that says what the pile is for, then what belongs in it, then the closing pair. pile guide write-an-intent says how"
+            "fix": "write one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -1694,7 +1694,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the pile has no intent, so nothing says why it exists",
-            "fix": "write it: a headline that says what the pile is for, what belongs in it, and the closing pair. pile guide write-an-intent says how"
+            "fix": "write it: one plain sentence that says what the pile is for is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
@@ -1761,7 +1761,7 @@ exit 1
             "line": null,
             "column": null,
             "message": "the intent has no headline: it is still the question pile init wrote, or holds no prose",
-            "fix": "replace the comment with why the pile exists, starting with a headline. pile guide write-an-intent says how"
+            "fix": "replace the comment with one plain sentence that says what the pile is for: it is enough to start. pile guide write-an-intent says how"
           }
         ],
         "warnings": [],
