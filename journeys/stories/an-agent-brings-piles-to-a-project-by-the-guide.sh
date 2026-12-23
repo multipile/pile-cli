@@ -4,10 +4,12 @@
 # to the guide, finds the workflow for a project with no pile, and carries
 # it out from the top. It does not lay the whole project out: it picks the
 # few parts that matter most and rely on each other, proposes them, and
-# leaves the rest for later. The person here agrees at once. Each first
-# intent is one plain sentence, and doctor takes it. The link type, the
-# links and the map are the guide's own files to copy, with this project's
-# ids written in. It ends with a map somebody can look at, and one commit.
+# leaves the rest for later. The person here agrees at once. The piles are
+# kept centrally, all in the .pile/ at the top, so no other directory gains a
+# file. Each first intent is one plain sentence, and doctor takes it. The link
+# type, the links and the map are the guide's own files to copy, with this
+# project's ids written in. It ends with a map somebody can look at, and one
+# commit.
 # (pile guide --help, pile guide adopt, pile guide first-piles,
 # pile guide first-map)
 . "$JOURNEY_LIB"
@@ -85,6 +87,8 @@ same "$(run_of 3 | head -1)" "git grep -n -F '<dir>/' -- ':!<dir>'" "the step se
 same "$(git grep -n -F 'billing/' -- ':!billing' | cut -d: -f1)" "web/pay.ts" "the web pages rely on billing"
 same "$(git grep -n -F 'ledger/' -- ':!ledger' | cut -d: -f1)" "billing/run.ts" "billing relies on the ledger"
 same "$(git grep -n -F 'search/' -- ':!search')" "" "and nothing relies on search, which is left for later"
+same "$(run_of 3 | tail -1)" "git check-ignore -v .pile/config .pile/piles/<name>/config" "the step asks whether git would ignore where the piles are kept"
+same "$(git check-ignore -v .pile/config .pile/piles/{web,billing,ledger}/config)" "" "and git ignores none of them"
 # The proposal: web, billing and ledger, a sentence each, and the sentence
 # that joins them, which the map will carry. Then two questions: is each
 # right, and may the section, and a note for the shop with the map, go in too.
@@ -96,19 +100,21 @@ same "$(run_of 4 | tail -1)" "pile list" "the step ends by listing what was decl
 pp init --set name=shop --set kind=auxiliary-gitpile
 field .result.path ":/" "the top is declared first, of the kind that may hold the link type"
 same "$(grep -c 'one plain sentence' .pile/intent.md)" 1 "and the question it is left with asks for one plain sentence"
+same "$(run_of 4 | sed -n 2p)" "cd <dir> && pile init --central --set name=<name>" "each of the rest is declared centrally, from its directory"
 for dir in web billing ledger; do
-	within "$dir" pp init --set "name=$dir"
+	within "$dir" pp init --central --set "name=$dir"
 	field .result.inside ":/" "$dir is declared inside the shop"
+	field .result.home ":/.pile/piles/$dir" "and kept at the top"
 done
 refuses doctor
 field '[.result.piles[].problems[].code] | unique | join(" ")' "intent-unanswered" "doctor reports each question still to answer, and nothing else"
 write .pile/intent.md 'The shop: what it sells, and how it is paid.
 '
-write web/.pile/intent.md 'The pages a customer sees.
+write .pile/piles/web/intent.md 'The pages a customer sees.
 '
-write billing/.pile/intent.md 'Charges each customer once a month.
+write .pile/piles/billing/intent.md 'Charges each customer once a month.
 '
-write ledger/.pile/intent.md 'Keeps every charge.
+write .pile/piles/ledger/intent.md 'Keeps every charge.
 '
 pp list
 field '.result.piles | map(.name) | sort | join(" ")' "billing ledger shop web" "every pile declared is in the list"
@@ -118,8 +124,8 @@ field '[.result.piles[] | .problems, .warnings | length] | add' 0 "a plain sente
 say "VII. step 5: the links and the map, from the guide's own files"
 
 write .pile/types.toml "$(to_copy toml 1)"
-write web/.pile/links.toml "$(to_copy toml 2)"
-write billing/.pile/links.toml "$(to_copy toml 2 |
+write .pile/piles/web/links.toml "$(to_copy toml 2)"
+write .pile/piles/billing/links.toml "$(to_copy toml 2 |
 	sed 's/@billing/@ledger/; s/charges customers through/records charges in/')"
 pp list --full
 map=$(to_copy kdl 1)
@@ -150,7 +156,7 @@ exits 0 "doctor exits 0"
 pp status --all --brief
 field '[.result.piles[] | .changed] | add' 0 "no file the project had is changed"
 commit "Give the shop its first piles"
-same "$(git show --name-only --format= HEAD | grep -cvE '(^|/)\.pile/|^AGENTS\.md$')" 0 "one commit holds the piles' homes and AGENTS.md, and nothing else"
+same "$(git show --name-only --format= HEAD | grep -cvE '^\.pile/|^AGENTS\.md$')" 0 "one commit holds the .pile/ at the top and AGENTS.md, and nothing else"
 
 say "IX. what the next session gets from it"
 

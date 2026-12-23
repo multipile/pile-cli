@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = split a pile, merge two, and move files from one pile to another
-see = reshaping boundaries links write-an-intent refine
+see = reshaping boundaries links write-an-intent refine gitpile-layouts
 +++
 Each of these is made of the operations of `pile guide reshaping`:
 declare, move and unmake. Each is proposed as an item first, and made in
@@ -12,8 +12,9 @@ a commit of its own, with `pile doctor` exiting 0 before it.
 1. A part that is a set of files, not one directory, is first moved into
    a directory of its own, as an item of its own.
 2. Find the references to the parent.
-3. Declare the child, with `pile init` in its directory.
-4. Move into the child's `.pile/` each `[[edges]]` and `[[nodes]]` table
+3. Declare the child, with `pile init` in its directory, in the layout
+   the other piles use (`pile guide gitpile-layouts`).
+4. Move into the child's home each `[[edges]]` and `[[nodes]]` table
    about what the child is for. Before a link moves, write out the end it
    left out (`pile guide links`).
 5. Read each `"@parent"` reference's title, or its description and type
@@ -32,7 +33,7 @@ The person picks the id and name that survive.
 1. Find the references to the other pile.
 2. When the two are siblings, first `git mv` the other's files into the
    survivor, as a move of files.
-3. Move every `[[nodes]]` and `[[edges]]` table in the other's `.pile/`
+3. Move every `[[nodes]]` and `[[edges]]` table in the other's home
    into the survivor's. Here an end left out should come to mean the
    survivor, so it stays left out.
 4. Merge its `[pile]` values into the survivor's, with each key written

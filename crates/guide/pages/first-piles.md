@@ -24,27 +24,25 @@ Start from the heaviest. Add what it relies on and what relies on it. Stop
 once the map would tell a newcomer how the main thing the project does is
 done, and at five at most. Fewer is right in a small project.
 
-- When one thing is spread over two directories, use the directory that
-  holds both, even `src/`, if one sentence is still true of all in it.
-  If none is, leave it for later. Move no file.
+- When one thing is spread over two directories, use the one that holds both,
+  even `src/`, if one sentence is true of all in it, or leave it for later.
 - When nothing connects, propose the one or two heaviest, with no link and
   no map. Never invent a link.
 
 ## Say each in one plain sentence
 
 Say what the pile is for in the project's own words: "Charges each customer
-once a month." Hold each verb to the code: something named `send` may only
-write to a log. Say what does not go there only when you know it. When
-something ended up in a place not meant for it, say so. The person's wording
-wins over yours, file names and all.
+once a month." Hold each verb to the code: a `send` may only write to a log.
+Say what does not go there only when you know it, and what ended up there
+without being meant to. The person's wording wins over yours, file names too.
 
 ## Give each link its evidence
 
 A link goes from the pile that relies on another to the one it relies on.
 Propose one only where you read the line that shows it, best of all the
-call. CI files and task runners show nothing. Leave out what is incidental,
-such as one small helper. When two piles rely on each other, propose the
-link that says more. The hand-back names each one you left out.
+call. CI files and task runners show nothing. Leave out what is incidental. When
+two piles rely on each other, propose the link that says more. The hand-back
+names each one you left out.
 
 ## Propose it in one short message
 
@@ -56,9 +54,10 @@ the code shows is false: compare each candidate's README or description with
 what it does. If you do not know what has gone wrong there before, ask.
 
 ```markdown
-I suggest a short note in 3 directories, so that people and coding agents
+I suggest a short note on 3 directories, so that people and coding agents
 know what each is for before they change it. A directory with such a note is
-called a pile. Here, the README says `billing/` never retries, and it does.
+called a pile. All the notes go in one new directory, `.pile/`. Here, the
+README says `billing/` never retries, and it does.
 
 | Pile | What it is for | Why this one |
 |---|---|---|
@@ -69,7 +68,7 @@ called a pile. Here, the README says `billing/` never retries, and it does.
 The web pages charge through billing, which records in the ledger.
 
 It is one commit on this branch, and no code changes. Somebody has to correct
-a note when its directory changes. Left for later: `search/`, used by nothing.
+a note when its directory changes or moves. Left for later: `search/`, unused.
 
 1. Is each sentence right? Fix any, above all the one marked as a guess.
 2. May I add these too? I suggest both.
@@ -81,15 +80,16 @@ a note when its directory changes. Left for later: `search/`, used by nothing.
 
 The sentence under the table names every link. It is the map's `desc`, word
 for word, which the picture does not show. Keep the lines that show the links
-for the hand-back, or until they ask. Add a line for what could go wrong
-here: a directory shipped whole, ignored by git, or whose changes a tool counts.
-Notes can all go in the `.pile/` at the top, as `pile guide gitpile-layouts`
-says. A rule such as `db/` ignores `.pile/piles/db/` too: avoid such a name.
+for the hand-back, or until they ask. Declare the piles centrally, all in the
+`.pile/` at the top, so that no other directory gains a file. Put each in its
+own directory, the tree, only when they ask, or when each has owners who review
+only their own. Then warn of one shipped whole, or whose changes a tool counts.
+A rule such as `db/` ignores a central pile named `db` too: name it otherwise.
 
 ## Read the answer for what it covers
 
-- A plain yes covers the whole message. A yes with edits is a yes to the
-  edited message. A fact they add goes in as one more sentence.
+- A plain yes covers the whole message, and a yes with edits the edited one.
+  A fact they add goes in as one more sentence.
 - When they answer one question, or say they read only a part, the rest is
   not agreed. Ask about it alone, in a few lines that end in the choice.
 - When they ask to see it first, write the files, commit nothing, and show
@@ -97,9 +97,9 @@ says. A rule such as `db/` ignores `.pile/piles/db/` too: avoid such a name.
 
 ## When the person doubts it
 
-Answer from this project: a question somebody here could not answer, and the
-note that would. Then offer less, and name what would do without piles, such
-as correcting a line that is false: if they choose that, make that change
-alone, and end there. Without the note for the whole project there is no
-link and no map. If they would not use it, say that no is a good answer.
-With nobody to answer, hand the message back, and declare nothing.
+Answer from this project: a question nobody here could answer, and the note
+that would. Then offer less, and name what would do without piles, such as
+correcting a false line: if they choose that, make that change alone, and end.
+Without the note for the whole project there is no link and no map. If they
+would not use it, say that no is a good answer. With nobody to answer, hand
+the message back, and declare nothing.

@@ -43,29 +43,29 @@ the README, and what each candidate does. With little history, go by that.
 ```sh
 git grep -n -F '<dir>/' -- ':!<dir>'
 git grep -n -E '(import|from|use|require).*<module>' -- ':!<dir>'
-git check-ignore -v <dir>/.pile/config
+git check-ignore -v .pile/config .pile/piles/<name>/config
 ```
 
 Run each for each candidate, the second worded as its language imports, by
-module or package name. The last exits 1 where git ignores nothing. Look for
-what relies on what: the group is the few that matter most and connect. The
-page `first-piles`, below, says how to choose and propose it, and what each
-answer covers. Stop, and wait for the person. Make only what they agreed to,
-and ask again, shorter, about the rest: a second message is normal.
+module or package name. The last exits 1 where git ignores nothing: change a
+name it does. Look for what relies on what: the group is the few that matter
+most and connect. The page `first-piles`, below, says how to choose and
+propose it, where the piles are kept, and what each answer covers. Stop, and
+wait. Make only what they agreed to, and ask again, shorter, about the rest.
 
 ### 4. Declare each pile, the top first
 
 ```sh
 pile init --set name=<name> --set kind=auxiliary-gitpile
-cd <dir> && pile init --set name=<name>
+cd <dir> && pile init --central --set name=<name>
 pile list
 ```
 
 Run each from the top, and replace the whole of each `intent.md` with its
-agreed sentence. When init warns that git ignores the home (in json,
-`result.ignored`), run the `git add -f` it prints, first in `next`. Look for
-every pile in the list. The kind lets the top hold the link type: with no
-link, leave it out, and skip step 5.
+agreed sentence. The top takes no `--central`; leave it out of the rest too if
+the person chose the tree. When init warns that git ignores the home (in json,
+`result.ignored`), run the `git add -f` it prints. Look for every pile in the
+list. The kind is for the link type: with no link, omit it, and skip step 5.
 
 ### 5. Link them, and draw the map
 
@@ -77,9 +77,9 @@ pile diagram render map -o <a directory outside the repository>/map.png
 ```
 
 Write the link type, the links and the map as the page `first-map` gives
-them. Then run each `git add -f` of step 4 again: git ignores the new files
-too, and doctor fails, naming each. Look for doctor exiting 0, and
-at the picture: the whole group, no label over another, only what was agreed.
+them. Then run each `git add -f` of step 4 again, for the new files. Look for
+doctor exiting 0, and at the picture: the whole group, no label over another,
+only what was agreed.
 
 ### 6. Write the section, and make one commit
 
@@ -91,7 +91,7 @@ pile status --all --brief
 
 Write the section, if agreed, near the start of each rules file
 (`pile guide agent-mode`). Look for doctor exiting 0, and for status to show
-only the piles' homes and the rules files as yours. Commit only those.
+only `.pile/` files and the rules files as yours. Commit only those.
 
 ## Done when
 
