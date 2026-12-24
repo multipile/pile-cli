@@ -1,7 +1,7 @@
 +++
 role = reference
 summary = which few piles to declare first, and how to propose them
-see = adopt refine intent leaves relies-on agent-mode gitpile-layouts
+see = adopt first-answer refine intent leaves relies-on agent-mode gitpile-layouts
 +++
 A first adopt declares a small group of piles that connect, and leaves the
 rest. It has to be worth it on the day: somebody new to the project reads
@@ -25,7 +25,9 @@ once the map would tell a newcomer how the main thing the project does is
 done, and at five at most. Fewer is right in a small project.
 
 - When one thing is spread over two directories, use the one that holds both,
-  even `src/`, if one sentence is true of all in it, or leave it for later.
+  even `src/`, less the piles inside it. When what is left holds a little
+  that is something else, its sentence says so. When it holds much, leave it
+  for later. Move no file.
 - When nothing connects, propose the one or two heaviest, with no link and
   no map. Never invent a link.
 
@@ -52,6 +54,11 @@ use at most 200 words besides the table. Give the reason that is true of
 this project. The best is something its own files say of a directory that
 the code shows is false: compare each candidate's README or description with
 what it does. If you do not know what has gone wrong there before, ask.
+
+When you read something that may be losing money, data or access now, such as
+an order that is never charged, say it before the proposal and outside the 200
+words: what happens, the line, and what you did not run or check. Do not fix
+it, and do not let it wait for the hand-back. Anything less serious does wait.
 
 ```markdown
 I suggest a short note on 3 directories, so that people and coding agents
@@ -80,26 +87,12 @@ a note when its directory changes or moves. Left for later: `search/`, unused.
 
 The sentence under the table names every link. It is the map's `desc`, word
 for word, which the picture does not show. Keep the lines that show the links
-for the hand-back, or until they ask. Declare the piles centrally, all in the
-`.pile/` at the top, so that no other directory gains a file. Put each in its
-own directory, the tree, only when they ask, or when each has owners who review
-only their own. Then warn of one shipped whole, or whose changes a tool counts.
-A rule such as `db/` ignores a central pile named `db` too: name it otherwise.
+for the hand-back, or until they ask.
 
-## Read the answer for what it covers
+Declare the piles centrally, all in the `.pile/` at the top, so that no other
+directory gains a file. Put each in its own directory, the tree, only when
+they ask, or when each has owners who review only their own. Then warn of one
+shipped whole, or whose changes a tool counts. A rule such as `db/` ignores a
+central pile named `db` too: name it otherwise.
 
-- A plain yes covers the whole message, and a yes with edits the edited one.
-  A fact they add goes in as one more sentence.
-- When they answer one question, or say they read only a part, the rest is
-  not agreed. Ask about it alone, in a few lines that end in the choice.
-- When they ask to see it first, write the files, commit nothing, and show
-  each changed sentence and the map's words. Then wait again.
-
-## When the person doubts it
-
-Answer from this project: a question nobody here could answer, and the note
-that would. Then offer less, and name what would do without piles, such as
-correcting a false line: if they choose that, make that change alone, and end.
-Without the note for the whole project there is no link and no map. If they
-would not use it, say that no is a good answer. With nobody to answer, hand
-the message back, and declare nothing.
+When they answer, print `pile guide first-answer` before you go on.

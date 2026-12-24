@@ -66,3 +66,7 @@ another, such as `CLAUDE.md`, make that one hold `@AGENTS.md`.
 The section's heading carries the date its text last changed:
 `## Piles (2026-11-07)`. A rules file whose `## Piles` section has an older
 date, or none, gets the section `pile guide --agents` prints in its place.
+
+The section is replaced whole, so write nothing inside it. It already says
+where `pile` comes from. A project that wants to say more, such as how its
+people install `pile`, says it after the section, under a heading of its own.

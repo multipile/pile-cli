@@ -11,7 +11,7 @@
 # project's ids written in. It ends with a map somebody can look at, and one
 # commit.
 # (pile guide --help, pile guide adopt, pile guide first-piles,
-# pile guide first-map)
+# pile guide first-answer, pile guide first-map)
 . "$JOURNEY_LIB"
 
 repo
@@ -93,6 +93,9 @@ same "$(git check-ignore -v .pile/config .pile/piles/{web,billing,ledger}/config
 # that joins them, which the map will carry. Then two questions: is each
 # right, and may the section, and a note for the shop with the map, go in too.
 # The person says yes to both, so one message is enough.
+same "$(jq '.result.pages[0].text | contains("print `pile guide first-answer`")' <<<"$adopt")" true "once the person answers, the step sends the agent to one more page"
+pp guide first-answer
+field '.result.pages[0].text | contains("A plain yes covers the whole message")' true "which says that a plain yes covers it all"
 
 say "VI. step 4: each pile is declared, and its intent is one sentence"
 
