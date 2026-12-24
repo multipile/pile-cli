@@ -16,7 +16,9 @@ committed or being unmade comes to every layout alike; putting every
 layout's homes together, putting every layout's findings together for
 doctor, and the findings no single layout can make, the files in a home
 that nothing reads, a key one layout keeps in a config of another, and a
-path two homes declare. A layout's refusals are of the kinds the command
+path two homes declare; and finding the home that declares a pile of a
+given name among those a rule keeps out of the working copy, whichever
+layout keeps it. A layout's refusals are of the kinds the command
 line has a code for, one for one, so a layout that needs a new kind of
 refusal adds it here and its code there. No layout belongs here: each is
 a pile of its own that implements the trait, and so is what every layout
