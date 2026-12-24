@@ -2,7 +2,7 @@
 role = start
 summary = where a session begins, and how to read the rest of the guide
 needs = piles paths
-see = adopt first-piles first-map refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping gitpile-layouts doctor quality declarations types properties aux links diagrams diagram-includes query answers agent-mode
+see = adopt first-piles first-answer first-map refine start-a-change write-an-intent commit-a-change read-a-change review reading intent boundaries leaves relies-on boundary-note reshaping gitpile-layouts doctor quality declarations types properties aux links diagrams diagram-includes query answers agent-mode
 +++
 This is `pile guide`: pages of prose that the `pile` binary carries, about
 the binary that printed them. Read this page and the two printed under it
@@ -55,6 +55,7 @@ Print it, and follow it in order. Do not carry one out from memory.
 
 - `pile guide reading`: which command reads what, and when to reach for it.
 - `pile guide first-piles`: which few piles a project gets first.
+- `pile guide first-answer`: what the owner's answer to those covers.
 - `pile guide first-map`: the files that link those and draw them.
 - `pile guide intent`: before you write or change an intent.
 - `pile guide boundaries`: when you decide whether a subtree is one pile.

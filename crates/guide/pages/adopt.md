@@ -2,7 +2,7 @@
 role = workflow
 summary = give a project its first few piles, linked and drawn as a map
 needs = first-piles first-map
-see = refine intent leaves links diagrams gitpile-layouts commit-a-change agent-mode
+see = first-answer refine intent leaves links diagrams gitpile-layouts commit-a-change agent-mode
 +++
 ## When to use
 
@@ -50,8 +50,8 @@ Run each for each candidate, the second worded as its language imports, by
 module or package name. The last exits 1 where git ignores nothing: change a
 name it does. Look for what relies on what: the group is the few that matter
 most and connect. The page `first-piles`, below, says how to choose and
-propose it, where the piles are kept, and what each answer covers. Stop, and
-wait. Make only what they agreed to, and ask again, shorter, about the rest.
+propose it. Stop, and wait. Then print `pile guide first-answer`, which says
+what their answer covers. Make only that, and ask again about the rest.
 
 ### 4. Declare each pile, the top first
 
@@ -63,9 +63,9 @@ pile list
 
 Run each from the top, and replace the whole of each `intent.md` with its
 agreed sentence. The top takes no `--central`; leave it out of the rest too if
-the person chose the tree. When init warns that git ignores the home (in json,
-`result.ignored`), run the `git add -f` it prints. Look for every pile in the
-list. The kind is for the link type: with no link, omit it, and skip step 5.
+they chose the tree. When init warns that git ignores the home (in json,
+`result.ignored`), run the `git add -f` it prints. Look for every pile listed.
+The kind is for the link type: with no link, omit it, and skip step 5.
 
 ### 5. Link them, and draw the map
 
@@ -89,9 +89,9 @@ pile doctor
 pile status --all --brief
 ```
 
-Write the section, if agreed, near the start of each rules file
-(`pile guide agent-mode`). Look for doctor exiting 0, and for status to show
-only `.pile/` files and the rules files as yours. Commit only those.
+Write the section, if agreed, near the start of each rules file (`pile guide
+agent-mode`), and what else they want after it. Look for doctor exiting 0, and
+for status to show only `.pile/` and rules files as yours. Commit only those.
 
 ## Done when
 
