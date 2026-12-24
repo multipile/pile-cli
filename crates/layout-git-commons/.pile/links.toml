@@ -1,0 +1,6 @@
+version = "gitpile/1"
+
+[[edges]]
+type = "feeds"
+target = "@cli"
+title = "which rule makes git ignore a home, and the command that has git track it"

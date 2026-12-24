@@ -1,10 +1,11 @@
 use clap::{ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
+use layout::IgnoredHome;
 use layout_git_commons::{FILE_IGNORED, Ignored, track};
-use piles::config::{self, Keys};
+use piles::config::Keys;
 use piles::doctor::{self, Finding, Is, Row, Severity, Survey};
-use piles::{CONFIG_FILE, Home, INTENT_FILE, Pile, shown};
+use piles::{INTENT_FILE, Pile, shown};
 use storage::State;
 
 use super::{Declared, Out, Result, name_of, no_args, no_positional, open, plural, say, switch};
@@ -260,27 +261,17 @@ fn assemble(sites: layout::Sites, keys: &Keys) -> Survey {
 /// Says, of each link that names no pile, where a pile of that name is
 /// declared in a home git ignores, when one is.
 ///
-/// Only a name nothing answers to is looked for, because the search goes
-/// through every ignored directory: it costs nothing where every link finds
-/// its pile, and a copy of some project's pile in one is named only when a
-/// link asks for its name. A link whose fix already points at a pile git
-/// sees, one with no name yet, keeps that fix.
+/// Only a name nothing answers to is looked for, since the search goes
+/// through every ignored directory. A link whose fix already points at a pile
+/// git sees, one with no name yet, keeps that fix.
 fn named_where_ignored(r: &Repository, findings: &mut [Finding]) -> Result {
-    if !findings.iter().any(|f| graph::no_pile_named(f).is_some()) {
-        return Ok(());
-    }
-    let homes = layout::homes(&r.storage().ignored_declarations()?, LAYOUTS);
-    for f in findings {
-        let Some(name) = graph::no_pile_named(f) else {
-            continue;
-        };
-        // The one nearest the top: a copy is most often deeper.
-        let home = (homes.homes.iter())
-            .filter(|h| declares(h, name, &homes.keys))
-            .min_by_key(|h| h.dir.matches('/').count());
-        let Some(home) = home else { continue };
-        let config = home.file(CONFIG_FILE);
-        let Some(rule) = r.storage().ignored(&[&config])?.pop().flatten() else {
+    let mut missing: Vec<(String, &mut Finding)> = (findings.iter_mut())
+        .filter_map(|f| Some((graph::no_pile_named(f)?.to_string(), f)))
+        .collect();
+    let names: Vec<&str> = missing.iter().map(|(name, _)| name.as_str()).collect();
+    let found = layout::ignored_homes(r.storage(), LAYOUTS, &names)?;
+    for ((_, f), found) in missing.iter_mut().zip(found) {
+        let Some(IgnoredHome { home, rule }) = found else {
             continue;
         };
         f.fix = format!(
@@ -292,18 +283,6 @@ fn named_where_ignored(r: &Repository, findings: &mut [Finding]) -> Result {
         );
     }
     Ok(())
-}
-
-/// Whether a home declares a pile of this name: the name its layout gives
-/// it, or the one its config says.
-fn declares(home: &Home, name: &str, keys: &Keys) -> bool {
-    let Some(config) = home.get(CONFIG_FILE) else {
-        return false;
-    };
-    match &home.name {
-        Some(given) => given == name,
-        None => config::parse(&config.bytes, keys).is_ok_and(|c| c.name == name),
-    }
 }
 
 fn report(out: &mut Out, s: &Survey, full: bool) {

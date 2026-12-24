@@ -29,6 +29,9 @@
 //! the steps after the storage at once, for declaration files already in
 //! hand.
 //!
+//! [`ignored_homes`] looks for a pile where [`read`] does not: in the homes
+//! on disk that a rule keeps out of the working copy.
+//!
 //! Nothing here writes, and nothing here reads what an intent or a `.toml`
 //! file says. A layout reads its configs' keys only as far as it needs
 //! them to say which path a home covers. The keys a config may hold
@@ -41,8 +44,8 @@
 //! meet, with the layouts themselves.
 
 use piles::config::{self, Keys};
-use piles::{Home, Homes, Pile, Structure, Words};
-use storage::{Content, State, Storage};
+use piles::{CONFIG_FILE, Home, Homes, Pile, Structure, Words};
+use storage::{Content, IgnoreRule, State, Storage};
 
 mod survey;
 
@@ -336,6 +339,59 @@ pub fn locate(found: &[Content], layouts: &[&dyn Layout]) -> Result<Located, pil
     let homes = homes(found, layouts);
     let structure = piles::structure(&homes)?;
     Ok(Located { homes, structure })
+}
+
+/// A home on disk that a rule keeps out of the working copy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IgnoredHome {
+    pub home: Home,
+    /// The rule that keeps its config out.
+    pub rule: IgnoreRule,
+}
+
+/// For each name, in the order asked, the home that declares a pile of that
+/// name and that a rule keeps out of the working copy. None for a name no
+/// such home declares.
+///
+/// The storage looks through every ignored directory for them, so this is
+/// asked only of names no pile answers to, and asks nothing when given none.
+pub fn ignored_homes(
+    storage: &dyn Storage,
+    layouts: &[&dyn Layout],
+    names: &[&str],
+) -> Result<Vec<Option<IgnoredHome>>, storage::Error> {
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let homes = homes(&storage.ignored_declarations()?, layouts);
+    (names.iter())
+        .map(|name| {
+            let Some(home) = declaring(&homes, name) else {
+                return Ok(None);
+            };
+            let rule = storage.ignored(&[&home.file(CONFIG_FILE)])?.pop().flatten();
+            Ok(rule.map(|rule| IgnoredHome {
+                home: home.clone(),
+                rule,
+            }))
+        })
+        .collect()
+}
+
+/// The home among these that declares a pile of this name, by the name its
+/// layout gives it or the one its config says. Of more than one, it is the
+/// one nearest the top: a copy is most often deeper.
+fn declaring<'a>(homes: &'a Homes, name: &str) -> Option<&'a Home> {
+    let declares = |home: &&Home| {
+        home.get(CONFIG_FILE)
+            .is_some_and(|config| match &home.name {
+                Some(given) => given == name,
+                None => config::parse(&config.bytes, &homes.keys).is_ok_and(|c| c.name == name),
+            })
+    };
+    (homes.homes.iter())
+        .filter(declares)
+        .min_by_key(|h| h.dir.matches('/').count())
 }
 
 #[cfg(test)]

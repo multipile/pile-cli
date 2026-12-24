@@ -611,3 +611,36 @@ fn a_home_that_holds_a_folder_another_layout_reserves_holds_none_of_its_files() 
 pub(crate) fn codes(findings: &[Finding]) -> Vec<&'static str> {
     findings.iter().map(|f| f.code).collect()
 }
+
+#[test]
+fn the_home_declaring_a_name_is_found_in_any_layout_and_the_nearest_the_top_is_taken() {
+    let id = "a".repeat(32);
+    let found = [
+        file("/.pile/left/shop/config", &LEFT.config(&id, "", "/s")),
+        file("/.pile/left/bare/intent.md", "Why.\n"),
+        file("/.pile/right/b/config", &RIGHT.config(&id, "book", "/r")),
+        file("/.pile/right/broken/config", "name = broken"),
+    ];
+    let mut homes = homes(&found, LAYOUTS);
+    let dir = |homes: &Homes, name: &str| declaring(homes, name).map(|h| h.dir.clone());
+    // By its home's folder in one layout, and by its config in the other.
+    assert_eq!(dir(&homes, "shop").as_deref(), Some("/.pile/left/shop"));
+    assert_eq!(dir(&homes, "book").as_deref(), Some("/.pile/right/b"));
+    // A home with no config, or one that does not read, declares nothing.
+    for name in ["bare", "broken", "b", "nowhere"] {
+        assert_eq!(dir(&homes, name), None, "{name}");
+    }
+    // A copy deeper down comes after, wherever it is in the list.
+    let mut copy = homes.homes.iter().find(|h| h.path == "/s").unwrap().clone();
+    copy.dir = "/dist/copy/.pile/left/shop".to_string();
+    homes.homes.insert(0, copy);
+    assert_eq!(dir(&homes, "shop").as_deref(), Some("/.pile/left/shop"));
+}
+
+#[test]
+fn a_name_is_looked_for_among_the_ignored_homes_only_when_one_is_asked() {
+    let m = Memory::new();
+    assert_eq!(ignored_homes(&m, LAYOUTS, &[]).unwrap(), []);
+    // Nothing is ignored in a repository held in memory.
+    assert_eq!(ignored_homes(&m, LAYOUTS, &["shop"]).unwrap(), [None]);
+}

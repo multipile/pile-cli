@@ -1,6 +1,6 @@
 diagram architecture version=1 {
   title "Where piles are kept, and where they are read"
-  desc "Layout reads the declaration files and asks each layout plugged into it for the homes kept its way, so only the layout piles know where a repository keeps its piles, and every later stage is handed the same homes whichever layout they came from. Git commons is a library both git layouts use, so no line reaches it."
+  desc "Layout reads the declaration files and asks each layout plugged into it for the homes kept its way, so only the layout piles know where a repository keeps its piles, and every later stage is handed the same homes whichever layout they came from. Git commons is a library both git layouts use, which no line shows, and the command line words with it what git ignores."
   note "A new way to keep piles is one more pile plugged into layout. Nothing from layout rightwards changes."
   flow right
 
@@ -17,7 +17,7 @@ diagram architecture version=1 {
   tier storage
   tier layout-in-tree layout-central layout-git-commons zone="knows where piles are kept"
   tier layout
-  tier diagrams graph piles zone="the same for every layout"
+  tier piles graph diagrams zone="the same for every layout"
   tier cli
 
   line storage layout label="files" pile:edge="feeds"
@@ -26,8 +26,9 @@ diagram architecture version=1 {
   line layout-central layout label="plugs in" pile:edge="plugs-into"
   line layout piles label="homes" pile:edge="feeds"
   line piles graph label="piles" pile:edge="feeds"
-  line graph diagrams label="rows" pile:edge="feeds"
+  line graph diagrams pile:edge="feeds"
   line layout cli label="findings" pile:edge="feeds"
+  line layout-git-commons cli label="git's rules" pile:edge="feeds"
   line piles cli pile:edge="feeds"
   line graph cli pile:edge="feeds"
   line diagrams cli pile:edge="feeds"
