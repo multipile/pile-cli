@@ -39,6 +39,14 @@ With [Nix](https://nixos.org), which installs the release's own binary, checked 
 nix profile install github:multipile/pile-cli#release
 ```
 
+In a project, one pin of this repository covers every platform, and moving the pin moves `pile` to the newest release. Every way below but the first builds it with the project's own nixpkgs:
+
+- **A flake**, with `inputs.pile.url = "github:multipile/pile-cli"`: use `pile.packages.${system}.release`.
+- **A flake, with an overlay**: add `pile.overlays.default` to the overlays of your nixpkgs, and use `pkgs.pile`.
+- **[tack](https://github.com/manic-systems/tack), npins, niv or `fetchTarball`**: use `pkgs.callPackage pile { }`, where `pile` is the pin.
+
+Pin `main`, not a tag. A release's hashes reach `main` only after it is published, so a tag's package is the release before it.
+
 Or download the archive for your platform from the [releases page](https://github.com/multipile/pile-cli/releases). Each one holds a single `pile` binary.
 
 ## Build
