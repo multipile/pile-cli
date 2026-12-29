@@ -25,7 +25,8 @@ This repository builds `pile`, the binary of multipile.
 - `pile` makes no commit. Commit with `git commit`. Do not push or tag.
 - What reaches `main` is not released by itself. CI builds it and keeps one
   pull request open, "Release <version>": merging that one tags and
-  publishes it. Do not merge it, or change `nix/release.json`, unless asked
+  publishes it. It is closed while the newest commit on `main` is not built,
+  or fails its checks. Do not merge it, or change `nix/release.json`, unless asked
   to release.
 
 ### The toolchain

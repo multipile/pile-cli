@@ -7,7 +7,10 @@
 #   scripts/release-pr --hold   close it, because main moved and the archives
 #                               it names were built from an older main. The
 #                               commit that moved main opens it again once
-#                               its own archives are built.
+#                               its own archives are built. Until then
+#                               nothing can be released, so a main that fails
+#                               its checks blocks a release until they are
+#                               run again and pass, or a newer commit does.
 #   scripts/release-pr <tag>    open it for the version whose draft
 #                               scripts/release just made, with the
 #                               nix/release.json it wrote
@@ -61,7 +64,7 @@ changes=$(git log --first-parent --format='- %s (%h)' "${last:+$last..}$head" --
 title="Release $version"
 body="Merging this releases pile $version, built from $head: the merged commit is tagged $tag, and the draft release is published.
 
-It is closed while main has a newer commit that is not built yet, and opens again by itself.
+It is closed while main has a newer commit that is not built yet, and opens again once that commit passes its checks and is built.
 
 ## Since ${last:-the start}
 
