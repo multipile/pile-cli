@@ -13,10 +13,14 @@
   # is a Cargo dependency. pins.toml pins them to the commit
   # crates/diagrams/Cargo.toml pins the crates to, and scripts/pins fails
   # when the two differ.
+  #
+  # A project that pins this flake with tack can have a pin here follow its
+  # own, such as nixpkgs: tack passes those in as tackOverrides, because
+  # pins.toml says recomposable.
   outputs =
-    { self }:
+    { self, ... }@args:
     let
-      inherit (import ./.tack)
+      inherit (import ./.tack { overrides = args.tackOverrides or { }; })
         nixpkgs
         nixpkgs-unstable
         rust-overlay
@@ -93,6 +97,7 @@
           in
           f {
             inherit
+              system
               pkgs
               toolchain
               cargo-zigbuild
@@ -108,7 +113,7 @@
     {
       packages = forAll (
         {
-          pkgs,
+          system,
           craneLib,
           common,
           cargoArtifacts,
@@ -128,51 +133,21 @@
             }
           );
 
-          # pile as a release published it: the archive for this machine,
-          # fetched from GitHub and checked against the sha256 that
-          # nix/release.json gives for it. scripts/nix-release writes that
-          # file after every release, so on main it names the newest one, and
+          # pile as a release published it, which nix/release.nix fetches:
           # `nix profile install github:multipile/pile-cli#release` installs
-          # it without building anything. At a tag it names the release
-          # before that tag's own.
-          release =
-            let
-              release = builtins.fromJSON (builtins.readFile ./nix/release.json);
-              platform =
-                {
-                  x86_64-linux = "linux-amd64";
-                  aarch64-linux = "linux-arm64";
-                  x86_64-darwin = "darwin-amd64";
-                  aarch64-darwin = "darwin-arm64";
-                }
-                .${pkgs.stdenv.hostPlatform.system};
-            in
-            pkgs.stdenvNoCC.mkDerivation {
-              pname = "pile";
-              inherit (release) version;
-              src = pkgs.fetchurl {
-                url = "https://github.com/multipile/pile-cli/releases/download/v${release.version}/pile-${release.version}-${platform}.tar.gz";
-                sha256 = release.sha256.${platform};
-              };
-              # The archive holds one file, pile, and no directory.
-              sourceRoot = ".";
-              # The binary is used as it was released: Linux's links no
-              # libc, and stripping macOS's would break its signature.
-              dontBuild = true;
-              dontFixup = true;
-              installPhase = ''
-                install -Dm755 pile $out/bin/pile
-              '';
-              meta = {
-                description = "pile, the command-line tool of multipile";
-                homepage = "https://multipile.dev";
-                license = pkgs.lib.licenses.mit;
-                mainProgram = "pile";
-                platforms = systems;
-              };
-            };
+          # it without building anything. It takes nixpkgs as it is, without
+          # the overlay, so a project that pins this flake for it fetches no
+          # Rust toolchain.
+          release = nixpkgs.legacyPackages.${system}.callPackage ./nix/release.nix { };
         }
       );
+
+      # pkgs.pile, the release package built with the nixpkgs of whoever
+      # applies this. A flake cannot make this one's nixpkgs follow its own,
+      # because tack pins it and it is no flake input.
+      overlays.default = final: _prev: {
+        pile = final.callPackage ./nix/release.nix { };
+      };
 
       # What `nix flake check` runs: the tests, clippy and rustfmt. crane
       # passes --locked to each. scripts/check runs these and more: the

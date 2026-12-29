@@ -3,6 +3,11 @@
 # `tack look` says how far each pin is behind. pins.toml says where each
 # pin comes from, and the lock which commit it is at.
 
+# A project that pins this repository with tack can make these pins follow
+# its own: flake.nix takes what it passes.
+[tack]
+recomposable = true
+
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 
