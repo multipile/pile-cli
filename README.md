@@ -45,7 +45,7 @@ In a project, one pin of this repository covers every platform, and moving the p
 - **A flake, with an overlay**: add `pile.overlays.default` to the overlays of your nixpkgs, and use `pkgs.pile`.
 - **[tack](https://github.com/manic-systems/tack), npins, niv or `fetchTarball`**: use `pkgs.callPackage pile { }`, where `pile` is the pin.
 
-Pin `main`, not a tag. A release's hashes reach `main` only after it is published, so a tag's package is the release before it.
+Pin `main` for the newest release, or a tag for that one: from the first release after 0.2.15, each tag installs its own version.
 
 Or download the archive for your platform from the [releases page](https://github.com/multipile/pile-cli/releases). Each one holds a single `pile` binary.
 

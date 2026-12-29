@@ -1,7 +1,7 @@
 #!/bin/sh
 # Move the formula in multipile/homebrew-tap to a released version, by a
 # pull request there that merges itself once the tap's checks pass. Run it
-# with the release's tag, after scripts/release published it, with gh on
+# with the release's tag, after scripts/publish published it, with gh on
 # PATH and TAP_TOKEN set to a token that can push to the tap and open pull
 # requests on it. CI runs it after every release, with a token of the tap's
 # GitHub App: the token CI hands a run cannot write to another repository.

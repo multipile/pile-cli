@@ -1,0 +1,67 @@
+#!/bin/sh
+# Publish the release whose pull request was just merged: the version that
+# nix/release.json names, at HEAD. Run it from the root, on the merged commit,
+# with the history of main, and with RELEASE_TOKEN set to a token that can
+# write releases. CI runs it when nix/release.json changes on main. In CI the
+# tag it published is also written to GITHUB_OUTPUT as tag=.
+#
+# It builds nothing. scripts/release --draft left the archives in a draft,
+# and this publishes them only when HEAD is what they were built from:
+#
+# - HEAD differs from the commit the draft names in nix/release.json alone;
+# - nix/release.json gives the sha256 of every archive in the draft.
+#
+# Otherwise it publishes nothing and fails. That happens when the pull
+# request was merged just as main moved, and the run of the newer commit then
+# opens another for the same version.
+#
+# GitHub makes the tag, on HEAD, as it publishes, so there is never a tag
+# without its release. A version already released is left alone.
+set -eu
+: "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}"
+server=${GITHUB_SERVER_URL:-https://github.com}
+repo=${GITHUB_REPOSITORY:-multipile/pile-cli}
+api="${GITHUB_API_URL:-https://api.github.com}/repos/$repo"
+file=nix/release.json
+
+call() {
+  curl -fsSL -H "Authorization: Bearer $RELEASE_TOKEN" \
+    -H "X-GitHub-Api-Version: 2022-11-28" "$@"
+}
+
+commit=$(git rev-parse HEAD)
+version=$(git show "HEAD:$file" | jq -r .version)
+tag=v$version
+if [ -n "$(git ls-remote --tags --refs origin "refs/tags/$tag")" ]; then
+  echo "$tag is already released"
+  exit 0
+fi
+
+drafts=$(call "$api/releases?per_page=100" |
+  jq -c --arg tag "$tag" '[.[] | select(.draft and .tag_name == $tag)]')
+if [ "$(printf '%s' "$drafts" | jq length)" -ne 1 ]; then
+  echo "$tag has $(printf '%s' "$drafts" | jq length) drafts, and needs one; nothing was published" >&2
+  exit 1
+fi
+built=$(printf '%s' "$drafts" | jq -r '.[0].target_commitish')
+if ! git diff --quiet "$built" "$commit" -- . ":!$file"; then
+  echo "the draft of $tag was built from $built, and $commit holds other changes; nothing was published" >&2
+  exit 1
+fi
+
+sums=$(printf '%s' "$drafts" | jq -r '.[0].assets[] | select(.name == "SHA256SUMS") | .url')
+drafted=$(call -H "Accept: application/octet-stream" "$sums" |
+  sed "s/^\([0-9a-f]*\)  pile-$version-\(.*\)\.tar\.gz\$/\2 \1/" | sort)
+named=$(git show "HEAD:$file" | jq -r '.sha256 | to_entries[] | "\(.key) \(.value)"' | sort)
+if [ -z "$drafted" ] || [ "$drafted" != "$named" ]; then
+  echo "$file does not name the archives in the draft of $tag; nothing was published" >&2
+  exit 1
+fi
+
+call -X PATCH -H "Content-Type: application/json" \
+  -d "$(jq -n --arg commit "$commit" '{draft: false, target_commitish: $commit}')" \
+  "$api/releases/$(printf '%s' "$drafts" | jq -r '.[0].id')" >/dev/null
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  echo "tag=$tag" >>"$GITHUB_OUTPUT"
+fi
+echo "released $tag at $server/$repo/releases/tag/$tag"

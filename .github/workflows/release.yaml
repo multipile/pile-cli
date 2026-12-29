@@ -1,0 +1,73 @@
+# Merging the release pull request, which ci.yaml opens, is the release. It is
+# the one change to nix/release.json that reaches main, and it starts this:
+# the publish job tags the merged commit and publishes the draft that ci.yaml
+# filled, with scripts/publish, and builds nothing. mise's github backend
+# finds the release there. Then the tap job moves the formula in
+# multipile/homebrew-tap to it, with scripts/tap, and the nix job installs it
+# from the flake at its tag.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: ['nix/release.json']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the tag and the release
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # it compares with the commit the draft was built from
+      - id: publish
+        run: scripts/publish
+        env:
+          RELEASE_TOKEN: ${{ github.token }}
+
+  # Moves the tap's formula to the release this run published. The token that
+  # GitHub hands a run cannot write to another repository, so the job makes
+  # one of the tap's GitHub App, which can write only to the tap. The App's
+  # key is a secret of the homebrew-tap environment, which only main and v*
+  # tags may use. One tap job runs at a time, so releases reach the tap in
+  # order.
+  tap:
+    needs: publish
+    if: needs.publish.outputs.tag != ''
+    runs-on: ubuntu-latest
+    environment: homebrew-tap
+    concurrency:
+      group: tap
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+          owner: multipile
+          repositories: homebrew-tap
+      - run: scripts/tap "$TAG"
+        env:
+          TAG: ${{ needs.publish.outputs.tag }}
+          TAP_TOKEN: ${{ steps.token.outputs.token }}
+
+  # The flake at the tag fetches the release's archive and checks it against
+  # nix/release.json, as anyone who installs it with Nix does.
+  nix:
+    needs: publish
+    if: needs.publish.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: cachix/install-nix-action@v31
+      - run: nix build --no-link --print-out-paths "github:$GITHUB_REPOSITORY/$TAG#release"
+        env:
+          TAG: ${{ needs.publish.outputs.tag }}

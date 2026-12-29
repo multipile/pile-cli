@@ -4,7 +4,7 @@
 # target/. Each crate builds and tests on its own with `cargo test -p <crate>`.
 #
 # No crate states a version, so cargo takes each one as 0.0.0. What
-# `pile version` prints is the release tag, which scripts/tag counts and
+# `pile version` prints is the release tag, which scripts/version counts and
 # scripts/release builds into the binary as PILE_VERSION.
 [workspace]
 resolver = "3"

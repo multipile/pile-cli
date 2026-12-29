@@ -22,8 +22,11 @@ This repository builds `pile`, the binary of multipile.
   `pile doctor` on this repository's piles.
 - `pile doctor` must exit 0. Run it on its own while you work: it says
   what is wrong with any pile, and how to fix it.
-- `pile` makes no commit. Commit with `git commit`. Do not push or tag:
-  CI tags and releases what reaches `main`.
+- `pile` makes no commit. Commit with `git commit`. Do not push or tag.
+- What reaches `main` is not released by itself. CI builds it and keeps one
+  pull request open, "Release <version>": merging that one tags and
+  publishes it. Do not merge it, or change `nix/release.json`, unless asked
+  to release.
 
 ### The toolchain
 
