@@ -1,40 +1,35 @@
 # Every push and pull request runs scripts/check, its steps in jobs of their
 # own, side by side: lint, test, and cross, one job for each platform a
 # release is built for. The cross job for linux/amd64 also runs the journeys
-# and doctor, against the pile it built. A push to main that passes is
-# tagged, then released: scripts/tag claims the next major.minor.patch by
-# pushing v<that>, the release-build jobs build the tagged commit, each
-# platform on a machine of its own, and the release job publishes what they
-# built. mise's github backend finds the release there. A v* tag pushed by
-# hand is checked and released by its own run.
+# and doctor, against the pile it built.
 #
-# The run on main releases its tag itself, because GitHub starts no run for
-# a push made with the GITHUB_TOKEN it hands a run. So the tag it pushes
-# would start nothing. Every job works with that token. The jobs that tag and
-# release ask for contents: write, which covers pushing a tag and writing a
-# release; the rest only read.
+# A push to main that passes is then made ready to release, and not released:
+# scripts/version says its version, the release-build jobs build it, each
+# platform on a machine of its own, and the release-pr job leaves the
+# archives in a draft release and opens the release pull request, which
+# writes their hashes into nix/release.json. Merging that pull request is the
+# release: release.yaml then tags the merged commit and publishes the draft.
+# Until then each push to main builds the same version again, and the pull
+# request follows it.
+#
+# Every job works with the GITHUB_TOKEN GitHub hands a run. The jobs that
+# write ask for what they write, and the rest only read.
 #
 # On a pull request, the piles job shows it by pile, with
 # multipile/generate-pile-diff-action, run with the pile the cross job built
 # for linux/amd64 from the pull request: a change to how pile shows a pull
 # request is seen on the pull request that makes it.
 #
-# Once a release is published, the tap job moves the formula in
-# multipile/homebrew-tap to it, with scripts/tap; the attest job attests
-# where each of its archives was built; and the nix job points the flake's
-# release package at it, with scripts/nix-release.
-#
-# A push to main that changes only nix/release.json starts no run, so that
-# pointing the flake at a release tags no release of its own. GitHub reads
-# paths-ignore for a push to a branch, never for a tag.
+# The release pull request changes only nix/release.json. It starts no run of
+# this workflow, and neither does its merge.
 name: ci
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
     paths-ignore: ['nix/release.json']
   pull_request:
+    paths-ignore: ['nix/release.json']
 
 # Every job that builds runs its script in the flake's shell, so it builds
 # with the toolchain .tack pins and locks, the same one as on a developer's
@@ -173,43 +168,48 @@ jobs:
           claude_args: |
             --allowedTools "Read,Glob,Grep,Write,Bash(pile:*),Bash(pile-review-comment:*),Bash(command -v pile),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(gh pr view:*),Bash(gh pr diff:*)"
 
-  tag:
-    needs: [lint, test, cross]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # The release pull request names archives built from an older main now, so
+  # it is closed until this run has built its own.
+  release-hold:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - id: tag
-        run: scripts/tag
+      - run: scripts/release-pr --hold
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The version this commit would be released as, or none when the last
+  # release holds all of it.
+  version:
+    needs: [lint, test, cross]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: scripts/version
 
   # The release's binaries, each platform built on a machine of its own, side
-  # by side, from the tag: the one this run pushed, which starts no run of
-  # its own, or the one pushed by hand whose run this is. tag runs only on
-  # main, and is skipped on a tag's run, so each job here says for itself
-  # what it needs.
+  # by side.
   release-build:
-    needs: [lint, test, cross, tag]
-    if: >-
-      !cancelled() &&
-      needs.lint.result == 'success' && needs.test.result == 'success' &&
-      needs.cross.result == 'success' &&
-      (needs.tag.result == 'success' ||
-       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     strategy:
       matrix:
         platform: [darwin/arm64, darwin/amd64, linux/arm64, linux/amd64]
     env:
       PLATFORMS: ${{ matrix.platform }}
-      TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.tag.outputs.tag || github.ref }}
           fetch-depth: 0
       - uses: cachix/install-nix-action@v31
       - id: built
@@ -223,99 +223,50 @@ jobs:
           path: ${{ steps.built.outputs.path }}
           retention-days: 1
 
-  # Publishes what release-build built, once every platform has.
-  release:
-    needs: [tag, release-build]
-    if: '!cancelled() && needs.release-build.result == ''success'''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.tag.outputs.tag || github.ref }}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: release-pile-*
-          merge-multiple: true
-          path: bin
-      - run: scripts/release --built "$TAG"
-        env:
-          RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # Moves the tap's formula to the release this run published. The token that
-  # GitHub hands a run cannot write to another repository, so the job makes
-  # one of the tap's GitHub App, which can write only to the tap. The App's
-  # key is a secret of the homebrew-tap environment, which only main and v*
-  # tags may use. One tap job runs at a time, so releases reach the tap in
-  # order.
-  tap:
-    needs: [tag, release]
-    if: '!cancelled() && needs.release.result == ''success'''
-    runs-on: ubuntu-latest
-    environment: homebrew-tap
-    concurrency:
-      group: tap
-      cancel-in-progress: false
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - id: token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
-          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
-          owner: multipile
-          repositories: homebrew-tap
-      - run: scripts/tap "$TAG"
-        env:
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
-          TAP_TOKEN: ${{ steps.token.outputs.token }}
-
-  # Attests where each archive of the release this run published was built:
-  # this workflow, at this commit. Anyone can check an archive with
-  # `gh attestation verify <archive> -R multipile/pile-cli`.
-  attest:
-    needs: [tag, release]
-    if: '!cancelled() && needs.release.result == ''success'''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    steps:
-      - run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D dist -p '*.tar.gz'
-        env:
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: dist/*.tar.gz
-
-  # Points the flake's release package at the release this run published,
-  # by a pull request it merges with the token GitHub hands the run. A push
-  # made with that token starts no run. It works from main, whichever ref
-  # started the run, and one nix job runs at a time, so releases reach
-  # nix/release.json in order.
-  nix:
-    needs: [tag, release]
-    if: '!cancelled() && needs.release.result == ''success'''
+  # Leaves what release-build built in a draft release, attests that this
+  # workflow built it at this commit, and opens the release pull request.
+  # Anyone can check an archive with
+  # `gh attestation verify <archive> -R multipile/pile-cli`. One runs at a
+  # time, and a commit that main has moved past is left to the newer run.
+  release-pr:
+    needs: [version, release-build, release-hold]
     runs-on: ubuntu-latest
     concurrency:
-      group: nix
+      group: release-pr
       cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
-      - uses: cachix/install-nix-action@v31
-      - run: scripts/nix-release --pull-request "$TAG"
+          fetch-depth: 0 # the pull request lists the commits since the last tag
+      - id: current
+        run: |
+          if git diff --quiet HEAD origin/main -- . ':!nix/release.json'; then
+            echo "yes=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has moved past this commit, so its newer run makes the release"
+          fi
+      - if: steps.current.outputs.yes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-pile-*
+          merge-multiple: true
+          path: bin
+      - if: steps.current.outputs.yes
+        run: scripts/release --draft "$TAG"
         env:
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          RELEASE_TOKEN: ${{ github.token }}
+      - if: steps.current.outputs.yes
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: bin/SHA256SUMS
+      - if: steps.current.outputs.yes
+        run: scripts/release-pr "$TAG"
+        env:
           GH_TOKEN: ${{ github.token }}

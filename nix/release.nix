@@ -1,7 +1,7 @@
 # pile as a release published it: the archive for this machine, fetched
 # from GitHub and checked against the sha256 that release.json gives for it.
-# scripts/nix-release writes that file after every release, so on main it
-# names the newest one. At a tag it names the release before that tag's own.
+# The release pull request writes that file, and the release is tagged where
+# it was merged, so a tag names its own release and main the newest one.
 #
 # It needs nothing but nixpkgs. The flake's release package and overlay, and
 # default.nix at the root, all call it.

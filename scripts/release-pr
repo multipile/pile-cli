@@ -1,0 +1,98 @@
+#!/bin/sh
+# Keep the release pull request: the one from the branch release, which
+# changes nix/release.json and nothing else, and whose merge is the release.
+# CI runs it on every push to main. Run it from the root, with gh on PATH and
+# GH_TOKEN set to a token that can push here and write pull requests.
+#
+#   scripts/release-pr --hold   close it, because main moved and the archives
+#                               it names were built from an older main. The
+#                               commit that moved main opens it again once
+#                               its own archives are built.
+#   scripts/release-pr <tag>    open it for the version whose draft
+#                               scripts/release just made, with the
+#                               nix/release.json it wrote
+#
+# A pull request held is opened again rather than replaced, so a version
+# keeps one pull request however many changes it gathers. When main has moved
+# past HEAD, HEAD's run changes nothing: a newer run is on its way.
+set -eu
+: "${GH_TOKEN:?GH_TOKEN must be a token that can push here and write pull requests}"
+repo=${GITHUB_REPOSITORY:-multipile/pile-cli}
+file=nix/release.json
+branch=release
+bot="github-actions[bot]"
+bot_email="41898282+github-actions[bot]@users.noreply.github.com"
+
+# Forks may have a branch of the same name, and theirs is not this one.
+find_pr() {
+  gh pr list -R "$repo" --head "$branch" --base main --state "$1" \
+    --json number,isCrossRepository \
+    --jq '[.[] | select(.isCrossRepository | not)][0].number // empty'
+}
+
+tag=${1:?usage: scripts/release-pr --hold | <tag>}
+if [ "$tag" = --hold ]; then
+  number=$(find_pr open)
+  if [ -n "$number" ]; then
+    gh pr close "$number" -R "$repo"
+  fi
+  exit 0
+fi
+
+version=${tag#v}
+if [ "$(jq -r .version "$file")" != "$version" ]; then
+  echo "$file does not name pile $version; scripts/release --draft writes it" >&2
+  exit 1
+fi
+
+head=$(git rev-parse HEAD)
+git fetch -q origin main
+base=$(git rev-parse FETCH_HEAD)
+if ! git diff --quiet "$head" "$base" -- . ":!$file"; then
+  echo "main has moved past $head; the run of the newer commit opens the pull request"
+  exit 0
+fi
+
+# What the version holds: the commits on main since the last tag that HEAD
+# holds. An @ is kept from notifying whoever has that name.
+last=$(git describe --tags --abbrev=0 --match 'v*' "$head" 2>/dev/null || true)
+changes=$(git log --first-parent --format='- %s (%h)' "${last:+$last..}$head" -- . ":!$file" |
+  sed 's/@/@\&#8203;/g')
+title="Release $version"
+body="Merging this releases pile $version, built from $head: the merged commit is tagged $tag, and the draft release is published.
+
+It is closed while main has a newer commit that is not built yet, and opens again by itself.
+
+## Since ${last:-the start}
+
+$changes"
+
+# The commit is made on main as it is now, without touching the branch
+# checked out.
+index=$(mktemp -d "${TMPDIR:-/tmp}/pile-release-pr-XXXXXX")
+trap 'rm -rf "$index"' EXIT
+export GIT_INDEX_FILE="$index/index"
+git read-tree "$base"
+git update-index --add --cacheinfo "100644,$(git hash-object -w "$file"),$file"
+commit=$(git -c user.name="$bot" -c user.email="$bot_email" \
+  commit-tree "$(git write-tree)" -p "$base" -m "$title")
+unset GIT_INDEX_FILE
+
+# A closed pull request can be opened again only while its branch is where it
+# was when it closed, so it is opened before the push. Were it merged in
+# between, scripts/publish would refuse it.
+number=$(find_pr open)
+if [ -z "$number" ]; then
+  number=$(gh pr list -R "$repo" --head "$branch" --base main --state closed \
+    --json number,mergedAt,isCrossRepository \
+    --jq '[.[] | select(.isCrossRepository | not)][0] | select(.mergedAt == null) | .number // empty')
+  if [ -n "$number" ] && ! gh pr reopen "$number" -R "$repo"; then
+    number=
+  fi
+fi
+git push -q --force origin "$commit:refs/heads/$branch"
+if [ -n "$number" ]; then
+  gh pr edit "$number" -R "$repo" --title "$title" --body "$body"
+else
+  gh pr create -R "$repo" --base main --head "$branch" --title "$title" --body "$body"
+fi

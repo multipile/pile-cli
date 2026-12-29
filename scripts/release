@@ -1,51 +1,47 @@
 #!/bin/sh
-# Cross-compile the commit that a v<version> tag points at, and publish it as
-# that release of this repository on GitHub. Run it from the root, in the
-# flake's shell, with a clean tree at the tagged commit, and with
-# RELEASE_TOKEN set to a token that can write releases. CI runs it after the check on every v* tag
-# pushed. scripts/tag is what pushes them.
+# Build the release of HEAD, and leave it on GitHub as a draft, for
+# scripts/publish to publish once the release pull request is merged. Run it
+# from the root, in the flake's shell, with a clean tree. CI runs it after the
+# check on every push to main. It goes in two steps, so that each platform
+# builds on a machine of its own, side by side:
 #
-# The tag is the one named on the command line. Otherwise it is the tag CI
-# was started by, and otherwise the one v* tag at HEAD. The version is the
-# tag without its v, and `pile version` prints it first. A tag pushed by hand
-# is released like any other, as long as the version is three numbers.
+#   scripts/release --build <tag>   build PLATFORMS (all of them, unset) into
+#                                   bin/pile-<os>-<arch>
+#   scripts/release --draft <tag>   make the draft from the binaries in bin/,
+#                                   built by --build at this same commit, and
+#                                   write nix/release.json. It needs
+#                                   RELEASE_TOKEN, a token that can write
+#                                   releases.
+#
+# scripts/version says which tag. The version is the tag without its v, and
+# `pile version` prints it first. The tag is not made here: GitHub makes it
+# when the draft is published, on the commit that merged nix/release.json.
+# That file names the version and the sha256 of each archive, so the flake at
+# a tag installs that tag's own release.
 #
 # Each platform is a pile-<version>-<os>-<arch>.tar.gz holding one file,
 # pile. That is the shape mise's github backend picks for the machine that
 # asks, and installs without being told the binary's name. SHA256SUMS lists
-# every archive.
+# every archive, and is left in bin/ too.
 #
-# The release's page says only which commit it was built from. Release notes
-# are not part of this repository yet.
+# The release's page says only which commit it was built from, and that is
+# the commit the binaries say. Release notes are not part of this repository
+# yet.
 #
-# A release can also be built and published in two goes, as CI does, so
-# that each platform builds on a machine of its own, side by side:
-#
-#   scripts/release --build [tag]   build PLATFORMS (all of them, unset)
-#                                   into bin/pile-<os>-<arch>, and publish
-#                                   nothing; it needs no RELEASE_TOKEN
-#   scripts/release --built [tag]   publish the binaries already in bin/,
-#                                   built by --build at this same tag, and
-#                                   build nothing
-#
-# The release is made as a draft, filled, and only then published. It is
-# published only when every platform built: a release with a platform
-# missing is no release. A run that fails halfway deletes its draft and
-# leaves the tag, so running it again releases the same version. A run
-# that was killed cannot delete its draft, so each run first deletes any
-# draft of its tag that an earlier run left. A tag that already has a
-# release is left alone, and so is one that GitHub could not say about:
-# only a "not found" means the tag is not released yet.
+# A draft is left only when it is whole: a run that fails halfway deletes its
+# own. Each run first deletes the drafts that earlier ones left, of any
+# version, because only the newest can be released. A version already released
+# is refused, and so is one that GitHub could not say about: only a "not
+# found" means it is not released yet.
 set -eu
-mode=all
-case ${1:-} in
-  --build) mode=build; shift ;;
-  --built) mode=built; shift ;;
+usage="usage: scripts/release --build|--draft <tag>"
+mode=${1:?$usage}
+tag=${2:?$usage}
+case $mode in
+  --build) ;;
+  --draft) : "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}" ;;
+  *) echo "$usage" >&2; exit 2 ;;
 esac
-if [ "$mode" != build ]; then
-  : "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}"
-fi
-server=${GITHUB_SERVER_URL:-https://github.com}
 repo=${GITHUB_REPOSITORY:-multipile/pile-cli}
 platforms="darwin/arm64 darwin/amd64 linux/arm64 linux/amd64"
 api="${GITHUB_API_URL:-https://api.github.com}/repos/$repo"
@@ -56,36 +52,13 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 commit=$(git rev-parse HEAD)
 
-tag=${1:-}
-if [ -z "$tag" ]; then
-  case ${GITHUB_REF:-} in
-    refs/tags/*) tag=${GITHUB_REF#refs/tags/} ;;
-  esac
-fi
-if [ -z "$tag" ]; then
-  tag=$(git tag --points-at HEAD --list 'v*')
-  case $tag in
-    "")
-      echo "HEAD has no v* tag; scripts/tag is what claims one" >&2
-      exit 1 ;;
-    *"
-"*)
-      echo "HEAD has more than one v* tag; name the one to release:" $tag >&2
-      exit 1 ;;
-  esac
-fi
 version=${tag#v}
 if [ "$tag" = "$version" ] || ! printf '%s\n' "$version" |
   grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then
   echo "$tag is not v followed by three numbers, which is how a release is named" >&2
   exit 1
 fi
-if [ "$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)" != "$commit" ]; then
-  echo "$tag is not a tag on HEAD; check it out and run this again" >&2
-  exit 1
-fi
-
-if [ "$mode" = build ]; then
+if [ "$mode" = --build ]; then
   PLATFORMS=${PLATFORMS:-$platforms} VERSION=$version scripts/cross
   exit 0
 fi
@@ -102,8 +75,8 @@ call() {
 status=$(request -o /dev/null -w '%{http_code}' "$api/releases/tags/$tag") || :
 case $status in
   200)
-    echo "$tag is already released"
-    exit 0 ;;
+    echo "$tag is already released; run this again from the start, for the next version" >&2
+    exit 1 ;;
   404) ;;
   *)
     echo "GitHub answered $status when asked whether $tag is released; nothing was changed" >&2
@@ -121,44 +94,27 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# scripts/cross runs on its own, not into a pipe, so that set -e stops here
-# when any platform fails to build. With --built, the binaries are the ones
-# already in bin/, and a platform missing there fails below.
-if [ "$mode" = built ]; then
-  # Each binary says which commit and version it was built as, in strings
-  # it holds as they are. One that does not say this commit and this
-  # version was built from something else, and is no part of this release.
-  short=$(printf '%s' "$commit" | cut -c1-7)
-  for platform in $platforms; do
-    out=bin/pile-${platform%/*}-${platform#*/}
-    if [ ! -f "$out" ]; then
-      continue
-    fi
-    if ! LC_ALL=C grep -qaF "$short" "$out" || ! LC_ALL=C grep -qaF "$version" "$out"; then
-      echo "$out was not built as $version at $short; nothing was published" >&2
-      exit 1
-    fi
-    echo "$out"
-  done >"$dist/built"
-else
-  PLATFORMS=$platforms VERSION=$version scripts/cross >"$dist/built"
-fi
-while read -r out; do
-  name=${out#bin/pile-}
+# Each binary says which commit and version it was built as, in strings it
+# holds as they are. One that does not say this commit and this version was
+# built from something else, and is no part of this release.
+short=$(printf '%s' "$commit" | cut -c1-7)
+for platform in $platforms; do
+  name=${platform%/*}-${platform#*/}
+  out=bin/pile-$name
+  if [ ! -f "$out" ]; then
+    echo "$out was not built; no draft was made" >&2
+    exit 1
+  fi
+  if ! LC_ALL=C grep -qaF "$short" "$out" || ! LC_ALL=C grep -qaF "$version" "$out"; then
+    echo "$out was not built as $version at $short; no draft was made" >&2
+    exit 1
+  fi
   mkdir "$dist/$name"
   # A binary carried from another machine may have lost its mode on the way.
   cp "$out" "$dist/$name/pile"
   chmod 755 "$dist/$name/pile"
   tar -czf "$dist/pile-$version-$name.tar.gz" -C "$dist/$name" pile
   rm -rf "${dist:?}/$name"
-done <"$dist/built"
-rm "$dist/built"
-for platform in $platforms; do
-  archive=pile-$version-${platform%/*}-${platform#*/}.tar.gz
-  if [ ! -f "$dist/$archive" ]; then
-    echo "$archive was not built; nothing was published" >&2
-    exit 1
-  fi
 done
 (cd "$dist" && if command -v sha256sum >/dev/null; then sha256sum ./*.tar.gz
   else shasum -a 256 ./*.tar.gz; fi | sed 's| \./| |' >SHA256SUMS)
@@ -172,12 +128,12 @@ while :; do
   if [ "$(printf '%s' "$releases" | jq length)" -eq 0 ]; then
     break
   fi
-  stale="$stale $(printf '%s' "$releases" | jq -r --arg tag "$tag" \
-    '.[] | select(.draft and .tag_name == $tag) | .id')"
+  stale="$stale $(printf '%s' "$releases" | jq -r \
+    '.[] | select(.draft and (.body // "" | startswith("pile built from "))) | .id')"
   page=$((page + 1))
 done
 for old in $stale; do
-  echo "deleting a draft of $tag that an earlier run left" >&2
+  echo "deleting the draft $old that an earlier run left" >&2
   call -X DELETE "$api/releases/$old" >/dev/null
 done
 
@@ -197,7 +153,11 @@ for file in "$dist"/*; do
   basename "$file"
 done
 
-call -X PATCH -H "Content-Type: application/json" -d '{"draft": false}' \
-  "$api/releases/$id" >/dev/null
+cp "$dist/SHA256SUMS" bin/SHA256SUMS
+sed -n "s/^\([0-9a-f]\{64\}\)  pile-$version-\([a-z0-9]*-[a-z0-9]*\)\.tar\.gz\$/\2 \1/p" \
+  "$dist/SHA256SUMS" |
+  jq -Rn --arg version "$version" \
+    '{version: $version, sha256: ([inputs | split(" ") | {(.[0]): .[1]}] | add)}' \
+    >nix/release.json
 id=
-echo "released $tag at $server/$repo/releases/tag/$tag"
+echo "drafted $tag from $commit"

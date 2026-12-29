@@ -1,0 +1,45 @@
+#!/bin/sh
+# Print the tag of the version that releasing HEAD would make, v<version>, or
+# nothing when HEAD holds nothing the last release does not. Run it from the
+# root. It changes nothing: GitHub makes the tag when scripts/publish
+# publishes the release. In CI the tag is also written to GITHUB_OUTPUT as
+# tag=, which is how later jobs learn which version to build.
+#
+# The version is major.minor.patch. The major and the minor are set below,
+# by hand, in the commit that justifies them:
+#
+# - the major moves when a release breaks something somebody relied on;
+# - the minor moves when a release adds something worth a reader's notice;
+# - the patch goes back to 0 when either moves.
+#
+# The patch is one more than the highest v<major>.<minor>.* tag that origin
+# already has. So the count lives in git and nowhere else. Every release is
+# semver and newer than the last, which is what lets mise's `latest` move
+# with each one. Until a version is released, every commit that reaches main
+# counts the same one.
+set -eu
+
+major=0
+minor=2
+
+tags=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/v||' |
+  grep -Ex '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' |
+  sort -t. -k1,1n -k2,2n -k3,3n)
+
+# nix/release.json is what a release writes, not something to release.
+last=$(printf '%s\n' "$tags" | tail -n 1)
+if [ -n "$last" ]; then
+  git fetch -q origin "refs/tags/v$last"
+  if git diff --quiet FETCH_HEAD HEAD -- . ':!nix/release.json'; then
+    echo "v$last already holds all of HEAD; there is nothing to release" >&2
+    exit 0
+  fi
+fi
+
+patch=$(printf '%s\n' "$tags" | awk -F. -v a="$major" -v b="$minor" \
+  '$1 == a && $2 == b { print $3 }' | tail -n 1)
+tag="v$major.$minor.$((${patch:--1} + 1))"
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  echo "tag=$tag" >>"$GITHUB_OUTPUT"
+fi
+echo "$tag"
