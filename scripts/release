@@ -30,7 +30,9 @@
 #
 # A draft is left only when it is whole: a run that fails halfway deletes its
 # own. Each run first deletes the drafts that earlier ones left, of any
-# version, because only the newest can be released. A version already released
+# version, because only the newest can be released. The one it does not delete
+# is a draft whose pull request is merged and which scripts/publish has yet to
+# publish: it stops there instead. A version already released
 # is refused, and so is one that GitHub could not say about: only a "not
 # found" means it is not released yet.
 set -eu
@@ -129,10 +131,25 @@ while :; do
     break
   fi
   stale="$stale $(printf '%s' "$releases" | jq -r \
-    '.[] | select(.draft and (.body // "" | startswith("pile built from "))) | .id')"
+    '.[] | select(.draft and (.body // "" | startswith("pile built from ")))
+      | "\(.id):\(.tag_name):\(.target_commitish)"')"
   page=$((page + 1))
 done
+# The commit on main that last named a version. A draft of that version, built
+# from what that commit holds, is about to be published.
+git fetch -q origin main
+merged=$(git log -1 --format=%H FETCH_HEAD -- nix/release.json)
+named=v$(git show "$merged:nix/release.json" | jq -r .version)
 for old in $stale; do
+  built=${old##*:}
+  if [ "${old#*:}" = "$named:$built" ] &&
+    git diff --quiet "$built" "$merged" -- . ':!nix/release.json'; then
+    echo "$named is merged and not published yet; once the release workflow has published it, run every job here again" >&2
+    exit 1
+  fi
+done
+for old in $stale; do
+  old=${old%%:*}
   echo "deleting the draft $old that an earlier run left" >&2
   call -X DELETE "$api/releases/$old" >/dev/null
 done

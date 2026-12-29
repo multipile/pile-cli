@@ -16,7 +16,9 @@
 # opens another for the same version.
 #
 # GitHub makes the tag, on HEAD, as it publishes, so there is never a tag
-# without its release. A version already released is left alone.
+# without its release. A version already released is left alone, and its tag is
+# still written, so that running the workflow again carries out what comes
+# after.
 set -eu
 : "${RELEASE_TOKEN:?RELEASE_TOKEN must be a token that can write releases}"
 server=${GITHUB_SERVER_URL:-https://github.com}
@@ -34,6 +36,9 @@ version=$(git show "HEAD:$file" | jq -r .version)
 tag=v$version
 if [ -n "$(git ls-remote --tags --refs origin "refs/tags/$tag")" ]; then
   echo "$tag is already released"
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "tag=$tag" >>"$GITHUB_OUTPUT"
+  fi
   exit 0
 fi
 

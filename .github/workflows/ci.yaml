@@ -169,7 +169,9 @@ jobs:
             --allowedTools "Read,Glob,Grep,Write,Bash(pile:*),Bash(pile-review-comment:*),Bash(command -v pile),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(gh pr view:*),Bash(gh pr diff:*)"
 
   # The release pull request names archives built from an older main now, so
-  # it is closed until this run has built its own.
+  # it is closed until this run has built its own. It does not wait for the
+  # checks: scripts/publish would refuse a merge now anyway. So when this run
+  # fails, nothing can be released until it is run again or fixed.
   release-hold:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
